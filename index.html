@@ -144,6 +144,7 @@ nav{width:100%;max-width:900px;z-index:3}
   <div class="card" role="dialog" aria-label="Glow settings">
     <h2>Glow settings</h2>
     <div class="lbl">Line style</div><div class="opts" id="gStyle"></div>
+    <div class="lbl">Pen size</div><div class="opts" id="gSize"></div>
     <div class="lbl">Colours</div><div class="opts" id="gPal"></div>
     <div class="lbl">Mirror</div><div class="opts" id="gSym"></div>
     <div class="lbl">Picture</div><div class="opts" id="gFade"></div>
@@ -1050,38 +1051,57 @@ const pip = {
 
 /* ================= MODE 4: POP (grid, spiral, shapes, times tables, 100 square) ================= */
 const POP_NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
-const POP_LAYOUTS = ['Grid', 'Spiral', 'Heart', 'Star', 'Times tables', '100 square'];
+const POP_LAYOUTS = ['Grid', 'Spiral', 'Heart', 'Star', 'Flower', 'Times tables', 'One times table', '100 square'];
 const pop = {
   id: 'pop', name: 'Pop', col: '#a78bfa',
   hint: 'Tap or swipe to pop. Pop them all for a wave.',
-  layout: null, b: [], resetting: false, last: null, capH: 0,
-  buttons() { return [{ label: 'Layout: ' + POP_LAYOUTS[this.layout] + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; this.init(); A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); }) }]; },
+  layout: null, b: [], resetting: false, last: null, capH: 0, table: 7,
+  buttons() { const nm = POP_LAYOUTS[this.layout]; return [{ label: 'Layout: ' + POP_LAYOUTS[this.layout] + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; this.init(); A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); }) }].concat(nm === 'One times table' ? [{ label: 'Table: ' + this.table + '  ›', fn: () => openPicker('Which times table?', Array.from({ length: 12 }, (_, i) => String(i + 1)), () => this.table - 1, i => { this.table = i + 1; this.init(); }) }] : []); },
   init() {
-    if (this.layout == null) this.layout = W < 600 ? 0 : 1;
+    if (this.layout == null) this.layout = 0;
     this.b = []; this.resetting = false; this.last = null; this.capH = 0;
-    const x0 = -OX, x1 = S + OX, y0 = -OY, y1 = S + OY, L = this.layout;
+    const x0 = -OX, x1 = S + OX, y0 = -OY, y1 = S + OY, NM = POP_LAYOUTS[this.layout], M = Math.min(W, H);
     const add = (x, y, r, extra) => { if (x - r > x0 + 3 && x + r < x1 - 3 && y - r > y0 + 3 && y + r < y1 - 3) this.b.push(Object.assign({ x, y, r, popped: false, an: 0, rip: 0 }, extra || {})); };
-    const hexFill = (r, inside) => { const step = r * 2.25, rowH = step * 0.88; let row = 0; for (let y = y0 + r + 4; y < y1 - r; y += rowH, row++) for (let x = x0 + r + 4 + (row % 2 ? step / 2 : 0); x < x1 - r; x += step) if (inside(x, y)) add(x, y, r); };
-    if (L === 0) {
-      const r = Math.min(W, H) * 0.055, step = r * 2.3, cols = Math.max(1, Math.floor((W - 12) / step)), rows = Math.max(1, Math.floor((H - 12) / step));
+    // neat shapes: rings of bubbles that follow the outline, shrinking towards the middle
+    const contour = (shape, cy) => {
+      const N = 400, base = []; for (let i = 0; i <= N; i++) base.push(shape(i / N * TAU));
+      const sc = M * 0.46, r = M * 0.034, gap = r * 2.3;
+      const addC = (x, y, rr6) => { if (this.b.some(q => Math.hypot(q.x - x, q.y - y) < (q.r + rr6) * 1.04)) return; add(x, y, rr6); };
+      for (let k = 0; ; k++) {
+        const f = 1 - k * gap / sc; if (f <= 0.08) { addC(C, cy, r); break; }
+        const pts = base.map(([u, v]) => [C + u * sc * f, cy + v * sc * f]);
+        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        const n = Math.max(1, Math.floor(len / gap)), step = len / n; let acc = 0, next = 0, placed = 0;
+        for (let i = 1; i < pts.length && placed < n; i++) {
+          const sl = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          while (next <= acc + sl && placed < n) { const t = (next - acc) / (sl || 1); addC(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, r); placed++; next += step; }
+          acc += sl;
+        }
+      }
+    };
+    if (NM === 'Grid') {
+      const r = M * 0.055, step = r * 2.3, cols = Math.max(1, Math.floor((W - 12) / step)), rows = Math.max(1, Math.floor((H - 12) / step));
       const ox = x0 + (W - cols * step) / 2 + step / 2, oy = y0 + (H - rows * step) / 2 + step / 2;
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) add(ox + i * step, oy + j * step, r);
-    } else if (L === 1) {
-      const r = R * 0.092, gap = r * 2.28, a = gap / TAU, maxR = Math.hypot(W, H) / 2 + r;
+    } else if (NM === 'Spiral') {
+      const r = M * 0.04, gap = r * 2.3, a = gap / TAU, maxR = M * 0.48 - r;
       add(C, C, r * 1.2);
       for (let th = TAU * 0.95; a * th < maxR;) { const rho = a * th; add(C + Math.cos(th) * rho, C + Math.sin(th) * rho, r); th += gap / Math.max(rho, gap); }
-    } else if (L === 2) {
-      const sc = Math.min(W, H) * 0.36;
-      hexFill(Math.min(W, H) * 0.04, (x, y) => { const u = (x - C) / sc, v = -(y - C) / sc + 0.25; return Math.pow(u * u + v * v - 1, 3) - u * u * v * v * v <= 0; });
-    } else if (L === 3) {
-      const ro = Math.min(W, H) * 0.47, ri = ro * 0.45, poly = [];
-      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? ri : ro; poly.push([C + Math.cos(a) * rr2, C + Math.sin(a) * rr2 + ro * 0.08]); }
-      const inPoly = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-      hexFill(Math.min(W, H) * 0.035, inPoly);
+    } else if (NM === 'Heart') {
+      contour(t => { const x = 16 * Math.pow(Math.sin(t), 3), y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); return [x / 17, (y + 2) / 17]; }, C);
+    } else if (NM === 'Star') {
+      const P = []; for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? 0.46 : 1; P.push([Math.cos(a) * rr2, Math.sin(a) * rr2]); }
+      contour(t => { const u = t / TAU * 10, i = Math.min(9, Math.floor(u)), f = u - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f + 0.08]; }, C);
+    } else if (NM === 'Flower') {
+      contour(t => { const k = 0.62 + 0.38 * Math.abs(Math.cos(2.5 * t)); return [Math.cos(t) * k, Math.sin(t) * k]; }, C);
+    } else if (NM === 'One times table') {
+      const port = H > W, cols = port ? 3 : 4, rows = port ? 4 : 3; this.capH = M * 0.1;
+      const size = Math.min((W - 20) / cols, (H - this.capH - 20) / rows), r = size * 0.43, ox = x0 + (W - cols * size) / 2 + size / 2, oy = y0 + this.capH + (H - this.capH - rows * size) / 2 + size / 2;
+      for (let n = 1; n <= 12; n++) { const i = (n - 1) % cols, j = Math.floor((n - 1) / cols); add(ox + i * size, oy + j * size, r, { q: this.table + '×' + n, ans: this.table * n, label: this.table * n, row: this.table, col: n, hue: (n - 1) * 28 }); }
     } else {
-      const times = L === 4, cols = times ? 13 : 10, rows = times ? 13 : 10;
-      const size0 = Math.min((W - 10) / cols, (H - 10) / (rows + 1.3)); this.capH = size0 * 1.3;
-      const size = size0, ox = x0 + (W - cols * size) / 2 + size / 2, oy = y0 + this.capH + (H - this.capH - rows * size) / 2 + size / 2, r = size * 0.45;
+      const times = NM === 'Times tables', cols = times ? 13 : 10, rows = times ? 13 : 10;
+      const size0 = Math.min((W - 6) / cols, (H - 10) / (rows + 1.3)); this.capH = size0 * 1.3;
+      const size = size0, ox = x0 + (W - cols * size) / 2 + size / 2, oy = y0 + this.capH + (H - this.capH - rows * size) / 2 + size / 2, r = size * 0.46;
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
         const x = ox + i * size, y = oy + j * size;
         if (times) {
@@ -1145,13 +1165,14 @@ const pop = {
       if (!b.popped) { gr.addColorStop(0, `hsl(${h},90%,88%)`); gr.addColorStop(0.55, `hsl(${h},80%,62%)`); gr.addColorStop(1, `hsl(${h},70%,36%)`); }
       else { gr.addColorStop(0, `hsl(${h},40%,8%)`); gr.addColorStop(0.75, `hsl(${h},55%,22%)`); gr.addColorStop(1, `hsl(${h},70%,55%)`); }
       g.beginPath(); g.arc(b.x, b.y, ir, 0, TAU); g.fillStyle = gr; g.fill();
-      if (b.label != null) { g.font = `800 ${Math.round(b.r * (String(b.label).length > 2 ? 0.7 : 0.85))}px ui-rounded, system-ui, sans-serif`; g.fillStyle = b.popped ? `hsla(${h},80%,80%,.75)` : '#1d1626'; g.fillText(String(b.label), b.x, b.y + 1); }
+      if (b.q != null) { const tx = b.popped ? String(b.ans) : b.q; g.font = `800 ${Math.round(b.r * (tx.length > 3 ? 0.5 : tx.length > 2 ? 0.62 : 0.75))}px ui-rounded, system-ui, sans-serif`; g.fillStyle = b.popped ? '#fff' : '#1d1626'; g.fillText(tx, b.x, b.y + 1); }
+      else if (b.label != null) { g.font = `800 ${Math.round(b.r * (String(b.label).length > 2 ? 0.7 : 0.85))}px ui-rounded, system-ui, sans-serif`; g.fillStyle = b.popped ? `hsla(${h},80%,80%,.75)` : '#1d1626'; g.fillText(String(b.label), b.x, b.y + 1); }
       if (b.rip > 0.01) { g.beginPath(); g.arc(b.x, b.y, b.r * (1 + (1 - b.rip) * 0.35), 0, TAU); g.strokeStyle = `hsla(${h},90%,80%,${b.rip * 0.7})`; g.lineWidth = 2; g.stroke(); }
     });
     if (this.capH && last) {
-      const txt = this.layout === 4 ? `${last.row} × ${last.col} = ${last.label}` : String(last.label);
+      const nm = POP_LAYOUTS[this.layout], txt = nm === 'Times tables' || nm === 'One times table' ? `${last.row} × ${last.col} = ${last.label}` : String(last.label);
       g.fillStyle = '#fff'; g.font = `800 ${Math.round(this.capH * 0.62)}px ui-rounded, system-ui, sans-serif`; g.fillText(txt, C, -OY + this.capH * 0.55);
-    } else if (this.capH) { g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `700 ${Math.round(this.capH * 0.4)}px ui-rounded, system-ui, sans-serif`; g.fillText(this.layout === 4 ? 'Pop an answer' : 'Pop a number', C, -OY + this.capH * 0.55); }
+    } else if (this.capH) { g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `700 ${Math.round(this.capH * 0.4)}px ui-rounded, system-ui, sans-serif`; g.fillText(POP_LAYOUTS[this.layout] === '100 square' ? 'Pop a number' : POP_LAYOUTS[this.layout] === 'One times table' ? 'Pop to see the answer' : 'Pop an answer', C, -OY + this.capH * 0.55); }
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   }
 };
@@ -1195,12 +1216,15 @@ const strum = {
 };
 
 /* ================= MODE 6: SPINNER (several designs, glowing trails) ================= */
-const SPINNERS = ['Neon dial', 'Neon trio', 'Galaxy', 'Hypno spiral', 'Flower', 'Glow rings', 'Pinwheel', 'Fire wheel', 'Kaleidoscope', 'Disco ball', 'Ripple rings'];
+const SPIN_ALL = ['Neon dial', 'Neon trio', 'Galaxy', 'Hypno spiral', 'Flower', 'Glow rings', 'Pinwheel', 'Fire wheel', 'Kaleidoscope', 'Disco ball', 'Ripple rings', 'Light trails', 'Colour mixer', 'Benham disc', 'Moire flower', 'Bouncing ball', 'Comet', 'Spirograph'];
+const SPIN_ORDER = [11, 12, 5, 1, 16, 2, 3, 10, 14, 13, 15, 17, 8, 7, 9];
+const SPINNERS = SPIN_ORDER.map(i => SPIN_ALL[i]);
+const SPIN_TRAILS = [11, 16, 17];
 const spin = {
   id: 'spin', name: 'Spinner', col: '#fbbf24',
   hint: 'Flick to spin. Swap spinners below.',
-  a: 0, av: 0, la: 0, det: 0, n: 24, flash: 0, pid: null, design: 0,
-  buttons() { return [{ label: 'Spinner: ' + SPINNERS[this.design] + '  ›', fn: () => openPicker('Choose a spinner', SPINNERS, () => this.design, i => { this.design = i; this.av += 0.2; A.tone({ f: 700, to: 1200, dur: 0.12, vol: 0.12 }); buzz(10); }, spinThumbs()) }]; },
+  a: 0, av: 0, la: 0, det: 0, n: 24, flash: 0, pid: null, design: 11, tc: null, ttot: 0,
+  buttons() { return [{ label: 'Spinner: ' + SPIN_ALL[this.design] + '  ›', fn: () => openPicker('Choose a spinner', SPINNERS, () => SPIN_ORDER.indexOf(this.design), i => { this.design = SPIN_ORDER[i]; this.av += 0.2; if (this.tc) this.wipeT(); A.tone({ f: 700, to: 1200, dur: 0.12, vol: 0.12 }); buzz(10); if (this.design === 12) flashMsg('Spin it really fast and watch the colours mix!'); if (this.design === 13) flashMsg('Spin it steadily: some people see faint colours in the black and white!'); }, spinThumbs()) }]; },
   init() {},
   down(P) { if (this.pid !== null) return; this.pid = P.id; this.la = Math.atan2(P.y - C, P.x - C); this.av = 0; },
   move(P) {
@@ -1330,6 +1354,50 @@ const spin = {
       g.globalCompositeOperation = 'lighter'; g.lineWidth = R * 0.012;
       for (let k = 1; k <= 22; k++) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(0, 0, k * R * 0.038, 0, TAU); g.stroke(); }
       for (let k = 1; k <= 22; k++) { g.strokeStyle = `hsla(${180 + k * 6},100%,60%,.6)`; g.beginPath(); g.arc(R * 0.08, 0, k * R * 0.038, 0, TAU); g.stroke(); }
+    } else if (d === 11 || d === 16 || d === 17) {
+      // glowing arms; the trail canvas does the light painting
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      const pts = this.trailPts(d, 0);
+      pts.forEach(q => {
+        g.strokeStyle = `hsla(${q.h},100%,60%,.35)`; g.lineWidth = R * 0.02; g.beginPath(); g.moveTo(0, 0); g.lineTo(q.x, q.y); g.stroke();
+        const gg3 = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 0.09); gg3.addColorStop(0, '#fff'); gg3.addColorStop(0.3, `hsla(${q.h},100%,65%,.9)`); gg3.addColorStop(1, `hsla(${q.h},100%,60%,0)`);
+        g.fillStyle = gg3; g.beginPath(); g.arc(q.x, q.y, R * 0.09, 0, TAU); g.fill();
+      });
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, R * 0.05, 0, TAU); g.fill();
+    } else if (d === 12) {
+      // Newton's colour disc: spin fast and the rainbow mixes towards white
+      const cols = [0, 30, 55, 120, 200, 240, 280];
+      for (let k = 0; k < 14; k++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 0.85, k / 14 * TAU, (k + 1) / 14 * TAU); g.closePath(); g.fillStyle = `hsl(${cols[k % 7]},95%,55%)`; g.fill(); }
+      g.beginPath(); g.arc(0, 0, R * 0.85, 0, TAU); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.arc(0, 0, R * 0.08, 0, TAU); g.fillStyle = '#222'; g.fill();
+    } else if (d === 13) {
+      // Benham's disc: black and white only
+      g.beginPath(); g.arc(0, 0, R * 0.85, 0, TAU); g.fillStyle = '#f5f5f0'; g.fill();
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 0.85, Math.PI, TAU); g.closePath(); g.fillStyle = '#0a0a0a'; g.fill();
+      g.strokeStyle = '#0a0a0a'; g.lineWidth = R * 0.022; g.lineCap = 'butt';
+      for (let q = 0; q < 4; q++) for (let k = 0; k < 3; k++) { const rad = R * (0.2 + q * 0.17 + k * 0.045); g.beginPath(); g.arc(0, 0, rad, q * Math.PI / 4, (q + 1) * Math.PI / 4); g.stroke(); }
+      g.beginPath(); g.arc(0, 0, R * 0.85, 0, TAU); g.strokeStyle = '#888'; g.lineWidth = 2; g.stroke();
+    } else if (d === 14) {
+      // moire: two sets of fine spokes turning at different speeds make moving flowers
+      g.globalCompositeOperation = 'lighter'; g.lineWidth = Math.max(1, R * 0.006);
+      g.strokeStyle = 'rgba(120,230,255,.75)';
+      for (let k = 0; k < 90; k++) { const a = k / 90 * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.stroke(); }
+      g.save(); g.rotate(-ang * 1.6); g.translate(R * 0.06, 0); g.strokeStyle = 'rgba(255,110,220,.75)';
+      for (let k = 0; k < 90; k++) { const a = k / 90 * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9); g.stroke(); }
+      g.restore();
+    } else if (d === 15) {
+      // zoetrope: 12 frames of a bouncing ball; the strobe below makes it come alive
+      g.beginPath(); g.arc(0, 0, R * 0.88, 0, TAU); g.fillStyle = '#1b1530'; g.fill();
+      g.beginPath(); g.arc(0, 0, R * 0.36, 0, TAU); g.fillStyle = '#2a2147'; g.fill();
+      for (let k = 0; k < 12; k++) {
+        g.save(); g.rotate(k / 12 * TAU);
+        const ph = k / 12, hgt = Math.abs(Math.sin(ph * Math.PI)), squash = hgt < 0.15 ? 1 - (0.15 - hgt) * 3 : 1, by = -R * 0.42 - hgt * R * 0.3;
+        g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(0, -R * 0.4, R * 0.06 * (1.2 - hgt * 0.5), R * 0.015, 0, 0, TAU); g.fill();
+        const rr5 = R * 0.06; g.fillStyle = `hsl(${k * 30},90%,60%)`; g.beginPath(); g.ellipse(0, by - rr5 * squash, rr5 * (2 - squash), rr5 * squash, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(-rr5 * 0.3, by - rr5 * squash * 1.3, rr5 * 0.25, 0, TAU); g.fill();
+        g.restore();
+      }
+      g.beginPath(); g.arc(0, 0, R * 0.88, 0, TAU); g.strokeStyle = '#4b3d7a'; g.lineWidth = R * 0.03; g.stroke();
     } else {
       g.globalCompositeOperation = 'lighter';
       [[12, 0.7, 0.05], [8, 0.46, 0.045], [5, 0.24, 0.04]].forEach(([n, rad, sz], ring) => {
@@ -1343,8 +1411,34 @@ const spin = {
     }
     g.restore();
   },
+  trailPts(d, a) {
+    // positions of the glowing tips (in the spinner's own turning frame)
+    const t = this.ttot, out = [];
+    if (d === 11) { for (let k = 0; k < 3; k++) { const r = R * (0.5 + 0.28 * Math.sin(t * 0.9 + k * 2.1)); const an = k / 3 * TAU + a; out.push({ x: Math.cos(an) * r, y: Math.sin(an) * r, h: (k * 120 + t * 25) % 360 }); } }
+    else if (d === 16) { const an = a; out.push({ x: Math.cos(an) * R * 0.75, y: Math.sin(an) * R * 0.75, h: (t * 40) % 360 }); out.push({ x: Math.cos(an + Math.PI) * R * 0.4, y: Math.sin(an + Math.PI) * R * 0.4, h: (t * 40 + 180) % 360 }); }
+    else { for (let k = 0; k < 2; k++) { const r = R * (0.42 + 0.36 * Math.sin(t * 2.3 + k * Math.PI)); const an = k * Math.PI + a; out.push({ x: Math.cos(an) * r, y: Math.sin(an) * r, h: (k * 160 + t * 30) % 360 }); } }
+    return out;
+  },
+  wipeT() { const x = this.tc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.tc.width, this.tc.height); this.lastTips = null; },
+  drawTrails(sp) {
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    if (!this.tc) this.tc = document.createElement('canvas');
+    if (this.tc.width !== w || this.tc.height !== h) { this.tc.width = w; this.tc.height = h; this.lastTips = null; }
+    const x = this.tc.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.fillStyle = `rgba(0,0,0,${this.design === 17 ? 0.012 : 0.035})`; x.fillRect(0, 0, w, h);
+    x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    const tips = this.trailPts(this.design, this.a).map(q => ({ x: C + q.x, y: C + q.y, h: q.h }));
+    if (this.lastTips && sp > 0.004) tips.forEach((q, i) => {
+      const p = this.lastTips[i]; if (!p) return;
+      x.strokeStyle = `hsla(${q.h},100%,60%,.25)`; x.lineWidth = R * 0.05; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke();
+      x.strokeStyle = `hsla(${q.h},100%,75%,.9)`; x.lineWidth = R * 0.014; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke();
+    });
+    this.lastTips = tips;
+    g.drawImage(this.tc, -OX, -OY, W, H);
+  },
   draw() {
     const st = TAU / this.n;
+    this.ttot += 1 / 60 * Math.min(1, 0.15 + Math.abs(this.av) * 6);
     if (this.pid === null) {
       this.a += this.av; this.av *= 0.978;
       if (Math.abs(this.av) < 0.03 && this.design === 0) { const nr = Math.round(this.a / st) * st; this.a += (nr - this.a) * 0.14; }
@@ -1357,10 +1451,19 @@ const spin = {
       else { A.noise({ f: 2600 + Math.min(2500, sp * 6000), q: 3, dur: 0.012, vol: 0.06 }); if (dI % 3 === 0) buzz(4, false); }
     }
     this.flash = Math.max(0, this.flash - 0.08);
-    const bgs = [['#101828', '#03050a'], ['#120a24', '#040208'], ['#140a2e', '#030110'], ['#16161e', '#050508'], ['#2a1a2e', '#0d0610'], ['#081424', '#020408'], ['#10202a', '#03070a'], ['#2a0e04', '#080200'], ['#0e1a2a', '#03060a'], ['#140a24', '#040208'], ['#06141a', '#010406']];
+    const bgs = [['#101828', '#03050a'], ['#120a24', '#040208'], ['#140a2e', '#030110'], ['#16161e', '#050508'], ['#2a1a2e', '#0d0610'], ['#081424', '#020408'], ['#10202a', '#03070a'], ['#2a0e04', '#080200'], ['#0e1a2a', '#03060a'], ['#140a24', '#040208'], ['#06141a', '#010406'], ['#0a0614', '#010003'], ['#1a1a22', '#060608'], ['#24242a', '#0a0a0c'], ['#0a0a14', '#000003'], ['#141024', '#04030a'], ['#06081a', '#000002'], ['#0c0418', '#010004']];
     radialBg(bgs[this.design][0], bgs[this.design][1]);
-    if (sp > 0.03) { const k = Math.min(7, Math.ceil(sp * 25)), soft = [4, 6, 8, 9].includes(this.design); for (let i = k; i >= 1; i--) this.paint(this.a - this.av * i * 0.8, 0.5 * (1 - i / (k + 1)) * (soft ? 0.4 : 0.8)); }
-    this.paint(this.a, 1);
+    if (SPIN_TRAILS.includes(this.design)) this.drawTrails(sp);
+    if (this.design === 15) {
+      // strobe: show the disc only at whole-frame steps so the balls appear to bounce
+      const fr = TAU / 12, snapped = Math.round(this.a / fr) * fr + (sp > 0.06 ? fr * 0.08 : 0);
+      this.paint(sp > 0.06 ? snapped : this.a, 1);
+    } else if (this.design === 12 && sp > 0.08) {
+      this.paint(this.a, 1);
+      const wk = clamp((sp - 0.08) / 0.35, 0, 1);
+      g.save(); g.beginPath(); g.arc(C, C, R * 0.85, 0, TAU); g.fillStyle = `rgba(236,234,228,${wk * 0.92})`; g.fill(); g.restore();
+    } else if (sp > 0.03 && !SPIN_TRAILS.includes(this.design) && this.design !== 13 && this.design !== 14) { const k = Math.min(7, Math.ceil(sp * 25)), soft = [4, 6, 8, 9].includes(this.design); for (let i = k; i >= 1; i--) this.paint(this.a - this.av * i * 0.8, 0.5 * (1 - i / (k + 1)) * (soft ? 0.4 : 0.8)); }
+    if (this.design !== 15 && !(this.design === 12 && sp > 0.08)) this.paint(this.a, 1);
     if (this.design === 0) {
       const ty = C - R * 0.99;
       g.fillStyle = this.flash > 0.2 ? '#fff' : '#7dd3fc';
@@ -1377,7 +1480,7 @@ const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colou
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
   hint: 'Draw with light. Quick tools on the left; more in Settings.',
-  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null,
+  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null,
   buttons() {
     return [
       { label: 'More settings  ›', fn: () => openGlowSet() },
@@ -1419,11 +1522,11 @@ const glow = {
     if (this.replay) { this.replay = null; updateAct(); }
     if (this.erasing) {
       if (this.fade) { this.fade = false; this.rebake(); }
-      P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: [0, 0, 0], v: 0 }], style: 'erase', sym: this.syms[this.symI] };
+      P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: [0, 0, 0], v: 0 }], style: 'erase', sym: this.syms[this.symI], sz: this.size };
       this.history.push(P.stroke); this.eraseAt = { x: P.x, y: P.y };
       this.paintStroke(this.artCtx(), P.stroke, () => 1); return;
     }
-    P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI] };
+    P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI], sz: this.size };
     this.strokes.push(P.stroke); this.history.push(P.stroke); this.note(P.y);
     let total = 0; this.history.forEach(s => total += s.pts.length); while (total > 24000 && this.history.length > 1) total -= this.history.shift().pts.length;
   },
@@ -1432,7 +1535,7 @@ const glow = {
     if (P.stroke.style === 'erase') {
       const q = { x: P.x, y: P.y, t: performance.now(), c: [0, 0, 0], v: 0 }, pr = P.stroke.pts[P.stroke.pts.length - 1];
       P.stroke.pts.push(q); this.eraseAt = { x: P.x, y: P.y };
-      this.paintStroke(this.artCtx(), { pts: [pr, q], style: 'erase', sym: P.stroke.sym }, () => 1); return;
+      this.paintStroke(this.artCtx(), { pts: [pr, q], style: 'erase', sym: P.stroke.sym, sz: P.stroke.sz }, () => 1); return;
     }
     this.hue = (this.hue + 2.5) % 360;
     P.stroke.pts.push({ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
@@ -1444,14 +1547,14 @@ const glow = {
     P.stroke = null;
   },
   paintStroke(ctx, s, alphaOf, upto) {
-    const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style;
+    const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style, z = s.sz || 1;
     if (!N) return;
     if (st === 'erase') {
-      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = R * 0.12;
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = R * 0.12 * z;
       for (let k = 0; k < sym; k++) {
         const ang = k * TAU / sym, ca = Math.cos(ang), sa = Math.sin(ang), T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
         ctx.beginPath(); let q = T(p[0]); ctx.moveTo(q[0], q[1]);
-        if (N === 1) { ctx.arc(q[0], q[1], R * 0.06, 0, TAU); ctx.fill(); continue; }
+        if (N === 1) { ctx.arc(q[0], q[1], R * 0.06 * z, 0, TAU); ctx.fill(); continue; }
         for (let j = 1; j < N; j++) { q = T(p[j]); ctx.lineTo(q[0], q[1]); } ctx.stroke();
       }
       ctx.restore(); return;
@@ -1462,7 +1565,7 @@ const glow = {
       const ang = k * TAU / sym, ca = Math.cos(ang), sa = Math.sin(ang);
       const T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
       if (st === 2) {
-        const gs = R * 0.05, seen = s.seen || new Set();
+        const gs = R * 0.05 * z, seen = s.seen || new Set();
         for (let i = 0; i < N; i++) {
           const [x, y] = T(p[i]), gx = Math.round(x / gs), gy = Math.round(y / gs), key = (gx * 100000 + gy) * 16 + k;
           if (seen.has(key)) continue; seen.add(key);
@@ -1475,7 +1578,7 @@ const glow = {
       if (st === 1 || N === 1) {
         for (let i = 0; i < N; i++) {
           const [x, y] = T(p[i]), a = alphaOf(p[i]); if (a <= 0) continue;
-          const r = R * (0.012 + Math.min(0.03, p[i].v * 0.0012));
+          const r = R * (0.012 + Math.min(0.03, p[i].v * 0.0012)) * z;
           ctx.fillStyle = hsla(p[i].c, 0.25 * a); ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill();
           ctx.fillStyle = hsla(p[i].c, a, 15); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
         }
@@ -1484,7 +1587,7 @@ const glow = {
       if (st === 3) {
         for (let i = 0; i < N - 1; i++) {
           const [x0, y0] = T(p[i]), [x1, y1] = T(p[i + 1]), a = alphaOf(p[i]); if (a <= 0) continue;
-          const w = clamp(R * 0.015 + p[i + 1].v * 0.9, R * 0.015, R * 0.1);
+          const w = clamp(R * 0.015 + p[i + 1].v * 0.9, R * 0.015, R * 0.1) * z;
           ctx.strokeStyle = hsla(p[i].c, 0.3 * a); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
           ctx.strokeStyle = hsla(p[i].c, 0.85 * a, 10); ctx.lineWidth = w * 0.35; ctx.stroke();
         }
@@ -1494,13 +1597,13 @@ const glow = {
       for (let i = 0; i < N - 1; i += 5) {
         const end = Math.min(N, i + 6), a = alphaOf(p[i]); if (a <= 0) continue;
         ctx.beginPath(); let q = T(p[i]); ctx.moveTo(q[0], q[1]); for (let j = i + 1; j < end; j++) { q = T(p[j]); ctx.lineTo(q[0], q[1]); }
-        ctx.strokeStyle = hsla(p[i].c, 0.18 * a, -7); ctx.lineWidth = R * (thin ? 0.05 : 0.09); ctx.stroke();
-        ctx.strokeStyle = hsla(p[i].c, 0.9 * a, 8); ctx.lineWidth = R * (thin ? 0.012 : 0.022); ctx.stroke();
+        ctx.strokeStyle = hsla(p[i].c, 0.18 * a, -7); ctx.lineWidth = R * (thin ? 0.05 : 0.09) * z; ctx.stroke();
+        ctx.strokeStyle = hsla(p[i].c, 0.9 * a, 8); ctx.lineWidth = R * (thin ? 0.012 : 0.022) * z; ctx.stroke();
       }
       if (thin) for (let i = 0; i < N; i++) {
         if ((i + (s.off || 0)) % 7 !== 3) continue;
         const [x, y] = T(p[i]), a = alphaOf(p[i]); if (a <= 0) continue;
-        const sz = R * (0.025 + (((i + (s.off || 0)) * 37) % 10) * 0.004);
+        const sz = z * R * (0.025 + (((i + (s.off || 0)) * 37) % 10) * 0.004);
         ctx.strokeStyle = `rgba(255,255,255,${0.85 * a})`; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(x - sz, y); ctx.lineTo(x + sz, y); ctx.moveTo(x, y - sz); ctx.lineTo(x, y + sz); ctx.stroke();
       }
@@ -1528,7 +1631,7 @@ const glow = {
         if (el < r.start) return; let n = 0; while (n < r.rel.length && r.start + r.rel[n] <= el) n++; n = Math.max(1, n);
         if (n <= r.d) return;
         const dots = r.s.style === 1 || r.s.style === 2 || r.s.style === 'erase' && r.d === 0, from = dots || r.d === 0 ? r.d : r.d - 1;
-        this.paintStroke(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, seen: r.seen, off: from }, () => 1); r.d = n;
+        this.paintStroke(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from }, () => 1); r.d = n;
       });
       g.drawImage(this.rc, -OX, -OY, W, H);
       if (el > this.replay.total + 1200) { this.replay = null; updateAct(); }
@@ -1538,7 +1641,7 @@ const glow = {
     if (this.art) g.drawImage(this.art, -OX, -OY, W, H);
     const aOf = this.fade ? (q => 1 - (now - q.t) / life) : (() => 1);
     this.strokes.forEach(s => this.paintStroke(g, s, aOf));
-    if (this.eraseAt) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(this.eraseAt.x, this.eraseAt.y, R * 0.06, 0, TAU); g.stroke(); g.setLineDash([]); }
+    if (this.eraseAt) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(this.eraseAt.x, this.eraseAt.y, R * 0.06 * this.size, 0, TAU); g.stroke(); g.setLineDash([]); }
     if (!this.history.length) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `700 ${Math.round(R * 0.09)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('Draw anywhere', C, C); g.textAlign = 'start'; }
   }
 };
@@ -1677,8 +1780,32 @@ const slime = {
   colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
   nx: 0, ny: 0, cell: 30, gx0: 0, gy0: 0, back: 0.003, parts: [], pid: null, lastSq: 0,
   accent() { return this.colour; },
-  actLabel() { return 'Make your slime'; },
-  action() { openSlimeMaker(); },
+  buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour', fn: () => this.pour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
+  stretchy: true, strand: null, pourI: 0,
+  pour() {
+    const cols = SL_SWATCHES.filter(c => c !== this.colour), hex = cols[this.pourI++ % cols.length];
+    const v = parseInt(hex.slice(1), 16), cr = v >> 16, cg = (v >> 8) & 255, cb = v & 255;
+    const n = this.nx, ci = rand(n * 0.3, n * 0.7), cj = rand(this.ny * 0.3, this.ny * 0.7), sig = 3.6;
+    for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const w = Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / (2 * sig * sig)); if (w < 0.02) continue;
+      const k = j * n + i, a0 = this.da[k], add = w * 0.95, na = Math.min(1, a0 + add), f = add / (na || 1);
+      this.dr[k] += (cr - this.dr[k]) * f; this.dg[k] += (cg - this.dg[k]) * f; this.db[k] += (cb - this.db[k]) * f; this.da[k] = na;
+    }
+    A.tone({ f: 220, to: 90, dur: 0.35, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 500, dur: 0.3, vol: 0.12 }); A.tone({ f: 180, to: 420, glide: 0.06, dur: 0.12, vol: 0.08, at: 0.25 }); buzz(14);
+    flashMsg('Swirl it in!');
+  },
+  advect() {
+    const n = this.nx, ny = this.ny, c = this.cell, N = n * ny;
+    if (!this.t4) this.t4 = [0, 1, 2, 3].map(() => new Float32Array(N));
+    const src = [this.dr, this.dg, this.db, this.da], tmp = this.t4;
+    for (let q = 0; q < 4; q++) tmp[q].set(src[q]);
+    for (let j = 1; j < ny - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const k = j * n + i, sx = clamp(i - (this.vx[k] + this.fx[k]) / c, 0, n - 1.001), sy = clamp(j - (this.vy[k] + this.fy[k]) / c, 0, ny - 1.001);
+      const i0 = sx | 0, j0 = sy | 0, ax = sx - i0, ay = sy - j0, k0 = j0 * n + i0, k1 = k0 + 1, k2 = k0 + n, k3 = k2 + 1;
+      for (let q = 0; q < 4; q++) { const T = tmp[q]; src[q][k] = (T[k0] * (1 - ax) + T[k1] * ax) * (1 - ay) + (T[k2] * (1 - ax) + T[k3] * ax) * ay; }
+    }
+    this.fx.fill(0); this.fy.fill(0);
+  },
   save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix, thick: this.thick })); } catch (e) {} },
   load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; if (d.thick != null) this.thick = d.thick; } } catch (e) {} },
   init() {
@@ -1686,6 +1813,7 @@ const slime = {
     this.nx = Math.ceil(W / this.cell) + 3; this.ny = Math.ceil(H / this.cell) + 3;
     const N = this.nx * this.ny;
     this.dx = new Float32Array(N); this.dy = new Float32Array(N); this.vx = new Float32Array(N); this.vy = new Float32Array(N);
+    this.fx = new Float32Array(N); this.fy = new Float32Array(N); this.dr = new Float32Array(N); this.dg = new Float32Array(N); this.db = new Float32Array(N); this.da = new Float32Array(N); this.t4 = null; this.vm = null;
     this.gx0 = -OX - this.cell; this.gy0 = -OY - this.cell;
     this.makeParts(); this.folds();
   },
@@ -1700,7 +1828,7 @@ const slime = {
       }
     }
   },
-  flatten() { [this.dx, this.dy, this.vx, this.vy].forEach(a => a && a.fill(0)); },
+  flatten() { [this.dx, this.dy, this.vx, this.vy, this.da].forEach(a => a && a.fill(0)); },
   makeParts() {
     this.parts = [];
     const area = (W * H) / (390 * 700), add = (kind, n) => { for (let k = 0; k < Math.round(n * area); k++) this.parts.push({ kind, gx: rand(1.2, this.nx - 2.2), gy: rand(1.2, this.ny - 2.2), rot: rand(0, TAU), h: rand(0, 360), s: rand(0.7, 1.3), ph: rand(0, TAU) }); };
@@ -1742,17 +1870,27 @@ const slime = {
     const F = this.feel();
     this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1) * (0.5 + F.flow * 1.3); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
     this.squish(rand(220, 340) - this.thick * 50); buzz(10);
+    if (this.stretchy) this.strand = { ax: P.x, ay: P.y, x: P.x, y: P.y, on: true, back: 0 };
+  },
+  snap(st) {
+    st.on = false; this.recoil = { ax: st.ax, ay: st.ay, x: st.x, y: st.y, t: 1 };
+    const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: 0.12 }); buzz(12);
   },
   move(P) {
     if (P.id !== this.pid) return;
     const F = this.feel(); this.still = 0;
-    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow; this.vy[k] += P.vy * w * F.flow; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; });
+    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow; this.vy[k] += P.vy * w * F.flow; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; this.fx[k] += P.vx * w * (F.grab + 0.25); this.fy[k] += P.vy * w * (F.grab + 0.25); });
+    const st = this.strand;
+    if (st && st.on) {
+      st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay), Lmax = R * (0.35 + this.thick * 0.18);
+      if (L > Lmax) { this.snap(st); this.strand = { ax: P.x, ay: P.y, x: P.x, y: P.y, on: true, back: 0 }; }
+    }
     const sp = Math.hypot(P.vx, P.vy);
     A.slime(sp, this.thick);
     // the odd bubble pop, at random moments rather than a steady beat
     if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
-  up(P) { if (P.id !== this.pid) return; this.pid = null; A.slimeStop(); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  up(P) { if (P.id !== this.pid) return; this.pid = null; A.slimeStop(); if (this.strand && this.strand.on && Math.hypot(this.strand.x - this.strand.ax, this.strand.y - this.strand.ay) > R * 0.08) this.snap(this.strand); this.strand = null; if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
   leave() { A.slimeStop(); },
   step() {
     const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, F = this.feel(), b = F.back, vm = this.visc();
@@ -1763,6 +1901,16 @@ const slime = {
       vx[k] = (vx[k] + lx * F.pull - dx[k] * b) * dm; vy[k] = (vy[k] + ly * F.pull - dy[k] * b) * dm;
     }
     for (let k = 0; k < dx.length; k++) { dx[k] += vx[k]; dy[k] += vy[k]; }
+    this.advect();
+  },
+  drawStrand(ax, ay, x, y, k, col) {
+    const L = Math.hypot(x - ax, y - ay); if (L < 2) return;
+    const nx = -(y - ay) / L, ny = (x - ax) / L, w0 = R * 0.09 * k, w1 = Math.max(R * 0.012, R * 0.05 * k * (1 - L / (R * 1.2))), mx = (ax + x) / 2, my = (ay + y) / 2 + L * 0.12;
+    g.beginPath(); g.moveTo(ax + nx * w0, ay + ny * w0); g.quadraticCurveTo(mx + nx * w1 * 0.5, my + ny * w1 * 0.5, x + nx * w1, y + ny * w1);
+    g.lineTo(x - nx * w1, y - ny * w1); g.quadraticCurveTo(mx - nx * w1 * 0.5, my - ny * w1 * 0.5, ax - nx * w0, ay - ny * w0); g.closePath();
+    g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(1, w1 * 0.4); g.beginPath(); g.moveTo(ax + nx * w0 * 0.4, ay + ny * w0 * 0.4); g.quadraticCurveTo(mx + nx * w1 * 0.2, my + ny * w1 * 0.2, x, y); g.stroke();
+    g.beginPath(); g.arc(x, y, w1 * 1.6, 0, TAU); g.fillStyle = col; g.fill();
   },
   draw() {
     this.step();
@@ -1786,6 +1934,7 @@ const slime = {
       const L = clamp(baseL + sh * con * 0.7 + shr * con * 0.45 + mb * (tex === 'fluffy' ? 3 : 6) - j / this.ny * 6, 5, 96);
       const hue = tex === 'metallic' ? h + sh * 160 + shr * 100 + mb * 30 : h + sh * 8 + mb * 10;
       let [r, gg2, bb] = hslRgb(hue, sat, L);
+      const dA = this.da[k]; if (dA > 0.01) { const lf = clamp(L / baseL, 0.55, 1.2), a2 = Math.min(1, dA * 1.1); r += (Math.min(255, this.dr[k] * lf) - r) * a2; gg2 += (Math.min(255, this.dg[k] * lf) - gg2) * a2; bb += (Math.min(255, this.db[k] * lf) - bb) * a2; }
       if (tex !== 'fluffy') { const sp = sh * 0.8 + shr * 0.6; if (sp > 0.12) { const w = Math.min(0.42, (sp - 0.12) * 1.2); r += (255 - r) * w; gg2 += (255 - gg2) * w; bb += (255 - bb) * w; } }
       const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = A8;
     }
@@ -1819,6 +1968,9 @@ const slime = {
         g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.2, 0, TAU); g.fill();
       }
     });
+    const sc2 = `hsla(${h},${sat | 0}%,${baseL | 0}%,${tex === 'clear' ? 0.75 : 0.96})`;
+    if (this.strand && this.strand.on) this.drawStrand(this.strand.ax, this.strand.ay, this.strand.x, this.strand.y, 1, sc2);
+    if (this.recoil) { const rc = this.recoil; rc.t -= 0.16; if (rc.t <= 0) this.recoil = null; else { const e = rc.t * rc.t; this.drawStrand(rc.ax, rc.ay, rc.ax + (rc.x - rc.ax) * e, rc.ay + (rc.y - rc.ay) * e, 0.6 + 0.4 * rc.t, sc2); } }
   }
 };
 
@@ -2181,21 +2333,31 @@ function openPicker(title, names, current, onPick, thumbs) {
 }
 function spinThumbs() {
   if (spin.thumbs) return spin.thumbs;
-  const keep = { g, C, R, d: spin.design }, out = [];
-  for (let d = 0; d < SPINNERS.length; d++) {
+  const keep = { g, C, R, d: spin.design, t: spin.ttot }, out = []; spin.ttot = 1.3;
+  for (const d of SPIN_ORDER) {
     const c = document.createElement('canvas'); c.width = c.height = 152; const x = c.getContext('2d');
     x.fillStyle = '#0b0814'; x.fillRect(0, 0, 152, 152);
     g = x; C = 76; R = 68; spin.design = d;
+    if (SPIN_TRAILS.includes(d)) {
+      x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; let last = null;
+      for (let st = 0; st < 420; st++) {
+        spin.ttot = st * 0.02; const tips = spin.trailPts(d, st * 0.09);
+        if (last) tips.forEach((q, i) => { x.strokeStyle = `hsla(${q.h},100%,65%,.55)`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(76 + last[i].x, 76 + last[i].y); x.lineTo(76 + q.x, 76 + q.y); x.stroke(); });
+        last = tips;
+      }
+      x.globalCompositeOperation = 'source-over';
+    }
     try { spin.paint(0.3, 1); } catch (e) {}
     out.push(c.toDataURL());
   }
-  g = keep.g; C = keep.C; R = keep.R; spin.design = keep.d;
+  g = keep.g; C = keep.C; R = keep.R; spin.design = keep.d; spin.ttot = keep.t;
   return (spin.thumbs = out);
 }
 // glow settings sheet
 const glowSet = $('#glowSet');
 function refreshGlow() {
   optRow($('#gStyle'), GLOW_STYLES, (it, i) => i === glow.style, (it, i) => { glow.style = i; }, refreshGlow);
+  optRow($('#gSize'), ['Thin', 'Medium', 'Thick', 'Extra thick'], (it, i) => glow.sizes[i] === glow.size, (it, i) => { glow.size = glow.sizes[i]; }, refreshGlow);
   optRow($('#gPal'), GLOW_PALETTES, (it, i) => i === glow.pal, (it, i) => { glow.pal = i; }, refreshGlow);
   if (glow.pal === 5) {
     const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Pick a colour';
@@ -2239,6 +2401,8 @@ function buildGbar() {
   sep();
   add('tb', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-10 10H6v-4z"/><path d="M4 20h16" opacity=".5"/></svg>', () => { glow.erasing = !glow.erasing; }, glow.erasing, 'Eraser');
   add('tb', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>', () => glow.undo(), false, 'Undo');
+  const zi = glow.sizes.indexOf(glow.size), dot = [5, 9, 14, 19][zi < 0 ? 1 : zi];
+  add('tb', `<span style="display:block;width:${dot}px;height:${dot}px;border-radius:50%;background:#fff"></span>`, () => { glow.size = glow.sizes[(Math.max(0, zi) + 1) % glow.sizes.length]; }, false, 'Pen size');
   const sy = glow.syms[glow.symI];
   add('tb', sy === 1 ? '<span style="font-size:12px">1×</span>' : `<span style="font-size:12px">${sy}×</span>`, () => { glow.symI = (glow.symI + 1) % glow.syms.length; }, sy > 1, 'Mirror: ' + (sy === 1 ? 'off' : sy + ' ways'));
   placeGbar();
