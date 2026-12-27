@@ -49,18 +49,26 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .shell.watch .side{display:block;right:-5px;top:58%;width:5px;height:34px;border-radius:3px;background:#2a2533}
 .under{margin-top:10px;display:flex;align-items:center;gap:10px;min-height:34px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:92vw}
 .hint{font-size:12.5px;color:#b9b0d0;text-align:center;line-height:1.3}
-#gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;padding:7px;border-radius:16px;background:rgba(14,10,22,.78);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);align-items:center;align-content:flex-start;max-width:calc(100% - 16px)}
+#gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:16px;background:rgba(14,10,22,.84);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100% - 16px)}
 #gbar[hidden],.mb[hidden]{display:none}
-#gbar.vert{flex-direction:column;max-height:calc(100% - 16px);max-width:none}
-#gbar .sw,#gbar .tb{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer;position:relative;background:#222}
-#gbar .tb{border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#gbar .tb img{width:30px;height:30px}
+#gbar .grp{display:flex;flex-wrap:wrap;gap:5px}
+#gbar .grp + .grp{border-top:1px solid rgba(255,255,255,.14);padding-top:7px}
+#gbar:not(.vert){flex-direction:row;flex-wrap:wrap;gap:5px}
+#gbar:not(.vert) .grp{display:contents}
+#gbar:not(.vert) .grp.cols{display:flex;flex:1 0 100%;border:0;padding-top:2px}
+#gbar.vert .grp{width:calc(var(--cols,1)*54px + (var(--cols,1) - 1)*5px)}
+#gbar .sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer;position:relative;background:#222;overflow:hidden}
+#gbar.vert .cols .sw{width:24.500px;height:28px;border-radius:9px}
+#gbar .tb{flex:0 0 auto;width:54px;height:46px;padding:3px 0 0;border-radius:11px;border:2px solid transparent;background:rgba(255,255,255,.07);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;touch-action:none}
+#gbar .tb .ic{height:25px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+#gbar .tb img{height:26px;width:auto;max-width:44px;pointer-events:none}
+#gbar .tb small{display:block;font-size:10px;font-weight:700;line-height:14px;color:#e4def3;white-space:nowrap}
 #gbar .on{border-color:#fff;box-shadow:0 0 0 2px var(--acc),0 0 12px var(--acc)}
-#gbar .sep{flex:0 0 auto;width:1px;height:24px;background:rgba(255,255,255,.15)}
-#gbar.vert .sep{width:24px;height:1px}
-#gbar.min > :not(.mintog){display:none}
+#gbar.min .grp + .grp,#gbar.min .grp > :not(.mintog){display:none}
+#say{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);max-width:min(420px,calc(100% - 24px));width:max-content;padding:9px 15px;border-radius:14px;background:rgba(20,14,32,.94);border:1px solid color-mix(in srgb,var(--acc) 65%,transparent);color:#fff;font-size:14px;font-weight:700;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .18s}
+#say.show{opacity:1}
 #gbar input[type=color]{position:absolute;inset:-6px;width:46px;height:46px;opacity:0;cursor:pointer}
-@media (max-width:600px){#gbar .sw,#gbar .tb{width:30px;height:30px}#gbar .tb img{width:26px;height:26px}#gbar{gap:5px;padding:6px}}
+@media (max-width:600px){#gbar{padding:6px;gap:6px}#gbar .grp{gap:4px}#gbar .tb{width:48px;height:43px}#gbar .tb small{font-size:9.500px;letter-spacing:-.2px}#gbar .sw{width:28px;height:28px}}
 .act{height:34px;padding:0 15px;border-radius:17px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .act[hidden]{display:none}
 .act.dim{opacity:.6}
@@ -139,7 +147,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
   <div class="glow" aria-hidden="true"></div>
   <div class="shell" id="shell">
     <div class="crown"></div><div class="side"></div>
-    <div class="screen"><canvas id="cv"></canvas><div class="sheen"></div><div id="gbar" hidden></div></div>
+    <div class="screen"><canvas id="cv"></canvas><div class="sheen"></div><div id="gbar" hidden></div><div id="say" role="status"></div></div>
   </div>
   <div class="under">
     <span class="hint" id="hint"></span>
@@ -158,12 +166,12 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
       <li><b>Just start:</b> pick a fidget and touch it. You can't break anything.</li>
       <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
       <li><b>On iPhone or iPad:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
-      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
+      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. Hold it flat like a tray, or press <b>Level it here</b> to use the angle you like.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
@@ -1769,7 +1777,7 @@ const STORE = {
 };
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
-  hint: 'Draw with light. Quick tools on the left; more in Settings.',
+  hint: 'Draw with light.',
   strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0,
   buttons() {
     return [
@@ -1840,7 +1848,7 @@ const glow = {
     this.sc.width = this.sc.height = Math.round(D * k); this.sd = D; const x = this.sc.getContext('2d'); x.setTransform(k, 0, 0, k, (D / 2 - C) * k, (D / 2 - C) * k); this.history.forEach(q => this.paintStroke(x, q, () => 1));
   },
   spinStop() { const q = this.spin; if (!q || q.stop) return; q.stop = true; q.id = null; q.a = Math.atan2(Math.sin(q.a), Math.cos(q.a)); },
-  spinOff() { if (!this.spin) return; this.spin = null; A.whirrStop(); if (this.sc) this.sc.width = this.sc.height = 1; gbar.hidden = cur !== this; },
+  spinOff() { if (!this.spin) return; this.spin = null; A.whirrStop(); if (this.sc) this.sc.width = this.sc.height = 1; if (cur === this) showBar(); },
   drawSpin() {
     const q = this.spin; spinSnd.play(q.a);
     if (q.stop) { q.a *= 0.86; if (Math.abs(q.a) < 0.004) { this.spinOff(); updateAct(); return false; } }
@@ -2700,8 +2708,8 @@ const sand = {
   tool: 0, size: 1, rings: false, items: [], held: new Map(), last: new Map(), past: [], h: null, stale: true, still: 0, wave: null, wet: 0,
   buttons() {
     return [
-      { label: 'Send a wave', fn: () => this.sweep(false) },
-      { label: 'Clear the beach', fn: () => this.sweep(true) },
+      { label: 'Smooth sand (keeps shells)', fn: () => this.sweep(false) },
+      { label: 'Clear everything', fn: () => this.sweep(true) },
       { label: 'Save picture', fn: () => savePicture('my-beach.png') }
     ];
   },
@@ -2845,7 +2853,13 @@ const sand = {
 /* ================= MODE 10: MARBLES ================= */
 const now2 = () => performance.now();
 const BAR_NOTES = [['C', 523.25], ['D', 587.33], ['E', 659.25], ['F', 698.46], ['G', 783.99], ['A', 880], ['B', 987.77], ['C', 1046.5]], BAR_HUES = [0, 28, 50, 105, 165, 205, 265, 320];
-const PLAY_ADD = ['Xylophone bar', 'Pole', 'Hoop', 'Dropper on or off', 'Floor on or off', 'Xylophone steps', 'Start again'];
+const PLAY_KINDS = [['bar', 'Note bar'], ['pole', 'Pole'], ['hoop', 'Hoop'], ['tramp', 'Bouncer'], ['bump', 'Bumper'], ['mill', 'Windmill'], ['saw', 'Seesaw'], ['funnel', 'Funnel'], ['zoom', 'Zoomer']];
+const PLAY_SETS = ['Poles and hoops', 'Xylophone steps', 'Bounce house', 'Empty'];
+// rest: bounciness, g: how hard it falls, drag: how well it keeps going, cap: top speed, m: weight
+const BALL_TYPES = [
+  { name: 'Glass', rest: 0, g: 1, drag: 0.997, free: 0.988, cap: 1, m: 1 }, { name: 'Bouncy', rest: 0.8, g: 1, drag: 0.998, free: 0.992, cap: 1.15, m: 0.8 },
+  { name: 'Steel', rest: 0, g: 1.3, drag: 0.999, free: 0.994, cap: 1.1, m: 3 }, { name: 'Zoomy', rest: 0.5, g: 1.35, drag: 1, free: 0.998, cap: 1.8, m: 1 }, { name: 'Bubble', rest: 0.45, g: 0.34, drag: 0.984, free: 0.972, cap: 0.7, m: 0.35 }
+], BALL_NAMES = BALL_TYPES.map(t => t.name).concat('Mixed');
 const NOTE_NAMES = ['C (low)', 'D', 'E', 'F', 'G', 'A', 'B', 'C (high)'], PLAY_SPEEDS = [['Slow', 0.4], ['Medium', 0.7], ['Fast', 1]], BALL_COUNTS = [1, 2, 3, 4, 5, 6, 8, 10];
 const MARBLE_MODES = ['Free roll', 'Playground', 'Maze'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
 const marble = {
@@ -2854,19 +2868,24 @@ const marble = {
   play: 0, size: 1, poles: [], hoops: [], bars: [], drop: null, hold: new Map(), maze: null, won: 0, bits: [], paused: false, pace: 1, floor: false, tick: 0, outAt: -999, ticket: 0, acc: 0, lastT: 0,
   balls: [], tx: 0, ty: 0.15, hasTilt: false, rip: [], pid: null, grab: null,
   buttons() {
-    const m = this.kind(), add = { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } };
+    const m = this.kind();
     const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
-    const own = m === 0 ? [add, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
+    const kinds = { label: m === 2 ? 'Marble: ' + BALL_NAMES[this.type] + '  ›' : 'Marbles: ' + this.balls.length + ' ' + BALL_NAMES[this.type].toLowerCase() + '  ›', fn: () => openPicker(m === 2 ? 'What kind of marble?' : 'How many marbles, and what kind?', BALL_NAMES, () => this.type, i => { this.type = i; this.savePlay(); buzz(8); }, null, m === 2 ? null : { names: BALL_COUNTS.map(String), current: () => BALL_COUNTS.indexOf(this.balls.length), pick: i => this.setCount(BALL_COUNTS[i]) }) };
+    const own = m === 0 ? [kinds, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
       : m === 1 ? [{ label: this.paused ? '▶\uFE0E Play' : 'Ⅱ Pause', fn: () => { this.paused = !this.paused; if (this.paused) flashMsg('Paused. Build away, then press Play.'); buzz(8); } },
-          ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []),
-          { label: 'Add  ›', fn: () => openPicker('Add to the playground', PLAY_ADD, () => -1, i => { setTimeout(() => { closePicker(); if (i === 0) this.askNote(); }, 0); if (i) this.addThing(i); }) },
-          { label: 'Marbles: ' + this.balls.length + '  ›', fn: () => openPicker('How many marbles?', BALL_COUNTS.map(String), () => BALL_COUNTS.indexOf(this.balls.length), i => this.setCount(BALL_COUNTS[i])) },
-          { label: 'Speed: ' + PLAY_SPEEDS[this.pace][0] + '  ›', fn: () => openPicker('Marble speed', PLAY_SPEEDS.map(q => q[0]), () => this.pace, i => { this.pace = i; this.savePlay(); }) }]
-      : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }];
+          ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []), kinds,
+          { label: 'Speed: ' + PLAY_SPEEDS[this.pace][0] + '  ›', fn: () => openPicker('Marble speed', PLAY_SPEEDS.map(q => q[0]), () => this.pace, i => { this.pace = i; this.savePlay(); }) },
+          { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made playground', PLAY_SETS, () => -1, i => { setTimeout(closePicker, 0); this.readyMade(i); }) }]
+      : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }, kinds];
     return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
-    ].concat(tiltOn ? [{ label: 'Level tilt', fn: () => { levelTilt(); flashMsg('Tilt levelled to how you are holding it.'); buzz(8); } }] : []);
+    ].concat(tiltOn ? [{ label: tiltZero ? 'Back to real tilt' : 'Level it here', fn: () => { if (tiltZero) { tiltZero = null; flashMsg('Real tilt: flat like a tray is level again.'); } else { tiltZero = tiltNow.slice(); flashMsg('How you are holding it now is level.'); } buzz(8); } }] : []);
   },
+  // the playground lives in the space the menu leaves free, so nothing hides behind it
+  get X0() { return -OX + barSide; }, get Y0() { return -OY + barTop; }, get PW() { return W - barSide; }, get PH() { return H - barTop; },
+  type: 0, things: [], hist: [], saved: null,
+  // what a marble is made of
+  mat(b) { return BALL_TYPES[this.type < 5 ? this.type : Math.max(0, this.balls.indexOf(b)) % 5]; },
   addBall(x, y) {
     const n = this.balls.length;
     this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: 0.1, k0: rand(0.08, 0.12), rot: rand(0, TAU), hue: (n * 47 + 150) % 360, trail: [] });
@@ -2884,53 +2903,67 @@ const marble = {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
     this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
     if (this.play === 2) this.newMaze();
-    this.hint = this.say(); hintEl.textContent = this.hint;
+    this.hint = this.say(); hintEl.textContent = this.hint; if (cur === this) showBar();
   },
-  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag to move things, or drag an end to tilt. Tap a bar to change its note.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
+  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Tap or drag things in from the menu. Drag an end to turn it.', 'Drag to pull the marble along, or use tilt. Reach the star.'][this.play]; },
   setPlay() {
     this.poles = [{ x: 0.3, y: 0.24, a: 0.32, hue: 340 }, { x: 0.7, y: 0.48, a: -0.32, hue: 45 }, { x: 0.3, y: 0.7, a: 0.32, hue: 200 }];
     this.hoops = [{ x: 0.76, y: 0.28, glow: 0, hue: 45 }, { x: 0.76, y: 0.84, glow: 0, hue: 150 }];
   },
   leave() { this.hold.clear(); },
-  savePlay() { try { localStorage.setItem('fs-playground', JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), drop: this.drop, floor: this.floor, pace: this.pace })); } catch (e) {} },
-  loadPlay() {
-    try {
-      const d = JSON.parse(localStorage.getItem('fs-playground') || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max);
-      if (d) { this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); return; }
-    } catch (e) {}
-    this.setPlay();
+  dump() { return JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), things: this.things.map(({ k, x, y, a, dir }) => ({ k, x, y, a: k === 'mill' || k === 'saw' ? 0 : a, dir })), drop: this.drop, floor: this.floor, pace: this.pace, type: this.type }); },
+  savePlay() { const t = this.dump(); if (this.saved && t !== this.saved) { this.hist.push(this.saved); if (this.hist.length > 30) this.hist.shift(); } this.saved = t; try { localStorage.setItem('fs-playground', t); } catch (e) {} },
+  undo() { const t = this.hist.pop(); if (!t) { flashMsg('Nothing to undo.'); return; } this.hold.clear(); this.read(t); this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); updateAct(); },
+  read(t) {
+    const d = JSON.parse(t || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max); if (!d) return false;
+    this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.things = ok(d.things, 12).filter(o => ['tramp', 'bump', 'mill', 'saw', 'funnel', 'zoom'].includes(o.k)).map(o => ({ k: o.k, x: +o.x, y: +o.y, a: +o.a || 0, dir: o.dir === -1 ? -1 : 1 }));
+    this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); this.type = clamp(d.type | 0, 0, 5); return true;
   },
+  loadPlay() { let ok = false; try { ok = this.read(localStorage.getItem('fs-playground')); } catch (e) {} if (!ok) this.setPlay(); this.saved = this.dump(); this.hist = []; },
   // find a roomy spot for something new
   gap() {
     let best = null, bd = -1; const pts = []; this.poles.forEach(p => { const q = this.poleAt(p); for (let k = 0; k <= 4; k++) pts.push([q.ax + (q.bx - q.ax) * k / 4, q.ay + (q.by - q.ay) * k / 4]); });
-    this.hoops.forEach(h => { const q = this.hoopAt(h); [-1, 0, 1].forEach(k => pts.push([q.x + k * q.w, q.y])); }); this.bars.forEach(p => { const q = this.barAt(p); pts.push([q.ax, q.ay], [q.bx, q.by]); });
-    for (let k = 0; k < 80; k++) { const x = rand(0.14, 0.86), y = rand(0.18, 0.86), X = -OX + x * W, Y = -OY + y * H, d = Math.min(1e5, ...pts.map(q => Math.hypot(q[0] - X, (q[1] - Y) * 1.3))); if (d > bd) { bd = d; best = { x, y }; } } return best;
+    this.hoops.forEach(h => { const q = this.hoopAt(h); [-1, 0, 1].forEach(k => pts.push([q.x + k * q.w, q.y])); }); this.bars.forEach(p => { const q = this.barAt(p); pts.push([q.ax, q.ay], [q.bx, q.by]); }); this.things.forEach(o => pts.push([this.X0 + o.x * this.PW, this.Y0 + o.y * this.PH]));
+    for (let k = 0; k < 80; k++) { const x = rand(0.14, 0.86), y = rand(0.18, 0.86), X = this.X0 + x * this.PW, Y = this.Y0 + y * this.PH, d = Math.min(1e5, ...pts.map(q => Math.hypot(q[0] - X, (q[1] - Y) * 1.3))); if (d > bd) { bd = d; best = { x, y }; } } return best;
   },
   // tap as many notes as you like; each one adds a bar
-  askNote() { openPicker('Which note? Tap to add a bar', NOTE_NAMES, () => -1, n => this.addThing(0, n)); },
-  setCount(n) { while (this.balls.length > n) this.balls.pop(); while (this.balls.length < n) { this.addBall(C, C); this.refill(this.balls[this.balls.length - 1]); } if (!this.balls.includes(this.grab)) this.grab = null; buzz(8); },
-  addThing(i, note) {
-    const full = t => flashMsg('That is plenty of ' + t + '! Drag one to the bin to make room.'), at = this.gap();
-    if (i === 0) { if (this.bars.length >= 14) return full('bars'); const n = note; this.bars.push({ ...at, a: at.x < 0.5 ? 0.22 : -0.22, n, lit: 1 }); this.ding(n, 0.2); }
-    if (i === 1) { if (this.poles.length >= 7) return full('poles'); this.poles.push({ ...at, a: at.x < 0.5 ? 0.3 : -0.3, hue: rand(0, 360) }); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
-    if (i === 2) { if (this.hoops.length >= 5) return full('hoops'); this.hoops.push({ ...at, glow: 0, hue: rand(0, 360) }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
-    if (i === 3) { this.drop = this.drop == null ? 0.5 : null; flashMsg(this.drop == null ? 'Marbles fall anywhere again.' : 'Marbles now fall from the dropper. Slide it along the top.'); A.tone({ f: 400, to: 700, dur: 0.1, vol: 0.12 }); }
-    if (i === 4) { this.floor = !this.floor; if (!this.floor) this.balls.forEach(b => { b.idle = 0; }); flashMsg(this.floor ? 'Floor on. Marbles collect at the bottom until you press Drop again.' : 'Floor off. Marbles fall through and come round again.'); A.tone({ f: 260, to: 180, dur: 0.12, vol: 0.18 }); }
-    if (i === 5) { this.poles = []; this.floor = false; this.hoops = []; this.bars = BAR_NOTES.map((_, n) => ({ x: 0.09 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.08; this.balls = this.balls.slice(0, 1); this.balls.forEach(b => this.refill(b)); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
-    if (i === 6) { this.bars = []; this.drop = null; this.floor = false; this.setPlay(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); }
+  askNote() { openPicker('Which note? Tap to add a bar', NOTE_NAMES, () => -1, n => this.addThing('bar', n)); },
+  setCount(n) { while (this.balls.length > n) this.balls.pop(); while (this.balls.length < n) { this.addBall(C + rand(-R * 0.3, R * 0.3), C); if (this.play === 1) this.refill(this.balls[this.balls.length - 1]); } if (!this.balls.includes(this.grab)) this.grab = null; buzz(8); },
+  make(k, at, note) {
+    const full = t => { flashMsg('That is plenty of ' + t + '! Drag one to the bin to make room.'); return null; }, l = at.x < 0.5 ? 1 : -1; let o = null;
+    if (k === 'bar') { if (this.bars.length >= 14) return full('bars'); const n = note == null ? this.bars.length % 8 : note; o = { ...at, a: l * 0.22, n, lit: 1 }; this.bars.push(o); this.ding(n, 0.2); }
+    else if (k === 'pole') { if (this.poles.length >= 7) return full('poles'); o = { ...at, a: l * 0.3, hue: rand(0, 360) }; this.poles.push(o); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
+    else if (k === 'hoop') { if (this.hoops.length >= 5) return full('hoops'); o = { ...at, glow: 0, hue: rand(0, 360) }; this.hoops.push(o); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
+    else { if (this.things.length >= 12) return full('things'); o = { ...at, k, a: k === 'tramp' ? l * 0.12 : k === 'zoom' ? (l > 0 ? -0.35 : Math.PI + 0.35) : 0, dir: l, lit: 1 }; this.things.push(o); A.tone({ f: 420, to: 760, dur: 0.12, vol: 0.12 }); }
+    buzz(10); return o;
+  },
+  addThing(k, note) { if (this.make(k, this.gap(), note)) this.savePlay(); },
+  // dragged off the menu: it is in your finger straight away
+  carry(k, id, p) { const o = this.make(k, { x: clamp((p.x - this.X0) / this.PW, 0.05, 0.95), y: clamp((p.y - this.Y0) / this.PH, 0.05, 0.95) }); if (!o) return false; this.hold.set(id, { o, dx: 0, dy: 0, sx: p.x, sy: p.y, t: now2(), moved: true, bar: k === 'bar' }); return true; },
+  toggle(w) {
+    if (w === 'drop') { this.drop = this.drop == null ? 0.5 : null; flashMsg(this.drop == null ? 'Dropper off: marbles fall anywhere.' : 'Dropper on: marbles fall from one spot. Slide it along the top.'); A.tone({ f: 400, to: 700, dur: 0.1, vol: 0.12 }); }
+    else { this.floor = !this.floor; if (!this.floor) this.balls.forEach(b => { b.idle = 0; }); flashMsg(this.floor ? 'Floor on: marbles stay at the bottom until you press Drop again.' : 'Floor off: marbles fall through and come round again.'); A.tone({ f: 260, to: 180, dur: 0.12, vol: 0.18 }); updateAct(); }
     this.savePlay(); buzz(10);
+  },
+  readyMade(i) {
+    this.savePlay(); this.hold.clear(); this.bars = []; this.things = []; this.poles = []; this.hoops = []; this.drop = null; this.floor = false;
+    if (i === 0) this.setPlay();
+    if (i === 1) { this.bars = BAR_NOTES.map((_, n) => ({ x: 0.12 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.11; this.balls = this.balls.slice(0, 1); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
+    if (i === 2) { this.things = [{ k: 'funnel', x: 0.5, y: 0.34, a: 0 }, { k: 'mill', x: 0.5, y: 0.56, a: 0, dir: 1 }, { k: 'bump', x: 0.3, y: 0.62, a: 0 }, { k: 'bump', x: 0.7, y: 0.62, a: 0 }, { k: 'tramp', x: 0.28, y: 0.9, a: 0.14 }, { k: 'tramp', x: 0.72, y: 0.9, a: -0.14 }, { k: 'saw', x: 0.5, y: 0.8, a: 0 }].map(o => ({ dir: 1, lit: 1, ...o })); this.drop = 0.5; }
+    if (i === 3) flashMsg('All clear. Press Undo if you want it back.');
+    this.allBack(); this.savePlay(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); buzz(10); if (!gbar.hidden) buildGbar();
   },
   // a wooden xylophone note
   ding(n, v) { const f = BAR_NOTES[n][1]; A.tone({ f, dur: 0.55, vol: v }); A.tone({ f: f * 3.95, dur: 0.09, vol: v * 0.35 }); A.noise({ f: 2600, q: 2, dur: 0.012, vol: v * 0.5 }); },
-  barAt(p) { const L = Math.min(W * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
-  bin() { return { x: S + OX - R * 0.2, y: -OY + R * 0.26, r: R * 0.13 }; },
+  barAt(p) { const L = Math.min(this.PW * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = this.X0 + p.x * this.PW, y = this.Y0 + p.y * this.PH, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
+  bin() { return { x: S + OX - R * 0.2, y: S + OY - R * 0.22, r: R * 0.13 }; },
   // send a marble back to wait its turn at the top
   refill(b) { b.trail = []; b.idle = 0; b.vx = b.vy = 0; b.wait = ++this.ticket; if (this.grab === b) this.grab = this.pid = null; },
   allBack() { this.balls.forEach(b => this.refill(b)); this.outAt = -999; },
   // let waiting marbles out one at a time, with a gap, so they never pile up or shove each other sideways
   letOut() {
     if (this.tick - this.outAt < (this.drop == null ? 30 : 80)) return; let b = null; this.balls.forEach(q => { if (q.wait && (!b || q.wait < b.wait)) b = q; }); if (!b) return;
-    const r = R * b.k * 0.8; this.outAt = this.tick; b.wait = 0; b.vx = 0; b.vy = R * 0.004; b.y = b.py = -OY - r; b.x = b.px = this.drop == null ? clamp(-OX + (0.15 + Math.random() * 0.7) * W, -OX + r, S + OX - r) : -OX + this.drop * W;
+    const r = R * b.k * 0.8; this.outAt = this.tick; b.wait = 0; b.vx = 0; b.vy = R * 0.004; b.y = b.py = this.Y0 - r; b.x = b.px = this.drop == null ? clamp(this.X0 + (0.15 + Math.random() * 0.7) * this.PW, this.X0 + r, S + OX - r) : this.X0 + this.drop * this.PW;
   },
   // move the playground on by real time, so it runs at the same speed on every screen
   runPlay() {
@@ -2939,8 +2972,8 @@ const marble = {
     while (this.acc >= 1) { this.acc--; this.tick++; this.letOut(); const out = this.balls.filter(b => !b.wait); out.forEach(b => { b.px = b.x; b.py = b.y; }); this.stepPlay(out); this.clack(out.filter(b => !b.wait), 0.8, R * 0.0042); }
   },
   // where poles and hoops sit on this screen
-  poleAt(p) { const L = Math.min(W * 0.23, S * 0.27), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
-  hoopAt(h) { return { x: -OX + h.x * W, y: -OY + h.y * H, w: R * 0.2 }; },
+  poleAt(p) { const L = Math.min(this.PW * 0.23, S * 0.27), x = this.X0 + p.x * this.PW, y = this.Y0 + p.y * this.PH, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
+  hoopAt(h) { return { x: this.X0 + h.x * this.PW, y: this.Y0 + h.y * this.PH, w: R * 0.2 }; },
   // bounce a marble off a straight bar; gives back how hard it hit
   bar(b, r, ax, ay, bx, by, half, rest, w = 0) {
     const dx = bx - ax, dy = by - ay, u = clamp(((b.x - ax) * dx + (b.y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), nx = b.x - ax - dx * u, ny = b.y - ay - dy * u, d = Math.hypot(nx, ny), m = r + half;
@@ -2989,13 +3022,14 @@ const marble = {
       let ax = this.hasTilt ? this.tx * M.c * 0.011 : 0, ay = this.hasTilt ? this.ty * M.c * 0.011 : 0;
       const P = this.pid !== null && ptrs.get(this.pid);
       if (P) { const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / (M.c * 0.8)) * M.c * 0.012; ax += dx / d * f; ay += dy / d * f; }
+      const Z = this.mat(b), zg = Z.name === 'Zoomy' ? 1.5 : Z.name === 'Bubble' ? 0.7 : 1; ax *= zg; ay *= zg;
       b.vx = (b.vx + ax) * 0.95; b.vy = (b.vy + ay) * 0.95;
       const sp = Math.hypot(b.vx, b.vy), cap = r * 1.6; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
-      let imp = 0; for (let s = 0; s < 4; s++) { b.x += b.vx / 4; b.y += b.vy / 4; M.walls.forEach(w => { imp = Math.max(imp, this.bar(b, r, M.x + w[0] * M.c, M.y + w[1] * M.c, M.x + w[2] * M.c, M.y + w[3] * M.c, M.t, 0.35)); }); }
+      let imp = 0; for (let s = 0; s < 4; s++) { b.x += b.vx / 4; b.y += b.vy / 4; M.walls.forEach(w => { imp = Math.max(imp, this.bar(b, r, M.x + w[0] * M.c, M.y + w[1] * M.c, M.x + w[2] * M.c, M.y + w[3] * M.c, M.t, Math.max(0.35, Z.rest))); }); }
       if (imp > M.c * 0.02) { const v = clamp(imp / M.c * 1.6, 0.05, 0.2); A.tone({ type: 'triangle', f: rand(300, 380), to: 180, dur: 0.06, vol: v }); A.noise({ f: 2200, q: 2, dur: 0.012, vol: v * 0.7 }); buzz(6, false); }
       const L = M.path[M.path.length - 1]; if (!L || Math.hypot(L[0] * M.c + M.x - b.x, L[1] * M.c + M.y - b.y) > M.c * 0.12) { M.path.push([(b.x - M.x) / M.c, (b.y - M.y) / M.c]); if (M.path.length > 900) M.path.shift(); }
-      if (Math.hypot(b.x - gx, b.y - gy) < M.c * 0.3) { this.won = now; this.tada(gx, gy); hintEl.textContent = 'You did it! Here comes another one.'; }
-    } else { b.x += (gx - b.x) * 0.2; b.y += (gy - b.y) * 0.2; if (now - this.won > 1900) { hintEl.textContent = this.hint; this.newMaze(); return this.drawMaze(); } }
+      if (Math.hypot(b.x - gx, b.y - gy) < M.c * 0.3) { this.won = now; this.tada(gx, gy); flashMsg('You did it! Here comes another one.'); }
+    } else { b.x += (gx - b.x) * 0.2; b.y += (gy - b.y) * 0.2; if (now - this.won > 1900) { this.newMaze(); return this.drawMaze(); } }
     radialBg(`hsl(${M.hue},38%,17%)`, `hsl(${M.hue},45%,6%)`);
     // a soft glowing trail shows where you have already been
     g.lineCap = g.lineJoin = 'round'; g.strokeStyle = `hsla(${b.hue},90%,65%,.22)`; g.lineWidth = r * 0.8; g.beginPath(); M.path.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](M.x + p[0] * M.c, M.y + p[1] * M.c)); g.stroke();
@@ -3007,24 +3041,78 @@ const marble = {
     this.paintBalls([b]); this.drawBits();
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
+  thingAt(o) { return { x: this.X0 + o.x * this.PW, y: this.Y0 + o.y * this.PH }; },
+  // the straight edges of each thing, as [x1, y1, x2, y2]
+  edges(o) {
+    const { x, y } = this.thingAt(o), L = R * { tramp: 0.17, mill: 0.2, saw: 0.3, zoom: 0.18 }[o.k], c = Math.cos(o.a), s = Math.sin(o.a);
+    if (o.k === 'funnel') return [[x - R * 0.36, y - R * 0.2, x - R * 0.13, y + R * 0.04], [x + R * 0.36, y - R * 0.2, x + R * 0.13, y + R * 0.04], [x - R * 0.13, y + R * 0.04, x - R * 0.13, y + R * 0.16], [x + R * 0.13, y + R * 0.04, x + R * 0.13, y + R * 0.16]];
+    if (o.k === 'mill') return [[x - c * L, y - s * L, x + c * L, y + s * L], [x + s * L, y - c * L, x - s * L, y + c * L]];
+    return [[x - c * L, y - s * L, x + c * L, y + s * L]];
+  },
+  // windmills and seesaws move by themselves and are pushed by the marbles
+  spinThings() {
+    this.things.forEach(o => {
+      if (o.k === 'mill') { const w = 0.02 * (o.dir || 1); o.w = clamp((o.w == null ? w : o.w) + (w - (o.w || 0)) * 0.012, -0.1, 0.1); o.a = (o.a + o.w) % TAU; }
+      if (o.k === 'saw') { o.w = clamp(((o.w || 0) - o.a * 0.0012) * 0.975, -0.05, 0.05); o.a += o.w; if (Math.abs(o.a) > 0.5) { if (Math.abs(o.w) > 0.012) { A.tone({ f: 200, to: 140, dur: 0.07, vol: 0.12 }); } o.a = Math.sign(o.a) * 0.5; o.w = 0; } }
+    });
+  },
+  touch(o, b, r, sl) {
+    const { x, y } = this.thingAt(o), t = now2(), rest = t - (o.at || 0) > 130;
+    if (Math.abs(b.x - x) > R * 0.55 || Math.abs(b.y - y) > R * 0.55) return;
+    if (o.k === 'zoom') {
+      const c = Math.cos(o.a), s = Math.sin(o.a), u = (b.x - x) * c + (b.y - y) * s, v = -(b.x - x) * s + (b.y - y) * c; if (Math.abs(u) > R * 0.2 || Math.abs(v) > R * 0.1 + r * 0.5) return;
+      b.vx += c * R * 0.0016; b.vy += s * R * 0.0016; b.fast = 45; o.lit = 1; if (t - (o.at || 0) > 350) { A.noise({ ft: 'bandpass', f: 500, to: 2400, q: 1.2, dur: 0.28, att: 0.05, vol: 0.16 }); buzz(8, false); } o.at = t; return;
+    }
+    const vx = b.vx, vy = b.vy, half = R * 0.03; let imp = 0;
+    if (o.k === 'bump') imp = this.bar(b, r, x, y, x + 0.01, y, R * 0.1, 0); else this.edges(o).forEach(e => { imp = Math.max(imp, this.bar(b, r, e[0], e[1], e[2], e[3], half, o.k === 'tramp' ? 0 : sl(0.18), o.w || 0)); });
+    if (!imp) return; const dx = b.vx - vx, dy = b.vy - vy, d = Math.hypot(dx, dy) || 1;
+    if (o.k === 'tramp' || o.k === 'bump') {
+      const kick = o.k === 'tramp' ? clamp(imp * 0.95 + R * 0.006, R * 0.026, R * 0.05) : clamp(imp * 0.6 + R * 0.02, R * 0.024, R * 0.045); b.vx += dx / d * kick; b.vy += dy / d * kick; o.lit = 1;
+      if (rest) { o.at = t; if (o.k === 'tramp') { A.tone({ f: 150 + rand(0, 25), to: 330, glide: 0.09, dur: 0.24, vol: 0.24 }); buzz(12, false); } else { A.tone({ type: 'triangle', f: 620, to: 980, dur: 0.1, vol: 0.2 }); A.tone({ f: 1240, dur: 0.14, vol: 0.08 }); buzz(10, false); this.sparks(b.x - dx / d * r, b.y - dy / d * r, 5, 0.6); } } return;
+    }
+    if (o.k === 'mill' || o.k === 'saw') { const L = R * (o.k === 'mill' ? 0.2 : 0.3); o.w = (o.w || 0) - ((b.x - x) * dy - (b.y - y) * dx) / (L * L) * 0.22 * this.mat(b).m; }
+    if (imp > R * 0.007 && rest) { o.at = t; o.lit = 1; const v = clamp(imp / R * 7, 0.05, 0.2); A.tone({ type: 'triangle', f: { mill: 520, saw: 300, funnel: 760 }[o.k] * rand(0.96, 1.04), to: 220, dur: 0.07, vol: v }); A.noise({ f: 1900, q: 2, dur: 0.012, vol: v * 0.6 }); buzz(6, false); }
+  },
+  drawThings() {
+    this.things.forEach(o => {
+      const { x, y } = this.thingAt(o), w = R * 0.06; o.lit = Math.max(0, (o.lit || 0) - 0.05); const l = o.lit; g.lineCap = 'round';
+      const plank = (e, col, hi) => { g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = w; g.beginPath(); g.moveTo(e[0], e[1] + w * 0.35); g.lineTo(e[2], e[3] + w * 0.35); g.stroke(); g.strokeStyle = col; g.beginPath(); g.moveTo(e[0], e[1]); g.lineTo(e[2], e[3]); g.stroke(); g.strokeStyle = hi || 'rgba(255,255,255,.4)'; g.lineWidth = w * 0.2; g.beginPath(); g.moveTo(e[0], e[1] - w * 0.2); g.lineTo(e[2], e[3] - w * 0.2); g.stroke(); };
+      if (o.k === 'bump') {
+        const q = R * 0.1 * (1 + l * 0.16); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.arc(x, y + w * 0.4, q, 0, TAU); g.fill(); const gr = g.createRadialGradient(x - q * 0.3, y - q * 0.35, q * 0.1, x, y, q); gr.addColorStop(0, '#fecdd3'); gr.addColorStop(0.55, `hsl(350,90%,${62 + l * 14}%)`); gr.addColorStop(1, '#9f1239'); g.fillStyle = gr; g.shadowColor = '#fb7185'; g.shadowBlur = l * 30; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); g.shadowBlur = 0;
+        g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = R * 0.014; g.beginPath(); g.arc(x, y, q * 0.62, 0, TAU); g.stroke();
+      } else if (o.k === 'tramp') {
+        const [e] = this.edges(o), nx = -Math.sin(o.a), ny = Math.cos(o.a), sag = R * (0.012 + 0.05 * l * Math.cos((1 - l) * 9)); g.strokeStyle = '#cbd5e1'; g.lineWidth = R * 0.018;
+        [[e[0], e[1], 1], [e[2], e[3], -1]].forEach(([a, b, d]) => { const tx = Math.cos(o.a) * d * R * 0.03, ty = Math.sin(o.a) * d * R * 0.03; g.beginPath(); g.moveTo(a, b); g.lineTo(a + nx * R * 0.09 + tx, b + ny * R * 0.09 + ty); g.stroke(); });
+        g.strokeStyle = `hsl(200,95%,${60 + l * 18}%)`; g.shadowColor = '#38bdf8'; g.shadowBlur = l * 22; g.lineWidth = w * 0.85; g.beginPath(); g.moveTo(e[0], e[1]); g.quadraticCurveTo(x + nx * sag * 2, y + ny * sag * 2, e[2], e[3]); g.stroke(); g.shadowBlur = 0; g.fillStyle = '#f5f3ff'; [[e[0], e[1]], [e[2], e[3]]].forEach(q => { g.beginPath(); g.arc(q[0], q[1], w * 0.55, 0, TAU); g.fill(); });
+      } else if (o.k === 'mill') { this.edges(o).forEach((e, i) => plank(e, i ? '#c4b5fd' : '#8b5cf6')); g.fillStyle = '#f5f3ff'; g.beginPath(); g.arc(x, y, w * 0.75, 0, TAU); g.fill(); g.fillStyle = '#6d28d9'; g.beginPath(); g.arc(x, y, w * 0.32, 0, TAU); g.fill(); }
+      else if (o.k === 'saw') { g.fillStyle = '#94a3b8'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * 0.07, y + R * 0.15); g.lineTo(x - R * 0.07, y + R * 0.15); g.closePath(); g.fill(); plank(this.edges(o)[0], '#fb923c'); g.fillStyle = '#f5f3ff'; g.beginPath(); g.arc(x, y, w * 0.4, 0, TAU); g.fill(); }
+      else if (o.k === 'funnel') { const E = this.edges(o); g.lineJoin = 'round'; [[0, 2], [1, 3]].forEach(([a, b]) => { const p = () => { g.beginPath(); g.moveTo(E[a][0], E[a][1]); g.lineTo(E[a][2], E[a][3]); g.lineTo(E[b][2], E[b][3]); }; g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = w; g.save(); g.translate(0, w * 0.35); p(); g.stroke(); g.restore(); g.strokeStyle = `hsl(172,66%,${48 + l * 18}%)`; p(); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = w * 0.2; p(); g.stroke(); }); }
+      else if (o.k === 'zoom') {
+        g.save(); g.translate(x, y); g.rotate(o.a); const L = R * 0.18, h = R * 0.085; rr(-L, -h, L * 2, h * 2, h * 0.5); g.fillStyle = `rgba(250,204,21,${0.16 + l * 0.3})`; g.fill(); g.strokeStyle = 'rgba(253,224,71,.6)'; g.lineWidth = R * 0.01; g.stroke();
+        const f = (now2() / (calm ? 1400 : 700)) % 1; g.lineWidth = R * 0.026; g.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const u = ((k + f) / 3) * 2 - 1; g.strokeStyle = `rgba(253,224,71,${0.9 * (1 - u * u)})`; g.beginPath(); g.moveTo(u * L * 0.8 - h * 0.4, -h * 0.55); g.lineTo(u * L * 0.8 + h * 0.2, 0); g.lineTo(u * L * 0.8 - h * 0.4, h * 0.55); g.stroke(); } g.restore();
+      }
+    });
+  },
   stepPlay(bs) {
+    this.spinThings();
     // how fast each pole and bar is being swung by a finger
     this.poles.concat(this.bars).forEach(o => { let d = o.a - (o.was == null ? o.a : o.was); d = Math.atan2(Math.sin(d), Math.cos(d)); o.was = o.a; o.w = clamp(((o.w || 0) + d) * 0.5, -0.16, 0.16); if (Math.abs(o.w) < 0.002) o.w = 0; });
-    const P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
+    const P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = this.X0, x1 = S + OX;
     bs.forEach(b => {
       const r = R * b.k * 0.8;
       const held = this.pid !== null && this.grab === b && this.aim;
       // a marble you are holding is carried by your finger, not flung about
       if (held) { let hx = (this.aim.x - b.x) * 0.3, hy = (this.aim.y - b.y) * 0.3; const l = Math.hypot(hx, hy), m = R * 0.06; if (l > m) { hx *= m / l; hy *= m / l; } b.vx = hx; b.vy = hy - gr; b.idle = 0; }
-      b.vx += (this.hasTilt ? this.tx * gr * 1.4 : 0) ; b.vy += gr + (this.hasTilt ? Math.max(-0.6, this.ty) * gr : 0); b.vx *= 0.997; b.vy *= 0.997;
-      const sp = Math.hypot(b.vx, b.vy), cap = R * 0.062; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      const M = this.mat(b), sl = v => Math.max(v, M.rest); if (b.fast) b.fast--; b.vx += this.hasTilt ? this.tx * gr * 2 * M.g : 0; b.vy += gr * M.g; b.vx *= M.drag; b.vy *= M.drag;
+      const sp = Math.hypot(b.vx, b.vy), cap = R * 0.062 * (b.fast ? Math.max(1.7, M.cap) : M.cap); if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
       for (let s = 0; s < 4; s++) {
         const oy = b.y; b.x += b.vx / 4; b.y += b.vy / 4;
-        P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, 0.22, this.poles[i].w); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
+        P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, sl(0.22), this.poles[i].w); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
         B.forEach((p, i) => {
-          const o = this.bars[i], imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, R * 0.034, 0.1, o.w);
+          const o = this.bars[i], imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, R * 0.034, sl(0.1), o.w);
           if (imp > R * 0.0045 && now2() - (o.at || 0) > 280) { o.at = now2(); o.lit = 1; this.ding(o.n, clamp(imp / R * 9, 0.08, 0.3)); buzz(6, false); }
         });
+        this.things.forEach(o => this.touch(o, b, r, sl));
         Q.forEach((q, i) => {
           [-1, 1].forEach(sd => { if (this.bar(b, r, q.x + sd * q.w, q.y, q.x + sd * q.w + 0.01, q.y, R * 0.02, 0.25) > R * 0.007) A.tone({ f: 1500, dur: 0.05, vol: 0.06 }); });
           if (Math.abs(b.x - q.x) < q.w && (oy - q.y) * (b.y - q.y) <= 0 && oy !== b.y && now2() - (b.last || 0) > 220) {
@@ -3032,9 +3120,9 @@ const marble = {
           }
         });
       }
-      if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.35; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.35; }
+      if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * sl(0.35); } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * sl(0.35); }
       const fl = S + OY - R * 0.045 - r;
-      if (this.floor && b.y > fl) { if (b.vy > R * 0.012) A.tone({ f: 170, to: 110, dur: 0.08, vol: clamp(b.vy / R * 3, 0.04, 0.16) }); b.y = fl; b.vy = b.vy < R * 0.01 ? 0 : -b.vy * 0.22; b.vx *= 0.97; }
+      if (this.floor && b.y > fl) { if (b.vy > R * 0.012) A.tone({ f: 170, to: 110, dur: 0.08, vol: clamp(b.vy / R * 3, 0.04, 0.16) }); b.y = fl; b.vy = b.vy < R * 0.01 ? 0 : -b.vy * sl(0.22); b.vx *= 0.97; }
       if (b.y > S + OY + r) this.refill(b);
       // resting on something flat? give it a nudge, and if it is truly wedged, send it round again
       if (this.floor && b.y > S + OY - R * 0.6) { b.idle = 0; return; }
@@ -3062,7 +3150,7 @@ const marble = {
       g.fillStyle = 'rgba(20,10,30,.85)'; g.font = `800 ${Math.round(w * 0.85)}px ui-rounded, system-ui, sans-serif`; g.fillText(BAR_NOTES[o.n][0], 0, w * 0.07); g.restore();
     });
     if (this.drop != null) {
-      const x = -OX + this.drop * W, y = -OY, w = R * 0.15; g.beginPath(); g.moveTo(x - w * 1.25, y); g.lineTo(x - w * 0.8, y + w * 0.75); g.lineTo(x + w * 0.8, y + w * 0.75); g.lineTo(x + w * 1.25, y); g.closePath();
+      const x = this.X0 + this.drop * this.PW, y = this.Y0, w = R * 0.15; g.beginPath(); g.moveTo(x - w * 1.25, y); g.lineTo(x - w * 0.8, y + w * 0.75); g.lineTo(x + w * 0.8, y + w * 0.75); g.lineTo(x + w * 1.25, y); g.closePath();
       g.fillStyle = 'rgba(203,213,225,.28)'; g.fill(); g.strokeStyle = '#cbd5e1'; g.lineWidth = R * 0.014; g.stroke(); g.fillStyle = '#e2e8f0'; g.font = `800 ${Math.round(w * 0.6)}px system-ui,sans-serif`; g.fillText('↔', x, y + w * 0.4);
     }
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
@@ -3083,11 +3171,15 @@ const marble = {
     if (kd === 2) { if (this.pid === null) this.pid = P.id; return; }
     if (kd === 1) {
       const tol = Math.max(26, R * 0.12); let best = null, bd = tol;
-      if (this.drop != null && P.y < -OY + Math.max(40, R * 0.18) && Math.abs(P.x + OX - this.drop * W) < Math.max(34, R * 0.22)) { this.hold.set(P.id, { drop: true }); buzz(8, false); return; }
+      if (this.drop != null && P.y < this.Y0 + Math.max(40, R * 0.18) && Math.abs(P.x - this.X0 - this.drop * this.PW) < Math.max(34, R * 0.22)) { this.hold.set(P.id, { drop: true }); buzz(8, false); return; }
       // bars are short, so only their very ends turn them
       this.bars.forEach(p => { const q = this.barAt(p), t = clamp(((P.x - q.x) * Math.cos(p.a) + (P.y - q.y) * Math.sin(p.a)) / q.L, -1.6, 1.6), e = clamp(t, -1, 1), d = Math.hypot(P.x - q.x - Math.cos(p.a) * q.L * e, P.y - q.y - Math.sin(p.a) * q.L * e); if (d < bd) { bd = d; best = Math.abs(t) > 0.72 ? { o: p, turn: true, off: t > 0 ? 0 : Math.PI, bar: true } : { o: p, dx: q.x - P.x, dy: q.y - P.y, bar: true }; } });
       this.poles.forEach(p => { const q = this.poleAt(p); [[q.ax, q.ay, Math.PI], [q.bx, q.by, 0]].forEach(e => { const d = Math.hypot(P.x - e[0], P.y - e[1]); if (d < bd) { bd = d; best = { o: p, turn: true, off: e[2] }; } }); });
       this.hoops.forEach(h => { const q = this.hoopAt(h), d = Math.hypot(Math.max(0, Math.abs(P.x - q.x) - q.w), P.y - q.y); if (d < bd) { bd = d; best = { o: h, dx: q.x - P.x, dy: q.y - P.y }; } });
+      this.things.forEach(o => {
+        const q = this.thingAt(o); if (o.k === 'tramp' || o.k === 'zoom') { const e = this.edges(o)[0]; [[e[0], e[1], Math.PI], [e[2], e[3], 0]].forEach(z => { const d = Math.hypot(P.x - z[0], P.y - z[1]); if (d < Math.min(bd, tol * 0.7)) { bd = d; best = { o, turn: true, off: z[2], thing: true }; } }); }
+        const d = o.k === 'bump' ? Math.max(0, Math.hypot(P.x - q.x, P.y - q.y) - R * 0.1) : Math.min(...this.edges(o).map(e => { const X = e[2] - e[0], Y = e[3] - e[1], t = clamp(((P.x - e[0]) * X + (P.y - e[1]) * Y) / (X * X + Y * Y), 0, 1); return Math.hypot(P.x - e[0] - X * t, P.y - e[1] - Y * t); })); if (d < bd && !(best && best.o === o && bd < tol * 0.45)) { bd = d; best = { o, dx: q.x - P.x, dy: q.y - P.y, thing: true }; }
+      });
       if (!best) this.poles.forEach(p => { const q = this.poleAt(p), t = clamp(((P.x - q.ax) * (q.bx - q.ax) + (P.y - q.ay) * (q.by - q.ay)) / (4 * q.L * q.L), 0, 1), d = Math.hypot(P.x - q.ax - (q.bx - q.ax) * t, P.y - q.ay - (q.by - q.ay) * t); if (d < bd) { bd = d; best = { o: p, dx: q.x - P.x, dy: q.y - P.y }; } });
       if (best) { best.sx = P.x; best.sy = P.y; best.t = now2(); this.hold.set(P.id, best); buzz(8, false); return; }
     }
@@ -3101,10 +3193,10 @@ const marble = {
   move(P) {
     const h = this.hold.get(P.id);
     if (h) {
-      if (h.drop) { this.drop = clamp((P.x + OX) / W, 0.05, 0.95); return; }
+      if (h.drop) { this.drop = clamp((P.x - this.X0) / this.PW, 0.05, 0.95); return; }
       const o = h.o; if (!h.moved && Math.hypot(P.x - h.sx, P.y - h.sy) < 7) return; h.moved = true;
-      if (h.turn) { const q = h.bar ? this.barAt(o) : this.poleAt(o), was = Math.round(o.a * 8); o.a = Math.atan2(P.y - q.y, P.x - q.x) + h.off; if (Math.round(o.a * 8) !== was) { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.12 }); buzz(4, false); } }
-      else { o.x = clamp((P.x + h.dx + OX) / W, 0.05, 0.95); o.y = clamp((P.y + h.dy + OY) / H, 0.05, 0.95); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; }
+      if (h.turn) { const q = h.thing ? this.thingAt(o) : h.bar ? this.barAt(o) : this.poleAt(o), was = Math.round(o.a * 8); o.a = Math.atan2(P.y - q.y, P.x - q.x) + h.off; if (Math.round(o.a * 8) !== was) { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.12 }); buzz(4, false); } }
+      else { o.x = clamp((P.x + h.dx - this.X0) / this.PW, 0.05, 0.95); o.y = clamp((P.y + h.dy - this.Y0) / this.PH, 0.05, 0.95); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; }
       return;
     }
     if (P.id !== this.pid || !this.grab) return;
@@ -3115,8 +3207,9 @@ const marble = {
     const h = this.hold.get(P.id);
     if (h) {
       this.hold.delete(P.id);
-      if (h.bin) { [this.poles, this.hoops, this.bars].forEach(l => { const i = l.indexOf(h.o); if (i >= 0) l.splice(i, 1); }); A.tone({ f: 500, to: 160, dur: 0.18, vol: 0.16 }); A.noise({ ft: 'lowpass', f: 900, dur: 0.1, vol: 0.14 }); }
+      if (h.bin) { [this.poles, this.hoops, this.bars, this.things].forEach(l => { const i = l.indexOf(h.o); if (i >= 0) l.splice(i, 1); }); A.tone({ f: 500, to: 160, dur: 0.18, vol: 0.16 }); A.noise({ ft: 'lowpass', f: 900, dur: 0.1, vol: 0.14 }); }
       else if (h.bar && !h.moved && now2() - h.t < 450) { h.o.n = (h.o.n + 1) % 8; h.o.lit = 1; this.ding(h.o.n, 0.22); buzz(8); }
+      else if (h.thing && h.o.k === 'mill' && !h.moved && now2() - h.t < 450) { h.o.dir = -(h.o.dir || 1); flashMsg('The windmill turns the other way now.'); buzz(8); }
       this.savePlay(); return;
     }
     if (P.id === this.pid) { const b = this.grab; if (b && this.kind() === 1) { const l = Math.hypot(b.vx, b.vy), m = R * 0.028; if (l > m) { b.vx *= m / l; b.vy *= m / l; } } this.pid = null; this.grab = null; this.aim = null; }
@@ -3132,13 +3225,13 @@ const marble = {
     if (kd === 1) this.runPlay();
     else bs.forEach(b => {
       const r = R * b.k;
-      b.vx += this.tx * 0.45; b.vy += this.ty * 0.45; b.vx *= 0.988; b.vy *= 0.988; const sp = Math.hypot(b.vx, b.vy), cap = R * 0.075; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; } b.x += b.vx; b.y += b.vy;
+      const M = this.mat(b), wr = Math.max(0.6, M.rest + 0.12); b.vx += this.tx * 0.45 * M.g; b.vy += this.ty * 0.45 * M.g; b.vx *= M.free; b.vy *= M.free; const sp = Math.hypot(b.vx, b.vy), cap = R * 0.075 * M.cap; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; } b.x += b.vx; b.y += b.vy;
       const x0 = -OX + r, x1 = S + OX - r, y0 = -OY + r, y1 = S + OY - r;
       const hit = (imp, frac, wx, wy) => { if (imp > 0.8) { this.chime(imp, frac); buzz(Math.min(16, Math.round(imp * 2)), imp > 2.5); this.rip.push({ x: wx, y: wy, r: 4, a: Math.min(0.95, imp / 8), h: b.hue }); } };
-      if (b.x < x0) { const imp = -b.vx; b.x = x0; b.vx = Math.abs(b.vx) * 0.6; hit(imp, (b.y - y0) / (y1 - y0 || 1) * 0.5, x0 - r, b.y); }
-      else if (b.x > x1) { const imp = b.vx; b.x = x1; b.vx = -Math.abs(b.vx) * 0.6; hit(imp, 0.5 + (b.y - y0) / (y1 - y0 || 1) * 0.5, x1 + r, b.y); }
-      if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * 0.6; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.25, b.x, y0 - r); }
-      else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * 0.6; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.5, b.x, y1 + r); }
+      if (b.x < x0) { const imp = -b.vx; b.x = x0; b.vx = Math.abs(b.vx) * wr; hit(imp, (b.y - y0) / (y1 - y0 || 1) * 0.5, x0 - r, b.y); }
+      else if (b.x > x1) { const imp = b.vx; b.x = x1; b.vx = -Math.abs(b.vx) * wr; hit(imp, 0.5 + (b.y - y0) / (y1 - y0 || 1) * 0.5, x1 + r, b.y); }
+      if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * wr; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.25, b.x, y0 - r); }
+      else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * wr; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.5, b.x, y1 + r); }
     });
     if (kd !== 1) this.clack(bs, 1, 0.6);
     radialBg('#0d1f2a', '#04080c');
@@ -3148,7 +3241,7 @@ const marble = {
       if (p.a <= 0) { this.rip.splice(i, 1); continue; }
       g.strokeStyle = `hsla(${p.h},90%,70%,${p.a})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke();
     }
-    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.drawBars();
+    if (kd === 1) { this.drawHoops(false); this.drawThings(); this.drawPoles(); this.drawBars();
       if (this.floor) { const h = R * 0.045, y = S + OY - h; g.fillStyle = '#64748b'; g.fillRect(-OX, y, W, h + 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-OX, y, W, h * 0.25); }
       // draw between steps, so slow marbles still glide
       const f = this.acc, out = bs.filter(b => !b.wait), at = out.map(b => [b.x, b.y]); if (!this.paused) out.forEach(b => { b.x = b.px + (b.x - b.px) * f; b.y = b.py + (b.y - b.py) * f; }); this.paintBalls(out, sz); out.forEach((b, i) => { [b.x, b.y] = at[i]; }); this.drawHoops(true); this.drawBits(); this.drawBin(); }
@@ -3163,21 +3256,40 @@ const marble = {
         a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
         const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (vr > 0) {
-          const e = 0.82; a.vx -= vr * nx * e; a.vy -= vr * ny * e; b.vx += vr * nx * e; b.vy += vr * ny * e;
-          if (vr > loud) { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: Math.min(0.18, vr * 0.035) }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); if (vr > 2) buzz(8, false); }
+          const A1 = this.mat(a), B1 = this.mat(b), e = 1.64 * vr / (A1.m + B1.m); a.vx -= nx * e * B1.m; a.vy -= ny * e * B1.m; b.vx += nx * e * A1.m; b.vy += ny * e * A1.m;
+          if (vr > loud) {
+            const nm = A1.m > B1.m ? A1.name : B1.name, v = Math.min(0.18, vr * 0.035);
+            if (nm === 'Steel') { A.tone({ f: rand(3000, 3500), dur: 0.16, vol: v * 0.7 }); A.tone({ f: rand(1200, 1400), dur: 0.05, vol: v }); } else if (nm === 'Bouncy') A.tone({ f: rand(230, 280), to: 430, dur: 0.09, vol: v * 1.3 }); else if (nm === 'Bubble') A.tone({ f: rand(700, 900), to: 1300, dur: 0.06, vol: v * 0.7 });
+            else { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: v }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); } if (vr > 2) buzz(8, false);
+          }
         }
       }
     }
+  },
+  paintOther(b, r, h, kind) {
+    const x = b.x, y = b.y, disc = (f, q) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, q || r, 0, TAU); g.fill(); }, gr = (...c) => { const z = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r * 1.02); c.forEach(([p, k]) => z.addColorStop(p, k)); return z; };
+    if (kind !== 'Bubble') { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x + r * 0.1, y + r * 0.16, r, 0, TAU); g.fill(); }
+    if (kind === 'Steel') {
+      disc(gr([0, '#ffffff'], [0.25, '#d5dde8'], [0.55, '#8b97a8'], [0.8, '#475569'], [0.93, '#94a3b8'], [1, '#334155'])); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = r * 0.1; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r * 0.74, 0.3, 1.5); g.stroke();
+    } else if (kind === 'Bouncy') {
+      disc(`hsl(${h},85%,58%)`); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(b.rot || 0); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(-r, -r * 0.2, r * 2, r * 0.4); g.fillStyle = `hsl(${(h + 180) % 360},85%,60%)`; g.beginPath(); g.arc(0, 0, r * 0.3, 0, TAU); g.fill(); g.restore(); disc(gr([0, 'rgba(255,255,255,.45)'], [0.35, 'rgba(255,255,255,0)'], [0.7, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.42)']));
+    } else if (kind === 'Zoomy') {
+      g.save(); g.shadowColor = `hsl(${h},100%,60%)`; g.shadowBlur = r * 1.1; disc(gr([0, '#ffffff'], [0.4, `hsl(${h},100%,74%)`], [1, `hsl(${h},100%,48%)`])); g.restore(); g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,10,30,.8)'; g.beginPath(); [[0.12, -0.62], [-0.4, 0.12], [-0.04, 0.12], [-0.14, 0.62], [0.4, -0.14], [0.05, -0.14]].forEach(q => g.lineTo(q[0] * r, q[1] * r)); g.closePath(); g.fill(); g.restore();
+    } else {
+      disc(gr([0, 'rgba(255,255,255,.28)'], [0.6, `hsla(${h},80%,75%,.1)`], [0.88, `hsla(${(h + 60) % 360},90%,75%,.3)`], [1, `hsla(${(h + 140) % 360},90%,78%,.65)`])); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1, r * 0.05); g.beginPath(); g.arc(x, y, r * 0.97, 0, TAU); g.stroke();
+    }
+    g.fillStyle = `rgba(255,255,255,${kind === 'Steel' ? 0.9 : 0.75})`; g.beginPath(); g.ellipse(x - r * 0.38, y - r * 0.44, r * 0.2, r * 0.11, -0.7, 0, TAU); g.fill();
   },
   paintBalls(bs, sz = 1) {
     const still = this.paused && this.kind() === 1;
     bs.forEach(b => {
       const r = R * b.k * sz, l = b.trail[b.trail.length - 1]; if (l && !still) b.rot = (b.rot || 0) + clamp((b.x - l.x) / r, -1, 1);
       if (!still) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
-      if (b.trail.length > 2 && Math.hypot(b.x - b.trail[0].x, b.y - b.trail[0].y) > r * 0.8) { const t = b.trail[0], gr = g.createLinearGradient(t.x, t.y, b.x, b.y); gr.addColorStop(0, `hsla(${b.hue},80%,65%,0)`); gr.addColorStop(1, `hsla(${b.hue},80%,65%,.16)`); g.strokeStyle = gr; g.lineWidth = r * 1.1; g.lineCap = 'butt'; g.lineJoin = 'round'; g.beginPath(); b.trail.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x, q.y)); g.stroke(); }
+      if (b.trail.length > 2 && Math.hypot(b.x - b.trail[0].x, b.y - b.trail[0].y) > r * 0.8) { const t = b.trail[0], gr = g.createLinearGradient(t.x, t.y, b.x, b.y); gr.addColorStop(0, `hsla(${b.hue},80%,65%,0)`); gr.addColorStop(1, `hsla(${b.hue},80%,65%,${this.mat(b).name === 'Zoomy' || b.fast ? 0.5 : 0.16})`); g.strokeStyle = gr; g.lineWidth = r * 1.1; g.lineCap = 'butt'; g.lineJoin = 'round'; g.beginPath(); b.trail.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x, q.y)); g.stroke(); }
     });
     bs.forEach(b => {
-      const r = R * b.k * sz, h = b.hue;
+      const r = R * b.k * sz, h = b.hue, kind = this.mat(b).name;
+      if (kind !== 'Glass') { this.paintOther(b, r, h, kind); return; }
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(b.x + r * 0.1, b.y + r * 0.16, r, 0, TAU); g.fill();
       g.save(); g.translate(b.x, b.y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
       // clear coloured glass
@@ -3197,7 +3309,8 @@ const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble
 let cur = board;
 window.__fs = { spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
-const hasBar = m => m === glow || m === sand;
+const hasBar = m => m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
+function showBar() { gbar.hidden = !hasBar(cur); if (!gbar.hidden) buildGbar(); }
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
   W = r.width; H = r.height; S = Math.min(W, H); OX = (W - S) / 2; OY = (H - S) / 2;
@@ -3250,7 +3363,12 @@ function updateAct() {
   list.forEach(bt => { const b = document.createElement('button'); b.className = 'act'; b.textContent = bt.label; b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
 }
 let msgT = null;
-function flashMsg(t) { hintEl.textContent = t; clearTimeout(msgT); msgT = setTimeout(() => { hintEl.textContent = cur.hint; }, 3500); }
+// what just happened is always said in the same place: on the board, next to the menu
+const sayEl = $('#say');
+function flashMsg(t) {
+  sayEl.textContent = t; const bar = !gbar.hidden, v = bar && gbar.classList.contains('vert'); sayEl.style.left = v ? (gbar.offsetWidth + 18) + 'px' : '50%'; sayEl.style.transform = v ? 'none' : ''; sayEl.style.maxWidth = v ? `min(420px, calc(100% - ${gbar.offsetWidth + 34}px))` : ''; sayEl.style.top = (bar && !v ? gbar.offsetHeight + 18 : 12) + 'px';
+  sayEl.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(() => sayEl.classList.remove('show'), Math.max(2600, 1200 + t.length * 45));
+}
 function savePicture(name) {
   try {
     cv.toBlob(async blob => {
@@ -3275,16 +3393,18 @@ function setMode(m) {
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
   ptrs.clear(); A.sandStop(); A.slimeStop(); A.whirrStop();
   cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
-  gbar.hidden = !hasBar(m); if (hasBar(m)) { if (H < 300) gbarMin = true; buildGbar(); placeGbar(); }
+  gbar.hidden = !hasBar(m); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
   if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
   buzz(10);
 }
 
 // tilt
-let tiltZero = null;
+// Works out where down really is from how the screen is being held, so lying flat means no pull at all and marbles always roll downhill.
+let tiltZero = null, tiltScore = 0, tiltFlip = {}, tiltNow = [0, 0];
+try { tiltFlip = JSON.parse(localStorage.getItem('fs-tiltflip') || '{}') || {}; } catch (e) {}
 function screenAngle() { const a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0); return ((a % 360) + 360) % 360; }
-function levelTilt() { tiltZero = null; }
+function levelTilt() { tiltZero = null; tiltScore = 0; }
 addEventListener('orientationchange', levelTilt);
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', levelTilt);
 let tiltOn = false, tiltGranted = false;
@@ -3292,12 +3412,14 @@ function tiltOff() { tiltOn = false; marble.hasTilt = false; marble.tx = 0; marb
 function onOri(e) {
   if (!tiltOn || e.gamma == null || e.beta == null) return;
   marble.hasTilt = true;
-  const ang = screenAngle();
-  let x = e.gamma, y = e.beta;
-  if (ang === 90) { x = e.beta; y = -e.gamma; } else if (ang === 270) { x = -e.beta; y = e.gamma; } else if (ang === 180) { x = -e.gamma; y = -e.beta; }
-  if (!tiltZero) tiltZero = { x, y };
-  const gx = clamp(x - tiltZero.x, -40, 40) / 40, gy = clamp(y - tiltZero.y, -40, 40) / 40;
-  marble.tx += (gx * 0.65 - marble.tx) * 0.35; marble.ty += (gy * 0.65 - marble.ty) * 0.35;
+  const ang = screenAngle(), b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180, dx = Math.cos(b) * Math.sin(c), dy = Math.sin(b);
+  let x = dx, y = dy; if (ang === 90) { x = dy; y = -dx; } else if (ang === 270) { x = -dy; y = dx; } else if (ang === 180) { x = -dx; y = -dy; }
+  if (tiltFlip[ang]) { x = -x; y = -y; }
+  // some iPads report landscape the wrong way round. Nobody holds a screen upside down for long, so if down keeps coming out as up, turn it over
+  if (Math.abs(y) > 0.3) tiltScore = clamp(tiltScore + Math.sign(y), -60, 60);
+  if (tiltScore < -45) { tiltFlip[ang] = !tiltFlip[ang]; tiltScore = 20; tiltZero = null; x = -x; y = -y; try { localStorage.setItem('fs-tiltflip', JSON.stringify(tiltFlip)); } catch (err) {} }
+  tiltNow = [x, y]; if (tiltZero) { x -= tiltZero[0]; y -= tiltZero[1]; }
+  const f = v => Math.abs(v) < 0.02 ? 0 : clamp(v * 1.1, -0.8, 0.8); marble.tx += (f(x) - marble.tx) * 0.35; marble.ty += (f(y) - marble.ty) * 0.35;
 }
 const needPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 if (!needPerm && 'DeviceOrientationEvent' in window) { tiltGranted = true; tiltOn = true; addEventListener('deviceorientation', onOri); }
@@ -3306,7 +3428,7 @@ async function askTilt() {
     try { if ((await DeviceOrientationEvent.requestPermission()) === 'granted') { tiltGranted = true; addEventListener('deviceorientation', onOri); } } catch (e) {}
     if (!tiltGranted) { flashMsg('Tilt was not allowed. You can still drag the marbles.'); return; }
   }
-  tiltOn = true; levelTilt(); flashMsg('Tilt is on. Lock rotation in Control Centre so the screen stays still.');
+  tiltOn = true; levelTilt(); flashMsg('Tilt is on. Hold it flat like a tray, then tip it. Turn on rotation lock so the screen stays still.');
 }
 function toggleTilt() { if (tiltOn) { tiltOff(); flashMsg('Tilt is off. Drag to roll.'); } else return askTilt(); }
 // tilt belongs to Marbles, which has its own on and off button
@@ -3334,7 +3456,7 @@ bWatch.addEventListener('click', () => {
   const w = shell.classList.toggle('watch'); bWatch.textContent = w ? 'Back to full size' : 'Show watch preview'; $('#info').hidden = true; buzz(12);
   dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
   if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
-  gbar.hidden = !hasBar(cur); if (hasBar(cur)) buildGbar();
+  showBar();
   board.init(); updateAct();
 });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
@@ -3453,14 +3575,15 @@ pip.load();
 
 // generic picker sheet (spinners, popper layouts)
 const picker = $('#picker');
-function openPicker(title, names, current, onPick, thumbs) {
+function openPicker(title, names, current, onPick, thumbs, more) {
   $('#pkTitle').textContent = title; $('#pkMore').innerHTML = ''; $('#pkMore').hidden = cur !== glow || title !== 'Drop in a shape';
   if (!$('#pkMore').hidden) optRow($('#pkMore'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, () => openPicker(title, names, current, onPick, thumbs));
+  if (more) { const ro = $('#pkMore'); ro.hidden = false; optRow(ro, more.names, (it, i) => i === more.current(), (it, i) => more.pick(i), () => openPicker(title, names, current, onPick, thumbs, more)); }
   const el = $('#pkOpts');
   if (thumbs) {
     el.innerHTML = '';
     names.forEach((nm, i) => { const b = document.createElement('button'); b.className = 'thumb' + (i === current() ? ' on' : ''); const im = document.createElement('img'); im.alt = ''; im.src = thumbs[i]; const sp = document.createElement('span'); sp.textContent = nm; b.append(im, sp); b.addEventListener('click', () => { onPick(i); openPicker(title, names, current, onPick, thumbs); }); el.appendChild(b); });
-  } else optRow(el, names, (it, i) => i === current(), (it, i) => onPick(i), () => openPicker(title, names, current, onPick));
+  } else optRow(el, names, (it, i) => i === current(), (it, i) => onPick(i), () => openPicker(title, names, current, onPick, thumbs, more));
   picker.hidden = false;
 }
 function spinThumbs() {
@@ -3552,42 +3675,74 @@ function sandThumbs() {
   if (sandTh) return sandTh; sandTh = {}; const sd = { pebble: 11, scallop: 5, snail: 8, mussel: 3, star: 21, glass: 4, wood: 9 };
   Object.keys(sd).forEach(k => { sandTh[k] = findSprite(k, 27, k === 'wood' ? -0.7 : k === 'mussel' ? 0.6 : k === 'star' ? -0.3 : 0, sd[k], 1).c.toDataURL(); }); return sandTh;
 }
+// ---- the menu bar. Same rules on every page: a picture and its name for each tool, a ring round the one in use,
+// and the buttons under the board are for the whole page
+const ICO = (p, w) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.1}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICON = {
+  undo: ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), bin: ICO('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>'),
+  stick: ICO('<path d="M19 4L8 15"/><path d="M3 20c2-3 4-3 5-5" opacity=".55"/>'), rake: ICO('<path d="M12 3v9M6 20v-5h12v5M12 12v8"/>'), wide: ICO('<path d="M12 3v8M3 20v-6h18v6M7.500 14v6M12 11v9M16.500 14v6"/>'),
+  rings: ICO('<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 5.500a6.500 6.500 0 11-4 1.500M12 1.500A10.500 10.500 0 112.500 7.500"/>'),
+  shape: ICO('<path d="M8 3l5 9H3z"/><circle cx="17" cy="8" r="4"/><path d="M12 14l4 3.500-4 3.500-4-3.500z"/>'), eraser: ICO('<path d="M14.500 4.500l5 5L10 19H6l-3-3z"/><path d="M9 10l5 5M13 20h8"/>'),
+  bar: ICO('<rect x="2" y="9" width="20" height="7" rx="2.500" transform="rotate(-12 12 12)" fill="#4ade80" stroke="#bbf7d0"/>'), pole: ICO('<path d="M3 17L21 8" stroke="#f472b6" stroke-width="5"/><path d="M3 17h.01M21 8h.01" stroke="#fff" stroke-width="3"/>'), hoop: ICO('<ellipse cx="12" cy="12" rx="9" ry="4" stroke="#facc15" stroke-width="3"/>'),
+  tramp: ICO('<path d="M3 9q9 7 18 0" stroke="#38bdf8" stroke-width="3"/><path d="M5 11v8M19 11v8"/><path d="M12 8V2M9.500 4.500L12 2l2.500 2.500" opacity=".7"/>'), bump: ICO('<circle cx="12" cy="12" r="5" fill="#fb7185" stroke="#fecdd3"/><path d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.500 4.500L6 6M18 18l1.500 1.500M19.500 4.500L18 6M6 18l-1.500 1.500"/>'),
+  mill: ICO('<path d="M12 12L12 3M12 12L21 12M12 12L12 21M12 12L3 12" stroke="#a78bfa" stroke-width="4"/><circle cx="12" cy="12" r="1.500" fill="#fff"/>'), saw: ICO('<path d="M2.500 9L21.500 14" stroke="#fb923c" stroke-width="4"/><path d="M12 13l4 8H8z" fill="currentColor"/>'),
+  funnel: ICO('<path d="M3 4l6.500 9v7M21 4l-6.500 9v7" stroke="#2dd4bf" stroke-width="3"/>'), zoom: ICO('<path d="M4 5l6 7-6 7M11 5l6 7-6 7" stroke="#facc15" stroke-width="3"/>'),
+  dropper: ICO('<path d="M4 3h16l-4 7H8z"/><circle cx="12" cy="17" r="3" fill="#34d399" stroke="none"/>'), floor: ICO('<path d="M2 20h20" stroke-width="4"/><circle cx="12" cy="13" r="4" fill="#34d399" stroke="none"/>')
+};
+let barTop = 0, barSide = 0;
 function buildGbar() {
-  gbar.innerHTML = '';
-  const add = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); buildGbar(); }); gbar.appendChild(b); return b; };
-  const sep = () => { const d = document.createElement('i'); d.className = 'sep'; gbar.appendChild(d); };
-  add('tb mintog', gbarMin ? '›' : '‹', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show tools' : 'Hide tools');
-  if (cur === sand) {
-    const ic = p => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>', I = { stick: ic('<path d="M19 4L8 15"/><path d="M3 20c2-3 4-3 5-5" opacity=".55"/>'), rake: ic('<path d="M12 3v9M6 20v-5h12v5M12 12v8"/>'), wide: ic('<path d="M12 3v8M3 20v-6h18v6M7.5 14v6M12 11v9M16.500 14v6"/>'), away: ic('<path d="M4 9h16l-2 11H6z"/><path d="M8 9c0-6 8-6 8 0"/>') }, th = sandThumbs();
-    SAND_TOOLS.forEach((t, i) => { if (i === 3 || i === 10) sep(); add('tb', I[t[0]] || `<img alt="" src="${th[t[0]]}">`, () => { sand.tool = i; flashMsg(i < 3 ? t[1] : i === 10 ? 'Tap something to put it away.' : t[1] + ': tap to add, drag to move.'); }, sand.tool === i, t[1]); });
-    add('tb', ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), () => sand.undo(), false, 'Undo'); sep();
-    const d = [7, 12, 18][sand.size]; add('tb', `<span style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></span>`, () => { sand.size = (sand.size + 1) % 3; flashMsg('Size: ' + ['small', 'medium', 'big'][sand.size]); }, false, 'Size');
-    add('tb', ic('<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 5.500a6.500 6.500 0 11-4 1.500M12 1.500A10.500 10.500 0 112.500 7.500"/>'), () => { sand.rings = !sand.rings; flashMsg(sand.rings ? 'Rings on: things you add get rings.' : 'Rings off.'); }, sand.rings, 'Raked rings');
-    placeGbar(); return;
-  }
-  glowCols.forEach((hx, i) => { const b = add('sw', '', () => { glow.pal = 5; glow.one = hx; glow.erasing = false; }, !glow.erasing && glow.pal === 5 && glow.one === hx, 'Colour. Hold to change it'); b.style.background = hx; onHold(b, () => changeGlowCol(i)); });
-  const rb = add('sw', '', () => { glow.pal = 0; glow.erasing = false; }, !glow.erasing && glow.pal === 0, 'Rainbow'); rb.style.background = 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)';
-  const pk = add('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:30px">+</span>', null, !glow.erasing && glow.pal === 5 && !glowCols.includes(glow.one), 'Pick any colour');
-  pk.style.background = glowCols.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
-  const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
-  ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; glow.erasing = false; pk.style.background = ci.value; });
-  ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
-  const tn = add('sw', '', () => { setTone(1 - glow.tone); flashMsg(GLOW_TONES[glow.tone] + ' colours'); }, false, 'Colours: ' + GLOW_TONES[glow.tone] + '. Tap to swap'); tn.style.background = glow.tone ? 'linear-gradient(135deg,#ffb3d1 0 34%,#fff3a6 34% 66%,#a9ecf5 66%)' : 'linear-gradient(135deg,#ff2d95 0 34%,#ffe600 34% 66%,#00f0ff 66%)'; tn.style.borderRadius = '10px';
-  sep();
-  const th = glowStyleThumbs();
-  GLOW_ORDER.forEach(i => { const nm = GLOW_STYLES[i]; add('tb', `<img alt="" src="${th[i]}">`, () => { glow.style = i; glow.erasing = false; }, !glow.erasing && glow.style === i, nm); });
-  sep();
-  add('tb', '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3l5 9H3z"/><circle cx="17" cy="8" r="4"/><path d="M12 14l4 3.5-4 3.5-4-3.5z"/></svg>', () => openPicker('Drop in a shape', GLOW_SHAPES, () => glow.shape, i => { glow.shape = i; glow.erasing = false; buildGbar(); }, shapeThumbs()), !glow.erasing && glow.shape > 0, 'Shapes: ' + GLOW_SHAPES[glow.shape]);
-  add('tb', '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 16c4-12 7-12 9-4s5 8 9-4"/>' + (glow.smooth === 2 ? '<path d="M7 21h10"/>' : '') + '</svg>', () => { glow.smooth = (glow.smooth + 1) % 3; glow.keepSet(); flashMsg('Tidy up my lines: ' + GLOW_SMOOTH[glow.smooth].toLowerCase()); }, glow.smooth > 0, 'Tidy up my lines: ' + GLOW_SMOOTH[glow.smooth]);
-  add('tb', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-10 10H6v-4z"/><path d="M4 20h16" opacity=".5"/></svg>', () => { glow.erasing = !glow.erasing; }, glow.erasing, 'Eraser');
-  add('tb', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>', () => glow.undo(), false, 'Undo');
-  const zi = glow.sizes.indexOf(glow.size), dot = [5, 9, 14, 19][zi < 0 ? 1 : zi];
-  add('tb', `<span style="display:block;width:${dot}px;height:${dot}px;border-radius:50%;background:#fff"></span>`, () => { glow.size = glow.sizes[(Math.max(0, zi) + 1) % glow.sizes.length]; }, false, 'Pen size');
-  const sy = glow.syms[glow.symI];
-  add('tb', sy === 1 ? '<span style="font-size:12px">1×</span>' : `<span style="font-size:12px">${sy}×</span>`, () => { glow.symI = (glow.symI + 1) % glow.syms.length; }, sy > 1, 'Mirror: ' + (sy === 1 ? 'off' : sy + ' ways'));
+  gbar.innerHTML = ''; let grp = null;
+  const group = cls => { grp = document.createElement('div'); grp.className = 'grp' + (cls ? ' ' + cls : ''); gbar.appendChild(grp); };
+  const put = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (on) b.setAttribute('aria-pressed', 'true'); if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); if (!gbar.hidden) buildGbar(); }); grp.appendChild(b); return b; };
+  const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
+  const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
+  group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
+  if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else glowBar(tool, group, dotIc, put);
   placeGbar();
 }
-function placeGbar() { gbar.classList.toggle('vert', W > H * 1.1); gbar.classList.toggle('min', gbarMin); }
+function sandBar(tool, group, dotIc) {
+  const th = sandThumbs(), CAP = ['Stick', 'Rake', 'Wide rake', 'Pebble', 'Scallop', 'Spiral', 'Mussel', 'Starfish', 'Sea glass', 'Wood', 'Remove'];
+  SAND_TOOLS.forEach((t, i) => { if (i === 3 || i === 10) group(); tool(i === 10 ? ICON.bin : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, CAP[i], () => { sand.tool = i; flashMsg(i < 3 ? t[1] + ': draw in the sand.' : i === 10 ? 'Remove: tap something to take it off the beach.' : t[1] + ': tap the sand to add one. Drag to move it.'); }, sand.tool === i, t[1]); });
+  tool(ICON.undo, 'Undo', () => sand.undo());
+  tool(dotIc([8, 14, 20][sand.size]), 'Size', () => { sand.size = (sand.size + 1) % 3; flashMsg('Size: ' + ['small', 'medium', 'big'][sand.size] + '. This is for lines and for things you add.'); }, false, 'Size');
+  tool(ICON.rings, sand.rings ? 'Rings on' : 'Rings off', () => { sand.rings = !sand.rings; flashMsg(sand.rings ? 'Rings on: things you add get raked rings round them.' : 'Rings off.'); }, sand.rings, 'Raked rings');
+}
+function glowBar(tool, group, dotIc, put) {
+  const col = () => { glow.erasing = false; }, line = () => glow.style;
+  tool(`<img alt="" src="${glowStyleThumbs()[line()]}">`, 'Line', () => openPicker('Choose a line', GLOW_ORDER.map(i => GLOW_STYLES[i]), () => GLOW_ORDER.indexOf(glow.style), i => { glow.style = GLOW_ORDER[i]; col(); buildGbar(); }, GLOW_ORDER.map(i => glowStyleThumbs()[i])), !glow.erasing && !glow.shape, 'Line style');
+  tool(ICON.shape, glow.shape ? GLOW_SHAPES[glow.shape] : 'Shapes', () => openPicker('Drop in a shape', GLOW_SHAPES, () => glow.shape, i => { glow.shape = i; col(); buildGbar(); }, shapeThumbs()), !glow.erasing && glow.shape > 0, 'Shapes');
+  tool(ICON.eraser, 'Eraser', () => { glow.erasing = !glow.erasing; flashMsg(glow.erasing ? 'Eraser: rub out by drawing over it. Tap again to draw.' : 'Back to drawing.'); }, glow.erasing);
+  tool(ICON.undo, 'Undo', () => glow.undo());
+  const zi = Math.max(0, glow.sizes.indexOf(glow.size)); tool(dotIc([5, 10, 15, 21][zi]), 'Size', () => { const n = (zi + 1) % 4; glow.size = glow.sizes[n]; flashMsg('Pen size: ' + ['thin', 'medium', 'thick', 'extra thick'][n]); }, false, 'Pen size');
+  tool(ICO('<path d="' + ['M3 16l3-6 3 5 3-9 3 8 3-5 3 6', 'M3 16c4-12 7-12 9-4s5 8 9-4', 'M3 15c6-10 12-10 18 0'][glow.smooth] + '"/>', 2.4), ['Tidy: off', 'Tidy', 'Tidier'][glow.smooth], () => { glow.smooth = (glow.smooth + 1) % 3; glow.keepSet(); flashMsg(['Tidy lines is off: lines go exactly where you do.', 'Tidy lines: wobbles are smoothed as you draw.', 'Extra tidy: big, smooth curves.'][glow.smooth]); }, glow.smooth > 0, 'Tidy my lines');
+  const sy = glow.syms[glow.symI]; tool(sy + '×', sy === 1 ? 'Mirror: off' : 'Mirror', () => { glow.symI = (glow.symI + 1) % glow.syms.length; const n = glow.syms[glow.symI]; flashMsg(n === 1 ? 'Mirror is off. Good for writing.' : 'Mirror: your line is copied ' + n + ' times round the middle.'); }, sy > 1, 'Mirror');
+  const tn = tool('<i></i>', 'Colours', () => { setTone(1 - glow.tone); flashMsg(GLOW_TONES[glow.tone] + ' colours'); }, false, 'Swap between neon and pastel colours'); tn.querySelector('i').style.cssText = 'display:block;width:30px;height:20px;border-radius:6px;background:' + (glow.tone ? 'linear-gradient(90deg,#ffb3d1 0 34%,#fff3a6 34% 66%,#a9ecf5 66%)' : 'linear-gradient(90deg,#ff2d95 0 34%,#ffe600 34% 66%,#00f0ff 66%)');
+  group('cols');
+  glowCols.forEach((hx, i) => { const b = put('sw', '', () => { glow.pal = 5; glow.one = hx; col(); }, !glow.erasing && glow.pal === 5 && glow.one === hx, 'Colour. Hold to change it'); b.style.background = hx; onHold(b, () => changeGlowCol(i)); });
+  const rb = put('sw', '', () => { glow.pal = 0; col(); flashMsg('Rainbow: the colour changes as you draw.'); }, !glow.erasing && glow.pal === 0, 'Rainbow'); rb.style.background = 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)';
+  const pk = put('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:24px">+</span>', null, !glow.erasing && glow.pal === 5 && !glowCols.includes(glow.one), 'Pick any colour');
+  pk.style.background = glowCols.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
+  const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
+  ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; col(); pk.style.background = ci.value; }); ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
+}
+function playBar(tool, group) {
+  // tap to add one, or drag it off the menu to exactly where you want it
+  PLAY_KINDS.forEach(([k, nm]) => { const b = tool(ICON[k], nm, () => { if (k === 'bar') marble.askNote(); else marble.addThing(k); }, false, 'Add: ' + nm); dragOut(b, k); }); group();
+  tool(ICON.dropper, 'Dropper', () => marble.toggle('drop'), marble.drop != null); tool(ICON.floor, 'Floor', () => marble.toggle('floor'), marble.floor); tool(ICON.undo, 'Undo', () => marble.undo());
+}
+function dragOut(b, k) {
+  let from = null, out = false, id = null;
+  b.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; out = false; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} });
+  b.addEventListener('pointermove', e => { if (!from || e.pointerId !== id) return; if (!out) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 12) return; A.unlock(); out = marble.carry(k, id, pos(e)); if (!out) from = null; } if (out) { const p = pos(e); marble.move({ id, x: p.x, y: p.y }); } });
+  const end = e => { if (out && e.pointerId === id) { const p = pos(e); marble.up({ id, x: p.x, y: p.y }); setTimeout(() => { out = false; }, 60); } from = null; }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+  b.addEventListener('click', e => { if (out) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+function placeGbar() {
+  const v = W > H * 1.1; gbar.classList.toggle('vert', v); gbar.classList.toggle('min', gbarMin);
+  if (v) for (let c = 1; c <= 5; c++) { gbar.style.setProperty('--cols', gbarMin ? 1 : c); if (gbarMin || gbar.offsetHeight <= H - 16) break; }
+  // on a very small screen the open menu sits over the board instead of squashing it
+  barTop = !v && gbar.offsetHeight < H * 0.45 && !gbarMin && !gbar.hidden ? gbar.offsetHeight + 12 : 0; barSide = v && gbar.offsetWidth < W * 0.45 && !gbarMin && !gbar.hidden ? gbar.offsetWidth + 12 : 0;
+}
 $('#gDone').addEventListener('click', () => { glowSet.hidden = true; updateAct(); buildGbar(); });
 glowSet.addEventListener('click', e => { if (e.target === glowSet) { glowSet.hidden = true; updateAct(); } });
 function closePicker() { picker.hidden = true; updateAct(); }
