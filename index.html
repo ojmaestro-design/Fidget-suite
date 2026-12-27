@@ -17,7 +17,7 @@
 :root{--acc:#fb7185;--bg:#100c17}
 *{touch-action:manipulation;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:#f5f3ff;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+body{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 12px max(12px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:conic-gradient(from 200deg,#fb7185,#facc15,#4ade80,#38bdf8,#a78bfa,#fb7185);position:relative;box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent);transition:box-shadow .4s}
@@ -114,9 +114,20 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 .thumb.plus{justify-content:center;border-style:dashed;min-height:106px}.thumb.plus b{font-size:30px;line-height:1}
 .thumb.bye{border-color:#fb7185;border-style:dashed}
 .drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:flex-end}
+/* phones held upright: one row of fidgets to swipe along, one row of buttons, and the toy gets everything else */
+@media (max-width:600px) and (max-aspect-ratio:6/5){
+  .brand p,.hint{display:none}.brand{gap:8px}.brand h1{font-size:16px}.tools{gap:5px}.tbtn{min-width:34px;height:34px;padding:0 8px}.tbtn span{display:none!important}
+  main{margin:8px 0}.under{margin-top:8px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.under::-webkit-scrollbar{display:none}.act{flex:0 0 auto;padding:0 13px;white-space:nowrap}
+  nav{width:100%;max-width:none}.dock{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;padding:5px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent)}.dock::-webkit-scrollbar{display:none}.mb{flex:0 0 auto}
+}
+@media (max-width:374px){.brand h1{display:none}}
+/* big: nothing but the toy */
+#bSmall{display:none;position:absolute;z-index:5;right:10px;top:10px;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,10,22,.6);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+#bSmall svg{width:20px;height:20px}
+body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0}body.big #bSmall{display:flex}body.big #gbar:not(.vert){max-width:calc(100% - 70px)}
 /* turned sideways: tools down the left, fidgets down the right, so the toy gets the height */
 @media (min-aspect-ratio:6/5){
-  body{flex-direction:row;align-items:stretch;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  body{flex-direction:row;align-items:stretch;gap:10px;padding:max(10px,calc(env(safe-area-inset-top) + 8px)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   header{width:auto;flex:0 0 auto;flex-direction:column;justify-content:flex-start;gap:14px}
   .brand{flex-direction:column;gap:6px}.brand h1{font-size:13px;width:52px;text-align:center;line-height:1.15}.brand p{display:none}
   .tools{flex-direction:column;gap:8px}.tbtn{width:44px;height:44px;padding:0;border-radius:22px}.tbtn span{display:none!important}
@@ -143,6 +154,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
     <button class="tbtn" id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="lSound">Sound</span></button>
     <button class="tbtn" id="bBuzz" aria-label="Buzz on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg><span id="lBuzz">Buzz</span></button>
     <button class="tbtn" id="bCalm" aria-label="Calm mode on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span id="lCalm">Calm</span></button>
+    <button class="tbtn" id="bBig" aria-label="Make it bigger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
     <button class="tbtn" id="bInfo" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
   </div>
 </header>
@@ -151,7 +163,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
   <div class="glow" aria-hidden="true"></div>
   <div class="shell" id="shell">
     <div class="crown"></div><div class="side"></div>
-    <div class="screen"><canvas id="cv"></canvas><div class="sheen"></div><div id="gbar" hidden></div><div id="say" role="status"></div></div>
+    <div class="screen"><canvas id="cv"></canvas><div class="sheen"></div><div id="gbar" hidden></div><div id="say" role="status"></div><button id="bSmall" aria-label="Show the buttons again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg></button></div>
   </div>
   <div class="under">
     <span class="hint" id="hint"></span>
@@ -341,26 +353,28 @@ const A = {
     this.sandSrc.g.gain.setTargetAtTime(k > 0.03 ? k * 0.14 : 0.0001, now, 0.04);
     this.sandSrc.f.frequency.setTargetAtTime(1100 + k * 1900, now, 0.05);
   },
+  // lots of tiny soft bubbles, each a slightly different size: this is what makes something sound wet
+  wet(n, f, vol, span) { for (let i = 0; i < n; i++) { const q = f * rand(0.65, 1.6); this.tone({ f: q, to: q * rand(1.25, 2), dur: rand(0.035, 0.085), att: rand(0.008, 0.018), vol: vol * rand(0.35, 1), at: i ? rand(0, span) : 0 }); } },
   slime(speed, thick) {
     if (!this.ok() || !this.nbuf) { this.slimeStop(); return; }
     const c = this.ctx, now = c.currentTime;
     if (!this.slSrc) {
-      const s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true; s.playbackRate.value = 0.5;
-      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; f.Q.value = 7;
-      const f2 = c.createBiquadFilter(); f2.type = 'peaking'; f2.frequency.value = 250; f2.Q.value = 2; f2.gain.value = 8;
+      const s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true; s.playbackRate.value = 0.6;
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 350; f.Q.value = 0.6;
+      const f2 = c.createBiquadFilter(); f2.type = 'highpass'; f2.frequency.value = 120; f2.Q.value = 0.5;
       const g = c.createGain(); g.gain.value = 0.0001;
       s.connect(f); f.connect(f2); f2.connect(g); g.connect(this.out); s.start();
       this.slSrc = { s, f, g };
     }
-    const k = Math.min(1, speed / 22), base = 520 - thick * 160;
-    this.slSrc.g.gain.setTargetAtTime(k > 0.03 ? 0.05 + k * 0.22 : 0.0001, now, 0.06);
-    // wander the filter so it gurgles instead of ticking in a steady rhythm
-    this.slSrc.f.frequency.setTargetAtTime(base * (0.6 + k * 0.9) * (0.75 + Math.random() * 0.5), now, 0.05 + Math.random() * 0.08);
+    // a quiet bed that swells and fades, never switching on and off
+    const k = Math.min(1, speed / 22), up = k > 0.03 ? 0.03 + k * 0.09 : 0.0001;
+    this.slSrc.g.gain.setTargetAtTime(up, now, up > 0.001 ? 0.14 : 0.22);
+    this.slSrc.f.frequency.setTargetAtTime((520 - thick * 80) * (0.7 + k * 0.8), now, 0.2);
   },
   slimeStop() {
     if (!this.slSrc || !this.ctx) return;
     const ss = this.slSrc; this.slSrc = null;
-    try { ss.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05); setTimeout(() => { try { ss.s.stop(); } catch (e) {} }, 250); } catch (e) {}
+    try { ss.g.gain.cancelScheduledValues(this.ctx.currentTime); ss.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.2); setTimeout(() => { try { ss.s.stop(); } catch (e) {} }, 1300); } catch (e) {}
   },
   // the sound of something spinning: it follows the real speed and dies away as it slows
   whirr(sp, kind) {
@@ -2427,7 +2441,7 @@ const slime = {
       this.H[k] = Math.min(2.2, this.H[k] + w * 0.55);
     }
     this.bake();
-    A.tone({ f: 220, to: 90, dur: 0.35, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 500, dur: 0.3, vol: 0.12 }); A.tone({ f: 180, to: 420, glide: 0.06, dur: 0.12, vol: 0.08, at: 0.25 }); buzz(14);
+    A.noise({ ft: 'lowpass', f: 420, dur: 0.6, att: 0.18, vol: 0.09 }); A.wet(10, 300, 0.045, 0.55); buzz(10);
     flashMsg('Swirl it in!');
   },
   // one small step of thick-liquid flow
@@ -2526,7 +2540,7 @@ const slime = {
     const cf = this.cf, n = this.fw, m = this.fh, N = this.now[1], L = Math.hypot(st.x - st.ax, st.y - st.ay) || 1, ux = (st.x - st.ax) / L, uy = (st.y - st.ay) / L, mx = st.ax + ux * L * 0.55, my = st.ay + uy * L * 0.55, hl = L * 0.36, hw = R * 0.075;
     const i0 = Math.max(0, Math.floor((mx - hl - hw + OX) / cf)), i1 = Math.min(n - 1, Math.ceil((mx + hl + hw + OX) / cf)), j0 = Math.max(0, Math.floor((my - hl - hw + OY) / cf)), j1 = Math.min(m - 1, Math.ceil((my + hl + hw + OY) / cf));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * n + i, X = -OX + (i + 0.5) * cf - mx, Y = -OY + (j + 0.5) * cf - my, u = (X * ux + Y * uy) / hl, v = (-X * uy + Y * ux) / hw + N[k] * 0.55, q = u * u + v * v; if (q < 1.5) { const e = clamp((1.5 - q) / 0.7, 0, 1); this.H[k] *= 1 - e * 0.97; } else if (q < 3.4) this.H[k] = Math.min(1.9, this.H[k] + 0.3 * Math.sin((q - 1.5) / 1.9 * Math.PI)); }
-    A.noise({ ft: 'bandpass', f: 900, to: 2600, q: 1.4, dur: 0.16, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 700, dur: 0.22, vol: 0.2, at: 0.05 }); buzz(18);
+    A.noise({ ft: 'lowpass', f: 500, to: 1300, q: 0.6, dur: 0.42, att: 0.1, vol: 0.09 }); A.wet(9, 420, 0.045, 0.35); buzz(14);
   },
   layDown(st) {
     if (st.k < 0.1) return; this.S.fill(0); this.strandBands(st); const S0 = this.S, Hh = this.H; for (let k = 0; k < S0.length; k++) if (S0[k]) Hh[k] = Math.min(2, Hh[k] + S0[k] * 0.62); this.sUsed = true;
@@ -2564,7 +2578,7 @@ const slime = {
     if (this.live) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b], dx = q.x - p.x, dy = q.y - p.y, min = (SL_BIG[p.kind] * p.s + SL_BIG[q.kind] * q.s) * R * 0.92; if (Math.abs(dx) > min || Math.abs(dy) > min) continue; const d = Math.hypot(dx, dy) || 1; if (d < min) { const f = (min - d) * 0.18 / d; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f; } }
     L.forEach(p => {
       let want = 0; this.touch.forEach(o => { want = Math.max(want, 1 - Math.hypot(o.x - p.x, o.y - p.y) / (R * 0.17)); }); want = clamp(want * 1.6, 0, 1); p.sq = p.sq || 0; p.sv = (p.sv || 0) * 0.72 + (want - p.sq) * 0.22; const was = p.sq; p.sq += p.sv;
-      if (was < 0.45 && p.sq >= 0.45 && t - (this.crT || 0) > 45) { this.crT = t; if (p.kind === 'cubes') for (let i = 0; i < 4; i++) A.noise({ ft: 'bandpass', f: rand(1800, 4200), q: 3, dur: 0.018, vol: 0.2, at: i * rand(0.012, 0.03) }); else if (p.kind === 'boba') A.tone({ f: rand(200, 260), to: rand(380, 520), glide: 0.04, dur: 0.07, vol: 0.13 }); else { A.noise({ ft: 'lowpass', f: 1300, dur: 0.07, vol: 0.18 }); A.tone({ f: 260, to: 150, dur: 0.08, vol: 0.1 }); } buzz(7, false); }
+      if (was < 0.45 && p.sq >= 0.45 && t - (this.crT || 0) > 45) { this.crT = t; if (p.kind === 'cubes') for (let i = 0; i < 4; i++) A.noise({ ft: 'bandpass', f: rand(800, 1900), q: 1.3, dur: 0.035, att: 0.007, vol: 0.055, at: i * rand(0.018, 0.04) }); else if (p.kind === 'boba') A.tone({ f: rand(230, 290), to: rand(380, 480), dur: 0.09, att: 0.016, vol: 0.045 }); else { A.noise({ ft: 'lowpass', f: 900, dur: 0.12, att: 0.025, vol: 0.05 }); A.wet(2, 330, 0.03, 0.06); } buzz(7, false); }
     });
   },
   // the bottom of each piece is under the slime, so only the part above a curved edge is drawn. Jelly lets you see the rest faintly
@@ -2595,7 +2609,7 @@ const slime = {
     }
     g.restore();
   },
-  squish(p) { A.tone({ f: p * 0.7, to: p * 1.45, glide: 0.06, dur: 0.14, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 600, dur: 0.08, vol: 0.08 }); },
+  squish(p) { A.wet(4, p * 1.1, 0.05, 0.13); A.noise({ ft: 'lowpass', f: 480, q: 0.6, dur: 0.24, att: 0.06, vol: 0.055 }); },
   feel() {
     // runny, gloopy, thick: how long it keeps moving, how much it drags its neighbours, how fast dents level out
     const f = [{ coast: 0.93, spread: 1, heal: 0.012, soften: 0.05 }, { coast: 0.78, spread: 3, heal: 0.0011, soften: 0.006 }, { coast: 0.55, spread: 6, heal: 0.00008, soften: 0.0006 }][this.thick];
@@ -2614,7 +2628,7 @@ const slime = {
   },
   snap(st, broke) {
     this.layDown(st); if (st.k < 0.1) return;
-    const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: broke ? 0.14 : 0.08 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: broke ? 0.12 : 0.06 }); if (broke) buzz(12);
+    A.wet(broke ? 5 : 3, 520 - this.thick * 60, broke ? 0.045 : 0.03, 0.14); if (broke) buzz(8);
   },
   move(P) {
     const tc = this.touch.get(P.id); if (!tc) return;
@@ -2622,16 +2636,21 @@ const slime = {
     const st = tc.strand;
     if (st) {
       st.len += Math.hypot(P.x - st.x, P.y - st.y); st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
-      if (st.k > 0.4) st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
-      if (L > st.max) { const hard = st.k > 0.4 && Math.hypot(P.vx, P.vy) > R * 0.012 && this.thick > 0; this.snap(st, true); if (hard) this.rip(st); tc.strand = this.stick(P); } else if (st.len > R * 0.25 && L / st.len < 0.8) tc.strand = this.stick(P);
+      if (st.k > 0.4) st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; const f = rand(420, 760); A.tone({ f, to: f * 1.5, dur: 0.06, att: 0.012, vol: 0.022 }); } });
+      if (L > st.max) { this.snap(st, true); tc.strand = this.stick(P); } else if (st.len > R * 0.25 && L / st.len < 0.8) tc.strand = this.stick(P);
     }
+    // two fingers pulling away from each other tear it in between
+    if (this.stretchy && this.thick > 0 && this.touch.size === 2) {
+      const [a, b] = [...this.touch.values()], d = Math.hypot(a.tx - b.tx, a.ty - b.ty), key = this.pull && this.pull.a === a && this.pull.b === b; if (!key) this.pull = { a, b, d }; else if (d < this.pull.d) this.pull.d = d;
+      const now = performance.now(); if (d - this.pull.d > R * 0.55 && now - (this.ripT || 0) > 2500) { this.ripT = now; this.pull.d = d; const mx = (a.tx + b.tx) / 2, my = (a.ty + b.ty) / 2, ux = -(b.ty - a.ty) / d, uy = (b.tx - a.tx) / d, q = Math.min(R * 0.42, d * 0.4); this.rip({ ax: mx - ux * q * 1.1, ay: my - uy * q * 1.1, x: mx + ux * q * 0.9, y: my + uy * q * 0.9 }); }
+    } else this.pull = null;
     const sp = tc.sp = Math.hypot(P.vx, P.vy); let loud = 0; this.touch.forEach(t => { loud = Math.max(loud, t.sp); });
     A.slime(loud, this.thick);
-    if ((this.texture === 'foam') && sp > 2 && Math.random() < 0.35) A.noise({ ft: 'bandpass', f: rand(2200, 5200), q: 4, dur: 0.012, vol: rand(0.05, 0.13) });
-    // the odd bubble pop, at random moments rather than a steady beat
-    if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
+    if ((this.texture === 'foam') && sp > 2 && Math.random() < 0.4) A.noise({ ft: 'bandpass', f: rand(1100, 2500), q: 1.6, dur: 0.028, att: 0.006, vol: rand(0.012, 0.045) });
+    // little bubbles as you stir: more when you go faster, never on a beat, fewer in smooth butter
+    const t = performance.now(), k = Math.min(1, sp / 16); if (sp > 0.8 && t > (this.bubT || 0)) { this.bubT = t + rand(28, 150) / (0.35 + k) * (this.texture === 'butter' ? 2.4 : 1); A.wet(1, (Math.random() < 0.15 ? 250 : 620) - this.thick * 90, 0.02 + k * 0.03, 0); }
   },
-  up(P) { const tc = this.touch.get(P.id); if (!tc) return; this.touch.delete(P.id); if (!this.touch.size) A.slimeStop(); const st = tc.strand; if (st && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.1) this.snap(st, false); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  up(P) { const tc = this.touch.get(P.id); if (!tc) return; this.touch.delete(P.id); if (!this.touch.size) A.slimeStop(); const st = tc.strand; if (st && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.1) this.snap(st, false); if (Math.random() < 0.6) A.wet(3, 400 - this.thick * 50, 0.035, 0.12); },
   leave() { A.slimeStop(); this.touch.clear(); },
   step() {
     const F = this.feel(); if (this.touch.size && ++this.still > 4) A.slime(0, this.thick);
@@ -2686,7 +2705,7 @@ const slime = {
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { let a = 0; for (const [x, y] of [[1, 1], [5, 1], [3, 3], [1, 5], [5, 5]]) a += Hh[Math.min(fh - 1, j * q8 - 3 + y < 0 ? 0 : j * q8 - 3 + y) * fw + Math.min(fw - 1, i * q8 - 3 + x < 0 ? 0 : i * q8 - 3 + x)]; D8[j * cw + i] = a / 5; }
     for (let pass = 0; pass < 3; pass++) { for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const k = j * cw + i, l = i ? k - 1 : k, r = i < cw - 1 ? k + 1 : k, a = j ? -cw : 0, b = j < ch - 1 ? cw : 0; E8[k] = (D8[l] + D8[r] + D8[k + a] + D8[k + b] + D8[k] * 2) / 6; } const x = D8; D8 = E8; E8 = x; }
     // the tray underneath, seen through a rip
-    const ur = hslRgb((h + 200) % 360, 45, 17), wet = matte ? 0 : clear0 ? 0.8 : 1;
+    const ur = hslRgb(h, s * 0.75, clamp(l * 0.42, 16, 40)), wet = matte ? 0 : clear0 ? 0.8 : 1;
     // 3) light it from the top left, so bands, dents and swirls all shine the same way
     const kz = R * 0.078 / cf, soft = tex === 'fluffy' ? 0.6 : matte ? 0.85 : 1, shine = tex === 'butter' ? 34 : matte ? 0 : tex === 'metallic' ? 190 : 225, clear = tex === 'clear';
     for (let j = 0; j < fh; j++) { for (let i = 0; i < fw; i++) {
@@ -2707,7 +2726,7 @@ const slime = {
         const ex = gx * il + N[k] * 0.05, ey = gy * il + M[k] * 0.03; let w1 = 1 - ((ex - 0.27) * (ex - 0.27) * 22 + (ey - 0.3) * (ey - 0.3) * 40); if (w1 > 0) { w1 = Math.min(1, w1 * 1.7); w1 = w1 * w1 * (3 - 2 * w1) * 118 * wet; r += w1; gg2 += w1; bb += w1; }
         let w2 = 1 - ((ex + 0.42) * (ex + 0.42) * 30 + (ey - 0.02) * (ey - 0.02) * 9); if (w2 > 0) { w2 = w2 * w2 * 36 * wet; r += w2; gg2 += w2; bb += w2 * 1.15; }
       }
-      if (t2 < 0.27) { let e = (0.27 - t2) / 0.13; if (e > 1) e = 1; const lit = 0.75 + df * 0.5; r += (ur[0] * lit - r) * e; gg2 += (ur[1] * lit - gg2) * e; bb += (ur[2] * lit - bb) * e; }
+      const hr = Hh[k] + SS[k]; if (hr < 0.13) { let e = (0.13 - hr) / 0.07; if (e > 1) e = 1; const lit = 0.75 + df * 0.5; r += (ur[0] * lit - r) * e; gg2 += (ur[1] * lit - gg2) * e; bb += (ur[2] * lit - bb) * e; }
       if (shine) { let sp = (0.25 * gx + 0.37 * gy + 0.895) * il; if (sp > 0.93) { sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp; const v = sp * sp * sp * shine * 0.46; r += v; gg2 += v; bb += v; } }
       const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = clear ? clamp(135 + t2 * 50, 120, 235) : 255;
     } }
@@ -3540,6 +3559,9 @@ const dockBtns = MODES.map(m => {
   b.addEventListener('click', () => { A.unlock(); setMode(m); });
   dock.appendChild(b); return b;
 });
+// keep the fidget you are on in view, and say what to do now that small phones have no line of help text
+const told = new Set();
+function dockTo() { const b = dockBtns.find(q => q.classList.contains('on')); if (b && dock.scrollWidth > dock.clientWidth + 4) dock.scrollLeft = b.offsetLeft - dock.offsetLeft - (dock.clientWidth - b.offsetWidth) / 2; }
 function setMode(m) {
   if (cur === m) return;
   cur.leave && cur.leave();
@@ -3548,7 +3570,8 @@ function setMode(m) {
   cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
   gbar.hidden = !hasBar(m); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
   if (m === marble) levelTilt();
-  dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
+  dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id)); dockTo();
+  if (!told.has(m.id) && getComputedStyle(hintEl).display === 'none') { told.add(m.id); flashMsg(m.hint); }
   buzz(10);
 }
 
@@ -3612,6 +3635,8 @@ bWatch.addEventListener('click', () => {
   showBar();
   board.init(); updateAct();
 });
+const setBig = on => { document.body.classList.toggle('big', on); if (on) { if (!gbar.hidden && !gbarMin) { gbarMin = true; buildGbar(); } flashMsg('Full size. The button in the corner brings everything back.'); } else dockTo(); buzz(8); };
+$('#bBig').addEventListener('click', () => { A.unlock(); shell.classList.contains('watch') || setBig(true); }); $('#bSmall').addEventListener('click', e => { e.stopPropagation(); setBig(false); });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
 
@@ -3916,7 +3941,7 @@ function slimeBar(tool, group, put) {
   part('type', pic(S.texture), 'Type', 'Choose: Type'); part('colour', dot(S.colour), 'Colour', 'Choose: Colour');
   part('pour', ICO('<path d="M5 4h9l2 4-6 6-7-6z"/><path d="M17 13c2 3 3 4.500 3 6a3 3 0 01-6 0c0-1.500 1-3 3-6z" fill="' + S.pourCol + '"/>'), 'Pour in', 'Choose: Pour in a colour'); part('mix', pic('mcubes'), 'Mix-ins', 'Choose: Mix-ins');
   part('thick', ICO('<path d="M7 3h10M8 3v6c0 3-3 3-3 7a4 4 0 004 4h6a4 4 0 004-4c0-4-3-4-3-7V3"/><path d="M6 15h12"/>'), 'Runny?', 'Choose: How thick');
-  tool(ICO('<path d="M3 6c5 0 4 5 9 5s4-5 9-5M3 18c5 0 4-5 9-5s4 5 9 5"/>'), S.stretchy ? 'Stretch' : 'No pull', () => { S.stretchy = !S.stretchy; flashMsg(S.stretchy ? 'Stretch on: pull it into strands. Pull hard and it rips.' : 'Stretch off: it just squishes.'); }, S.stretchy, 'Stretch');
+  tool(ICO('<path d="M3 6c5 0 4 5 9 5s4-5 9-5M3 18c5 0 4-5 9-5s4 5 9 5"/>'), S.stretchy ? 'Stretch' : 'No pull', () => { S.stretchy = !S.stretchy; flashMsg(S.stretchy ? 'Stretch on: pull it into strands. Pull two fingers apart to tear it.' : 'Stretch off: it just squishes.'); }, S.stretchy, 'Stretch');
   if (S.part === 'type') { group('own'); TEXTURES.forEach(([k, nm]) => tool(pic(k), nm, () => { S.setType(k); done(300); }, S.texture === k, 'Type: ' + nm).classList.add('big')); }
   if (S.part === 'thick') { group('own'); ['Runny', 'Gloopy', 'Thick'].forEach((nm, i) => tool(dots3(i + 1), nm, () => { S.thick = i; done(300 - i * 60); }, S.thick === i)); }
   if (S.part === 'mix') { group('own'); MIXINS.forEach(([k, nm]) => tool(pic('m' + k), nm, () => { S.mix[k] = !S.mix[k]; if (S.mix[k]) { const old = S.parts; S.makeParts(); S.parts = old.concat(S.parts.filter(p => p.kind === k)); } else S.parts = S.parts.filter(p => p.kind !== k); S.save(); A.tone({ f: 600, to: 1000, dur: 0.08, vol: 0.1 }); }, !!S.mix[k], 'Mix-in: ' + nm).classList.add('big')); }
