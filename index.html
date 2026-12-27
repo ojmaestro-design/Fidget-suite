@@ -2982,7 +2982,6 @@ function onOri(e) {
   if (!tiltZero) tiltZero = { x, y };
   const gx = clamp(x - tiltZero.x, -40, 40) / 40, gy = clamp(y - tiltZero.y, -40, 40) / 40;
   marble.tx += (gx * 0.65 - marble.tx) * 0.35; marble.ty += (gy * 0.65 - marble.ty) * 0.35;
-  if (cur === pip && pip.pid === null) { pip.tlx = gx * R * 0.1; pip.tly = gy * R * 0.08; }
 }
 const needPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 if (!needPerm && 'DeviceOrientationEvent' in window) { tiltGranted = true; tiltOn = true; addEventListener('deviceorientation', onOri); }
@@ -2994,7 +2993,8 @@ async function askTilt() {
   tiltOn = true; levelTilt(); flashMsg('Tilt is on. Lock rotation in Control Centre so the screen stays still.');
 }
 function toggleTilt() { if (tiltOn) { tiltOff(); flashMsg('Tilt is off. Drag to roll.'); } else return askTilt(); }
-function tiltUI() { tiltBtn.hidden = !(cur === pip && !tiltOn && 'DeviceOrientationEvent' in window); }
+// tilt belongs to Marbles, which has its own on and off button
+function tiltUI() { tiltBtn.hidden = true; }
 tiltBtn.addEventListener('click', async () => { await askTilt(); tiltUI(); });
 
 // header buttons
