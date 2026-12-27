@@ -90,8 +90,8 @@ nav{width:100%;max-width:900px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
-#slimeMaker,#picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
 #tray{background:none}
 #tray .sw,#tray .swc{width:48px;height:48px}
@@ -129,7 +129,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
   .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
   .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
   .under{margin-top:7px;min-height:34px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.act{flex:0 0 auto}.act{padding:0 12px;white-space:nowrap}
-  #slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
+  #picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
 }
 </style>
 </head>
@@ -175,7 +175,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell and curls), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell and curls), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
@@ -210,16 +210,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
     <div class="drow"><button class="act" id="pkDone">Done</button></div>
   </div>
 </div>
-<div class="sheet" id="slimeMaker" hidden>
-  <div class="card" role="dialog" aria-label="Make your slime">
-    <h2>Make your slime</h2>
-    <div class="lbl">Colour</div><div class="opts" id="sColour"></div>
-    <div class="lbl">Texture</div><div class="opts" id="sTexture"></div>
-    <div class="lbl">Thickness</div><div class="opts" id="sThick"></div>
-    <div class="lbl">Mix-ins (choose as many as you like)</div><div class="opts" id="sMix"></div>
-    <div class="drow"><button class="act" id="sFlat">Fresh slime</button><button class="act" id="sDone">Done</button></div>
-  </div>
-</div>
+
 <div class="sheet" id="tray" hidden>
   <div class="card" role="dialog" aria-labelledby="trTitle">
     <h2 id="trTitle"></h2><p class="sub" id="trSub"></p>
@@ -2381,15 +2372,17 @@ const wax = {
 };
 
 /* ================= MODE 8: SLIME (full-screen, design your own) ================= */
-const MIXINS = [['beads', 'Beads'], ['glitter', 'Glitter'], ['sprinkles', 'Sprinkles'], ['stars', 'Stars'], ['frogs', 'Froggies'], ['bubbles', 'Bubbles']];
-const TEXTURES = [['glossy', 'Glossy'], ['fluffy', 'Fluffy'], ['clear', 'Clear'], ['metallic', 'Shimmer']];
+const MIXINS = [['beads', 'Beads'], ['glitter', 'Glitter'], ['sprinkles', 'Sprinkles'], ['stars', 'Stars'], ['frogs', 'Froggies'], ['bubbles', 'Bubbles'], ['cubes', 'Cubes'], ['boba', 'Pearls'], ['berries', 'Berries']];
+const TEXTURES = [['glossy', 'Glossy'], ['butter', 'Butter'], ['foam', 'Foam'], ['fluffy', 'Fluffy'], ['clear', 'Jelly'], ['metallic', 'Shimmer']];
+const SL_BIG = { cubes: 0.066, boba: 0.043, berries: 0.058 };
 const slime = {
   id: 'slime', name: 'Slime', col: '#e879f9',
   hint: 'Scrape it, stir it, poke it. Use as many fingers as you like.',
-  colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
+  colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, cubes: true, boba: true },
   nx: 0, ny: 0, cell: 20, parts: [], live: 0, age: 0,
   accent() { return this.colour; },
-  buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour  ›', fn: () => openPour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
+  part: 'type',
+  buttons() { return [{ label: 'Fresh slime', fn: () => { this.flatten(); this.squish(260); buzz(12); } }, { label: 'Save picture', fn: () => savePicture('my-slime.png') }]; },
   stretchy: true, touch: new Map(), pourCol: '#ef4444',
   // How it works: a thick liquid flows under your fingers (the coarse grid), and carries everything with it:
   // colour, streaks, dents and mix-ins. Nothing remembers where it started, so what you stir stays stirred.
@@ -2402,7 +2395,7 @@ const slime = {
       for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = i / sz, y = j / sz, a = x | 0, b = y | 0, fx = e(x - a), fy = e(y - b), k = b * gw + a; o[j * n + i] = (v[k] * (1 - fx) + v[k + 1] * fx) * (1 - fy) + (v[k + gw] * (1 - fx) + v[k + gw + 1] * fx) * fy; }
       return o;
     };
-    const u = n / 230 * (W >= H ? 1 : H / W), a1 = noise(7 * u), a2 = noise(3.4 * u), big = noise(46 * u), mid = noise(19 * u), w1 = noise(38 * u), w2 = noise(38 * u);
+    const u = n / 230 * (W >= H ? 1 : H / W), fo = this.texture === 'foam', a1 = noise((fo ? 4.2 : 7) * u), a2 = noise((fo ? 2.3 : 3.4) * u), big = noise(46 * u), mid = noise(19 * u), w1 = noise(38 * u), w2 = noise(38 * u);
     // now: what each spot looks like. src: the same thing before the latest stirring
     this.now = Array.from({ length: 6 }, F); this.src = Array.from({ length: 6 }, F); this.N0 = F(); this.M0 = F();
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
@@ -2412,6 +2405,11 @@ const slime = {
     this.now[0].set(this.M0); this.now[1].set(this.N0); this.bake();
     this.touch.forEach(t => { t.strand = null; });
   },
+  // foam needs small bubbles, everything else a softer grain
+  setType(k) {
+    const was = this.texture; this.texture = k; if ((was === 'foam') === (k === 'foam') || !this.now) return;
+    const keep = [this.now[0], ...this.now.slice(2), this.H, this.E].map(a => a.slice()); this.makeFine(); [this.now[0], ...this.now.slice(2), this.H, this.E].forEach((a, i) => a.set(keep[i])); this.bake();
+  },
   // start afresh from how it looks right now
   bake(top) {
     if (top) { const M = this.now[0], N = this.now[1], M0 = this.M0, N0 = this.N0, len = M.length, r = Math.floor(Math.random() * len); for (let k = 0; k < len; k++) { M[k] = M[k] * 0.985 + M0[(k + r) % len] * 0.02; N[k] = N[k] * 0.97 + N0[(k + r) % len] * 0.07; } }
@@ -2420,8 +2418,8 @@ const slime = {
   },
   pour(hex) {
     const v = parseInt(hex.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255], n = this.fw, m = this.fh;
-    // land it in the part of the slime you can see above the colour tray
-    const ci = rand(n * 0.25, n * 0.75), cj = rand(m * 0.2, m * 0.5), rad = R * rand(0.24, 0.32) / this.cf, a1 = rand(0, TAU), a2 = rand(0, TAU);
+    // land it in the part of the slime you can see beside the menu
+    const fs = barSide / W, ft = barTop / H, ci = n * (fs + (1 - fs) * rand(0.25, 0.75)), cj = m * (ft + (1 - ft) * rand(0.3, 0.7)), rad = R * rand(0.24, 0.32) / this.cf, a1 = rand(0, TAU), a2 = rand(0, TAU);
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
       const x = i - ci, y = j - cj, th = Math.atan2(y, x), q = Math.hypot(x, y) / (rad * (1 + 0.16 * Math.sin(th * 3 + a1) + 0.09 * Math.sin(th * 5 + a2))); if (q > 1.15) continue;
       const e = clamp((1.15 - q) / 0.3, 0, 1), w = e * e * (3 - 2 * e), k = j * n + i;
@@ -2484,7 +2482,7 @@ const slime = {
   },
   // press a finger in: it digs a dent, and what it digs out heaps up as a rim in front and at the sides
   dig(x, y, dx, dy, rate) {
-    const cf = this.cf, n = this.fw, m = this.fh, Hh = this.H, rf = R * 0.095 / cf, ro = rf * 2.3, cx = (x + OX) / cf - 0.5, cy = (y + OY) / cf - 0.5, l = Math.hypot(dx, dy), ux = l > 0.5 ? dx / l : 0, uy = l > 0.5 ? dy / l : 0, floor = [0.45, 0.28, 0.2][this.thick];
+    const cf = this.cf, n = this.fw, m = this.fh, Hh = this.H, rf = R * 0.118 / cf, ro = rf * 2.3, cx = (x + OX) / cf - 0.5, cy = (y + OY) / cf - 0.5, l = Math.hypot(dx, dy), ux = l > 0.5 ? dx / l : 0, uy = l > 0.5 ? dy / l : 0, floor = [0.45, 0.28, 0.2][this.thick];
     const i0 = Math.max(0, Math.floor(cx - ro)), i1 = Math.min(n - 1, Math.ceil(cx + ro)), j0 = Math.max(0, Math.floor(cy - ro)), j1 = Math.min(m - 1, Math.ceil(cy + ro)); let vol = 0, sum = 0;
     const ring = (ax, ay, d) => { const t = (d - rf * 0.95) / (ro - rf * 0.95); if (t <= 0 || t >= 1) return 0; const side = (ax * ux + ay * uy) / d; return Math.sin(Math.PI * Math.sqrt(t)) * (l > 0.5 ? clamp(0.75 + side, 0, 1.5) : 1); };
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const ax = i - cx, ay = j - cy, d = Math.hypot(ax, ay), k = j * n + i; if (d < rf) { const q = d / rf, goal = floor + (1 - floor) * q * q * q * 0.9, h = (Hh[k] - goal) * rate; if (h > 0) { Hh[k] -= h; vol += h; } } else sum += ring(ax, ay, d); }
@@ -2523,6 +2521,13 @@ const slime = {
     });
   },
   // when a strand lets go it flops down and lies in the slime as a ridge
+  // pulled too far, too fast: it rips, and you can see down to the tray until it oozes shut
+  rip(st) {
+    const cf = this.cf, n = this.fw, m = this.fh, N = this.now[1], L = Math.hypot(st.x - st.ax, st.y - st.ay) || 1, ux = (st.x - st.ax) / L, uy = (st.y - st.ay) / L, mx = st.ax + ux * L * 0.55, my = st.ay + uy * L * 0.55, hl = L * 0.36, hw = R * 0.075;
+    const i0 = Math.max(0, Math.floor((mx - hl - hw + OX) / cf)), i1 = Math.min(n - 1, Math.ceil((mx + hl + hw + OX) / cf)), j0 = Math.max(0, Math.floor((my - hl - hw + OY) / cf)), j1 = Math.min(m - 1, Math.ceil((my + hl + hw + OY) / cf));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * n + i, X = -OX + (i + 0.5) * cf - mx, Y = -OY + (j + 0.5) * cf - my, u = (X * ux + Y * uy) / hl, v = (-X * uy + Y * ux) / hw + N[k] * 0.55, q = u * u + v * v; if (q < 1.5) { const e = clamp((1.5 - q) / 0.7, 0, 1); this.H[k] *= 1 - e * 0.97; } else if (q < 3.4) this.H[k] = Math.min(1.9, this.H[k] + 0.3 * Math.sin((q - 1.5) / 1.9 * Math.PI)); }
+    A.noise({ ft: 'bandpass', f: 900, to: 2600, q: 1.4, dur: 0.16, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 700, dur: 0.22, vol: 0.2, at: 0.05 }); buzz(18);
+  },
   layDown(st) {
     if (st.k < 0.1) return; this.S.fill(0); this.strandBands(st); const S0 = this.S, Hh = this.H; for (let k = 0; k < S0.length; k++) if (S0[k]) Hh[k] = Math.min(2, Hh[k] + S0[k] * 0.62); this.sUsed = true;
   },
@@ -2549,11 +2554,53 @@ const slime = {
     if (this.mix.stars) add('stars', 26);
     if (this.mix.frogs) add('frogs', 7);
     if (this.mix.bubbles) add('bubbles', 28);
+    if (this.mix.cubes) add('cubes', 15);
+    if (this.mix.boba) add('boba', 13);
+    if (this.mix.berries) add('berries', 9);
+  },
+  // chunky things take up room: they nudge each other apart, and squash when you press on them
+  chunky() {
+    const L = this.parts.filter(p => SL_BIG[p.kind]), t = performance.now();
+    if (this.live) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b], dx = q.x - p.x, dy = q.y - p.y, min = (SL_BIG[p.kind] * p.s + SL_BIG[q.kind] * q.s) * R * 0.92; if (Math.abs(dx) > min || Math.abs(dy) > min) continue; const d = Math.hypot(dx, dy) || 1; if (d < min) { const f = (min - d) * 0.18 / d; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f; } }
+    L.forEach(p => {
+      let want = 0; this.touch.forEach(o => { want = Math.max(want, 1 - Math.hypot(o.x - p.x, o.y - p.y) / (R * 0.17)); }); want = clamp(want * 1.6, 0, 1); p.sq = p.sq || 0; p.sv = (p.sv || 0) * 0.72 + (want - p.sq) * 0.22; const was = p.sq; p.sq += p.sv;
+      if (was < 0.45 && p.sq >= 0.45 && t - (this.crT || 0) > 45) { this.crT = t; if (p.kind === 'cubes') for (let i = 0; i < 4; i++) A.noise({ ft: 'bandpass', f: rand(1800, 4200), q: 3, dur: 0.018, vol: 0.2, at: i * rand(0.012, 0.03) }); else if (p.kind === 'boba') A.tone({ f: rand(200, 260), to: rand(380, 520), glide: 0.04, dur: 0.07, vol: 0.13 }); else { A.noise({ ft: 'lowpass', f: 1300, dur: 0.07, vol: 0.18 }); A.tone({ f: 260, to: 150, dur: 0.08, vol: 0.1 }); } buzz(7, false); }
+    });
+  },
+  // the bottom of each piece is under the slime, so only the part above a curved edge is drawn. Jelly lets you see the rest faintly
+  sunk(p, r) {
+    const e = p.dep * 0.95, y0 = 1.05 - e, tilt = Math.sin(p.ph) * 0.3, q = r * 1.8; if (e < 0.08 || p.icon) { this.drawChunk(p); return; }
+    const edge = () => { for (let i = 0; i <= 14; i++) { const u = (i / 7 - 1) * 1.33; g.lineTo(p.x + u * r * 1.35, p.y + r * (y0 + tilt * u + 0.2 * u * u - 0.05 + Math.sin(u * 4 + p.ph) * 0.045)); } };
+    if (this.texture === 'clear') { g.save(); g.globalAlpha = 0.35; this.drawChunk(p); g.restore(); }
+    g.save(); g.beginPath(); edge(); g.lineTo(p.x + q, p.y - r * 2); g.lineTo(p.x - q, p.y - r * 2); g.closePath(); g.clip(); this.drawChunk(p); g.restore();
+    const w = r * Math.sqrt(Math.max(0.1, 1 - Math.min(0.9, y0 * y0))) * 0.98; g.save(); g.beginPath(); g.rect(p.x - w, p.y - r * 2, w * 2, r * 4); g.clip(); g.lineCap = 'round'; g.beginPath(); edge(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = r * 0.12; g.stroke(); g.translate(0, r * 0.08); g.beginPath(); edge(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = r * 0.07; g.stroke(); g.restore();
+  },
+  drawChunk(p) {
+    const r = R * p.s * SL_BIG[p.kind], q = p.sq || 0; g.save(); g.translate(p.x, p.y);
+    const sh = g.createRadialGradient(r * 0.18, r * 0.3, r * 0.5, r * 0.18, r * 0.3, r * 1.5); sh.addColorStop(0, `rgba(0,0,0,${0.36 * (1 - p.dep * 0.7)})`); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.beginPath(); g.arc(r * 0.18, r * 0.3, r * 1.5, 0, TAU); g.fill();
+    g.scale(1 + q * 0.2, 1 - q * 0.3);
+    if (p.kind === 'cubes') {
+      // a real little box, turned in space, with each side lit by which way it faces
+      const a = p.rot, b = 0.62 + 0.3 * Math.sin(p.tum), c = p.ph + p.tum * 0.4, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c), h = 200 + (p.h % 150);
+      const T = (x, y, z) => { const x1 = x * cc - y * sc, y1 = x * sc + y * cc, y2 = y1 * cb - z * sb, z2 = y1 * sb + z * cb; return [x1 * ca - y2 * sa, x1 * sa + y2 * ca, z2]; }, X = T(1, 0, 0), Y = T(0, 1, 0), Z = T(0, 0, 1), e = r * 0.62; g.lineJoin = 'round';
+      const F = []; [[X, Y, Z], [Y, Z, X], [Z, X, Y]].forEach(([n, u, v]) => { const f = n[2] > 0 ? 1 : -1; F.push({ l: Math.max(0, -0.42 * n[0] * f - 0.55 * n[1] * f + 0.72 * n[2] * f), z: n[2] * f, P: [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => [(n[0] * f + u[0] * i + v[0] * j) * e, (n[1] * f + u[1] * i + v[1] * j) * e]) }); });
+      F.sort((i, j) => i.z - j.z).forEach(o => { const L = 40 + o.l * 38; g.fillStyle = g.strokeStyle = `hsl(${h},78%,${L}%)`; g.lineWidth = r * 0.26; g.beginPath(); o.P.forEach(v => g.lineTo(v[0], v[1])); g.closePath(); g.stroke(); g.fill(); const m = [(o.P[0][0] + o.P[2][0]) / 2, (o.P[0][1] + o.P[2][1]) / 2], gl = g.createRadialGradient(m[0] - r * 0.2, m[1] - r * 0.25, 0, m[0], m[1], r * 0.9); gl.addColorStop(0, `rgba(255,255,255,${0.1 + o.l * 0.32})`); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fill(); });
+    } else if (p.kind === 'boba') {
+      const b = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r); b.addColorStop(0, '#8a6a63'); b.addColorStop(0.35, '#3a2320'); b.addColorStop(1, '#120908'); g.fillStyle = b; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(-r * 0.36, -r * 0.42, r * 0.2, r * 0.11, -0.7, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,220,210,.22)'; g.lineWidth = r * 0.09; g.beginPath(); g.arc(0, 0, r * 0.82, 0.3, 1.6); g.stroke();
+    } else {
+      g.rotate(p.rot); const b = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, r * 0.1, r * 1.25); b.addColorStop(0, '#ff9a94'); b.addColorStop(0.35, '#ee3a3f'); b.addColorStop(1, '#8f0f1f'); g.fillStyle = b; g.beginPath(); g.moveTo(0, r * 1.08); g.bezierCurveTo(-r * 0.7, r * 0.65, -r * 1.12, -r * 0.25, -r * 0.7, -r * 0.68); g.bezierCurveTo(-r * 0.4, -r * 0.92, r * 0.4, -r * 0.92, r * 0.7, -r * 0.68); g.bezierCurveTo(r * 1.12, -r * 0.25, r * 0.7, r * 0.65, 0, r * 1.08); g.fill();
+      [[-0.45, -0.3], [0, -0.38], [0.45, -0.3], [-0.6, 0.02], [-0.22, 0.02], [0.22, 0.02], [0.6, 0.02], [-0.38, 0.36], [0, 0.36], [0.38, 0.36], [-0.16, 0.68], [0.16, 0.68]].forEach(v => { g.fillStyle = 'rgba(90,0,10,.5)'; g.beginPath(); g.ellipse(v[0] * r, v[1] * r + r * 0.02, r * 0.075, r * 0.1, 0, 0, TAU); g.fill(); g.fillStyle = '#ffe08a'; g.beginPath(); g.ellipse(v[0] * r, v[1] * r, r * 0.042, r * 0.07, 0, 0, TAU); g.fill(); });
+      g.fillStyle = '#3f9a3a'; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.62; g.beginPath(); g.moveTo(0, -r * 0.82); g.quadraticCurveTo(Math.cos(a - 0.35) * r * 0.4, -r * 0.78 + Math.sin(a - 0.35) * r * 0.1, Math.cos(a) * r * 0.66, -r * 0.7 + Math.sin(a) * r * 0.26); g.quadraticCurveTo(Math.cos(a + 0.35) * r * 0.4, -r * 0.6, 0, -r * 0.6); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-r * 0.38, -r * 0.34, r * 0.16, r * 0.3, 0.5, 0, TAU); g.fill();
+    }
+    g.restore();
   },
   squish(p) { A.tone({ f: p * 0.7, to: p * 1.45, glide: 0.06, dur: 0.14, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 600, dur: 0.08, vol: 0.08 }); },
   feel() {
     // runny, gloopy, thick: how long it keeps moving, how much it drags its neighbours, how fast dents level out
-    return [{ coast: 0.93, spread: 1, heal: 0.012, soften: 0.05 }, { coast: 0.78, spread: 3, heal: 0.0011, soften: 0.006 }, { coast: 0.55, spread: 6, heal: 0.00008, soften: 0.0006 }][this.thick];
+    const f = [{ coast: 0.93, spread: 1, heal: 0.012, soften: 0.05 }, { coast: 0.78, spread: 3, heal: 0.0011, soften: 0.006 }, { coast: 0.55, spread: 6, heal: 0.00008, soften: 0.0006 }][this.thick];
+    // butter and foam hold a dent much longer than wet slime does
+    if (this.texture === 'butter' || this.texture === 'foam') { f.heal *= 0.35; f.soften *= 0.4; f.coast *= 0.85; } return f;
   },
   down(P) {
     this.still = 0;
@@ -2576,10 +2623,11 @@ const slime = {
     if (st) {
       st.len += Math.hypot(P.x - st.x, P.y - st.y); st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
       if (st.k > 0.4) st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
-      if (L > st.max) { this.snap(st, true); tc.strand = this.stick(P); } else if (st.len > R * 0.25 && L / st.len < 0.8) tc.strand = this.stick(P);
+      if (L > st.max) { const hard = st.k > 0.4 && Math.hypot(P.vx, P.vy) > R * 0.012 && this.thick > 0; this.snap(st, true); if (hard) this.rip(st); tc.strand = this.stick(P); } else if (st.len > R * 0.25 && L / st.len < 0.8) tc.strand = this.stick(P);
     }
     const sp = tc.sp = Math.hypot(P.vx, P.vy); let loud = 0; this.touch.forEach(t => { loud = Math.max(loud, t.sp); });
     A.slime(loud, this.thick);
+    if ((this.texture === 'foam') && sp > 2 && Math.random() < 0.35) A.noise({ ft: 'bandpass', f: rand(2200, 5200), q: 4, dur: 0.012, vol: rand(0.05, 0.13) });
     // the odd bubble pop, at random moments rather than a steady beat
     if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
@@ -2601,15 +2649,15 @@ const slime = {
     });
     // dents ooze level: runny in seconds, gloopy slowly, thick hardly at all
     const Hh = this.H, E = this.E, w = this.fw, len = Hh.length, ed = [0.985, 0.996, 0.9992][this.thick], so = F.soften, he = F.heal;
-    for (let k = w; k < len - w; k++) { const h = Hh[k]; Hh[k] = h + ((Hh[k - 1] + Hh[k + 1] + Hh[k - w] + Hh[k + w]) * 0.25 - h) * so + (1 - h) * he; E[k] *= ed; }
+    for (let k = w; k < len - w; k++) { const h = Hh[k]; Hh[k] = h + ((Hh[k - 1] + Hh[k + 1] + Hh[k - w] + Hh[k + w]) * 0.25 - h) * so + (1 - h) * (h < 0.35 && he < 0.0025 && !this.touch.size ? 0.0025 : he); E[k] *= ed; }
     this.raise();
   },
   draw() {
     const t0 = performance.now(); this.step();
     const [h, s, l] = hexHsl(this.colour), tex = this.texture, c = this.cell;
-    const con = tex === 'fluffy' ? 16 : tex === 'metallic' ? 44 : tex === 'clear' ? 34 : 46;
-    const baseL = tex === 'fluffy' ? Math.min(86, l + 10) : tex === 'clear' ? Math.max(30, l - 10) : clamp(l, 25, 75);
-    const sat = tex === 'metallic' ? s * 0.55 : tex === 'fluffy' ? s * 0.75 : s, alpha = tex === 'clear' ? 0.72 : 1;
+    const matte = tex === 'butter' || tex === 'foam' || tex === 'fluffy', con = tex === 'fluffy' ? 16 : tex === 'butter' ? 15 : tex === 'foam' ? 20 : tex === 'metallic' ? 44 : tex === 'clear' ? 34 : 46;
+    const baseL = tex === 'fluffy' || tex === 'butter' ? Math.min(84, l + 9) : tex === 'clear' ? Math.max(30, l - 10) : clamp(l, 25, 75);
+    const sat = tex === 'metallic' ? s * 0.55 : matte ? s * (tex === 'foam' ? 0.9 : 0.8) : s, alpha = tex === 'clear' ? 0.72 : 1;
     radialBg(`hsl(${h},30%,10%)`, '#050308');
     // shade every grid point, write it as one pixel, then stretch that tiny image smoothly over the screen
     try {
@@ -2619,19 +2667,28 @@ const slime = {
     const bx = this.buf.getContext('2d');
     if (!this.img) this.img = bx.createImageData(fw, fh);
     // 1) every shade of this slime, dark swirl to light swirl
-    const px = this.img.data, B = this.lut || (this.lut = new Float32Array(256 * 4));
+    const clear0 = tex === 'clear', px = this.img.data, B = this.lut || (this.lut = new Float32Array(256 * 4));
     for (let q = 0; q < 256; q++) { const m = q / 127.5 - 1, L = clamp(baseL + m * con * 0.24, 5, 96), rgb = hslRgb(tex === 'metallic' ? h + m * 55 : h + m * 9, sat, L); B[q * 4] = rgb[0]; B[q * 4 + 1] = rgb[1]; B[q * 4 + 2] = rgb[2]; B[q * 4 + 3] = clamp(L / baseL, 0.6, 1.25); }
     // 2) one surface: thickness, pulled bands and stretch streaks together
     const T = this.T, Hh = this.H, SS = this.S, E = this.E, [M, N, cr, cg, cb, ca] = this.now;
-    for (let k = 0; k < T.length; k++) T[k] = Hh[k] + SS[k] + N[k] * (0.03 + E[k] * 0.2) + M[k] * 0.05;
+    const hill = matte ? 0.05 : 0.15;
+    for (let k = 0; k < T.length; k++) T[k] = Hh[k] + SS[k] + N[k] * (tex === 'butter' ? 0.01 + E[k] * 0.1 : 0.03 + E[k] * 0.2) + M[k] * hill;
     // smooth it a touch so the shine flows instead of breaking into dots
     const U = this.tmp[0];
     for (let pass = 0; pass < 2; pass++) {
       for (let k = 0; k < T.length; k++) { const a = k > 0 ? T[k - 1] : T[k], b = k < T.length - 1 ? T[k + 1] : T[k]; U[k] = (a + T[k] * 2 + b) * 0.25; }
       for (let k = 0; k < T.length; k++) { const a = k >= fw ? U[k - fw] : U[k], b = k < T.length - fw ? U[k + fw] : U[k]; T[k] = (a + U[k] * 2 + b) * 0.25; }
     }
+    // foam is full of little burst bubbles, fluffy slime is crinkled
+    if (tex === 'foam') for (let k = 0; k < T.length; k++) { const a = N[k]; T[k] += a > 0.2 ? -Math.min(0.16, (a - 0.2) * 0.75) : a * 0.12; } else if (tex === 'fluffy') for (let k = 0; k < T.length; k++) T[k] += N[k] * 0.11;
+    // how deep each spot is compared with the slime around it, so valleys fall into soft shadow
+    const q8 = 7, cw = Math.ceil(fw / q8) + 1, ch = Math.ceil(fh / q8) + 1; let D8 = this.d8, E8 = this.e8; if (!D8 || D8.length !== cw * ch) { D8 = this.d8 = new Float32Array(cw * ch); E8 = this.e8 = new Float32Array(cw * ch); }
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { let a = 0; for (const [x, y] of [[1, 1], [5, 1], [3, 3], [1, 5], [5, 5]]) a += Hh[Math.min(fh - 1, j * q8 - 3 + y < 0 ? 0 : j * q8 - 3 + y) * fw + Math.min(fw - 1, i * q8 - 3 + x < 0 ? 0 : i * q8 - 3 + x)]; D8[j * cw + i] = a / 5; }
+    for (let pass = 0; pass < 3; pass++) { for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const k = j * cw + i, l = i ? k - 1 : k, r = i < cw - 1 ? k + 1 : k, a = j ? -cw : 0, b = j < ch - 1 ? cw : 0; E8[k] = (D8[l] + D8[r] + D8[k + a] + D8[k + b] + D8[k] * 2) / 6; } const x = D8; D8 = E8; E8 = x; }
+    // the tray underneath, seen through a rip
+    const ur = hslRgb((h + 200) % 360, 45, 17), wet = matte ? 0 : clear0 ? 0.8 : 1;
     // 3) light it from the top left, so bands, dents and swirls all shine the same way
-    const kz = R * 0.062 / cf, soft = tex === 'fluffy' ? 0.55 : 1, shine = tex === 'fluffy' ? 0 : tex === 'metallic' ? 190 : 225, clear = tex === 'clear';
+    const kz = R * 0.078 / cf, soft = tex === 'fluffy' ? 0.6 : matte ? 0.85 : 1, shine = tex === 'butter' ? 34 : matte ? 0 : tex === 'metallic' ? 190 : 225, clear = tex === 'clear';
     for (let j = 0; j < fh; j++) { for (let i = 0; i < fw; i++) {
       const k = j * fw + i, o0 = clamp((M[k] * 127.5 + 127.5) | 0, 0, 255) * 4; let r = B[o0], gg2 = B[o0 + 1], bb = B[o0 + 2];
       const a = ca[k]; if (a > 0.004) { const lf = B[o0 + 3]; r = r * (1 - a) + cr[k] * lf; gg2 = gg2 * (1 - a) + cg[k] * lf; bb = bb * (1 - a) + cb[k] * lf; }
@@ -2641,7 +2698,16 @@ const slime = {
       // shadows go to a deeper version of the same colour, never to black
       const dk = df < 0 ? -df / (0.55 - df) * soft : 0, up = 1 + (df > 0 ? df * 0.6 * soft : 0) + clamp(1 - t2, -0.6, 0.7) * -0.12, av = (r + gg2 + bb) / 3, sat2 = 1 + dk * 0.45, dim = (1 - dk * 0.6) * up;
       r = Math.max(0, av + (r - av) * sat2) * dim; gg2 = Math.max(0, av + (gg2 - av) * sat2) * dim; bb = Math.max(0, av + (bb - av) * sat2) * dim;
+      // valleys fall into shadow, and heaped-up edges catch a little light
+      if (!matte) { const dp0 = 1 - Math.min(0.24, Math.max(0, 0.5 - (0.6 * gx + 0.8 * gy) * il * 1.4) * 0.3); r *= dp0; gg2 *= dp0; bb *= dp0; }
+      const u8 = i / q8, v8 = j / q8, ci8 = u8 | 0, cj8 = v8 | 0, fu = u8 - ci8, fv = v8 - cj8, o8 = cj8 * cw + ci8, x8 = ci8 < cw - 1 ? 1 : 0, y8 = cj8 < ch - 1 ? cw : 0, avg = (D8[o8] * (1 - fu) + D8[o8 + x8] * fu) * (1 - fv) + (D8[o8 + y8] * (1 - fu) + D8[o8 + x8 + y8] * fu) * fv, dp = (avg - t2) * 0.55 + (1 - t2) * 0.2, ao = dp > 0 ? 1 - Math.min(0.55, dp * 0.95) : 1 + Math.min(0.12, -dp * 0.16); if (ao < 1) { const m2 = (r + gg2 + bb) / 3, s2 = 1 + (1 - ao) * 0.9; r = Math.max(0, m2 + (r - m2) * s2); gg2 = Math.max(0, m2 + (gg2 - m2) * s2); bb = Math.max(0, m2 + (bb - m2) * s2); } r *= ao; gg2 *= ao; bb *= ao;
       const thin = t2 < 1 ? (1 - t2) * (clear ? 0.25 : 0.1) : 0; if (thin) { r += (255 - r) * thin; gg2 += (255 - gg2) * thin; bb += (255 - bb) * thin; }
+      if (wet) {
+        // soft reflections, as if there were a big window up to the left and a dimmer one to the right
+        const ex = gx * il + N[k] * 0.05, ey = gy * il + M[k] * 0.03; let w1 = 1 - ((ex - 0.27) * (ex - 0.27) * 22 + (ey - 0.3) * (ey - 0.3) * 40); if (w1 > 0) { w1 = Math.min(1, w1 * 1.7); w1 = w1 * w1 * (3 - 2 * w1) * 118 * wet; r += w1; gg2 += w1; bb += w1; }
+        let w2 = 1 - ((ex + 0.42) * (ex + 0.42) * 30 + (ey - 0.02) * (ey - 0.02) * 9); if (w2 > 0) { w2 = w2 * w2 * 36 * wet; r += w2; gg2 += w2; bb += w2 * 1.15; }
+      }
+      if (t2 < 0.27) { let e = (0.27 - t2) / 0.13; if (e > 1) e = 1; const lit = 0.75 + df * 0.5; r += (ur[0] * lit - r) * e; gg2 += (ur[1] * lit - gg2) * e; bb += (ur[2] * lit - bb) * e; }
       if (shine) { let sp = (0.25 * gx + 0.37 * gy + 0.895) * il; if (sp > 0.93) { sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp; const v = sp * sp * sp * shine * 0.46; r += v; gg2 += v; bb += v; } }
       const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = clear ? clamp(135 + t2 * 50, 120, 235) : 255;
     } }
@@ -2649,11 +2715,17 @@ const slime = {
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(this.buf, 0, 0, fw, fh, -OX, -OY, fw * cf, fh * cf); g.restore();
     } catch (err) { g.restore(); const sg = g.createRadialGradient(C, C * 0.6, 0, C, C, Math.hypot(W, H) / 2); sg.addColorStop(0, `hsl(${h},${sat | 0}%,${Math.min(90, baseL + 15) | 0}%)`); sg.addColorStop(1, `hsl(${h},${sat | 0}%,${Math.max(10, baseL - 15) | 0}%)`); g.fillStyle = sg; g.fillRect(-OX, -OY, W, H); }
-    if (tex !== 'fluffy') { const gl = g.createRadialGradient(C - R * 0.6, C - R * 0.8, 0, C - R * 0.6, C - R * 0.8, R * 1.2); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(-OX, -OY, W, H); }
+    if (!matte) { const gl = g.createRadialGradient(C - R * 0.6, C - R * 0.8, 0, C - R * 0.6, C - R * 0.8, R * 1.2); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(-OX, -OY, W, H); }
     const t = performance.now() / 1000, sink = (p, r) => { const k = (clamp(Math.round((p.y + OY) / this.cf), 0, this.fh - 1) * this.fw + clamp(Math.round((p.x + OX) / this.cf), 0, this.fw - 1)) * 4, d = this.img.data, al = d[k + 3] / 255 * 0.96 + 0.04, q = `${d[k] * al | 0},${d[k + 1] * al | 0},${d[k + 2] * al | 0}`, gr = g.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r * 1.5); gr.addColorStop(0, `rgba(${q},${p.dep * 0.75})`); gr.addColorStop(0.6, `rgba(${q},${p.dep * 0.85})`); gr.addColorStop(1, `rgba(${q},0)`); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r * 1.5, 0, TAU); g.fill(); };
-    this.parts.forEach(p => {
+    this.chunky(); this.parts.forEach(p => this.drawPart(p, t, sink));
+    // on an older iPad, drop to a lighter grid rather than going jerky
+    this.slow = (this.slow || 0) * 0.95 + (performance.now() - t0) * 0.05;
+    this.seen = (this.seen || 0) + 1; if (this.slow > 14 && this.seen > 90 && !this.fineN) { this.fineN = 130; this.slow = 0; this.init(); }
+  },
+  drawPart(p, t, sink) {
       const x = p.x, y = p.y, z = R * p.s;
-      if (p.kind === 'beads') {
+      if (SL_BIG[p.kind]) { this.sunk(p, z * SL_BIG[p.kind]); }
+      else if (p.kind === 'beads') {
         const r = z * 0.035, bg2 = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
         bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.3, `hsl(${p.h},85%,65%)`); bg2.addColorStop(1, `hsl(${p.h},80%,30%)`);
         g.fillStyle = bg2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); sink(p, r);
@@ -2681,10 +2753,6 @@ const slime = {
         const r = z * 0.03; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
         g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.2, 0, TAU); g.fill();
       }
-    });
-    // on an older iPad, drop to a lighter grid rather than going jerky
-    this.slow = (this.slow || 0) * 0.95 + (performance.now() - t0) * 0.05;
-    if (this.slow > 13 && !this.fineN) { this.fineN = 130; this.slow = 0; this.init(); }
   }
 };
 
@@ -3391,7 +3459,7 @@ const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble
 let cur = board;
 window.__fs = { spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
-const hasBar = m => m === pip && pip.making || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
+const hasBar = m => m === pip && pip.making || m === slime || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
 function showBar() { gbar.hidden = !hasBar(cur); if (!gbar.hidden) buildGbar(); }
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -3771,7 +3839,7 @@ function buildGbar() {
   const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
   const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
   group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
-  if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === pip) petBar(tool, group, put); else glowBar(tool, group, dotIc, put);
+  if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === pip) petBar(tool, group, put); else if (cur === slime) slimeBar(tool, group, put); else glowBar(tool, group, dotIc, put);
   placeGbar();
 }
 function sandBar(tool, group, dotIc) {
@@ -3831,6 +3899,34 @@ function petBar(tool, group, put) {
     group('own'); tool('🎲', 'Pick one', () => pip.alter({ fname: pip.newName() }), false, 'Pick a name for me');
   }
 }
+let slTh = null;
+function slimeThumbs() {
+  if (slTh) return slTh; slTh = {}; const K = { g, C, R }, mk = fn => { const c = document.createElement('canvas'); c.width = c.height = 104; g = c.getContext('2d'); g.save(); fn(); g.restore(); return c.toDataURL(); };
+  try {
+    TEXTURES.forEach(([k]) => { slTh[k] = mk(() => { const matte = k === 'butter' || k === 'foam' || k === 'fluffy'; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, r = 44 + Math.sin(a * 3 + 1) * 4 + Math.sin(a * 5) * 2; g.lineTo(52 + Math.cos(a) * r, 52 + Math.sin(a) * r * 0.9); } g.closePath(); g.clip(); const q = g.createRadialGradient(36, 30, 4, 52, 54, 56), H = k === 'metallic' ? ['#fff', '#c4b5fd', '#db2777', '#4338ca'] : k === 'clear' ? ['#ffe4f1cc', '#f9a8d499', '#ec489988', '#9d174dcc'] : matte ? ['#fbd5e8', '#f5a8cf', '#ec7fb6', '#b84c86'] : ['#ffc9e6', '#f472b6', '#db2777', '#7a1247']; H.forEach((c, i) => q.addColorStop(i / 3, c)); g.fillStyle = q; g.fillRect(0, 0, 104, 104);
+      if (k === 'foam') { const r = mulb(4); for (let i = 0; i < 90; i++) { const x = r() * 104, y = r() * 104, z = 1 + r() * 4; g.fillStyle = 'rgba(120,20,70,.5)'; g.beginPath(); g.arc(x, y, z, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,230,242,.55)'; g.beginPath(); g.arc(x + z * 0.3, y + z * 0.4, z * 0.6, 0, TAU); g.fill(); } }
+      if (k === 'butter') { g.lineCap = 'round'; for (let i = 0; i < 4; i++) { g.strokeStyle = 'rgba(160,50,105,.4)'; g.lineWidth = 4; g.beginPath(); g.arc(56, 54, 10 + i * 10, 2.6 + i * 0.2, 5.6 + i * 0.1); g.stroke(); g.strokeStyle = 'rgba(255,240,248,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(56, 56, 10 + i * 10, 2.6 + i * 0.2, 5.6 + i * 0.1); g.stroke(); } }
+      if (k === 'fluffy') for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, x = 52 + Math.cos(a) * 25, y = 52 + Math.sin(a) * 22, w = g.createRadialGradient(x - 5, y - 6, 1, x, y, 20); w.addColorStop(0, 'rgba(255,240,248,.75)'); w.addColorStop(1, 'rgba(255,200,226,0)'); g.fillStyle = w; g.fillRect(0, 0, 104, 104); }
+      if (!matte) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(34, 30, 13, 6, -0.6, 0, TAU); g.fill(); g.beginPath(); g.ellipse(54, 21, 4, 3, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; g.beginPath(); g.arc(52, 52, 34, 0.4, 1.5); g.stroke(); } }); });
+    MIXINS.forEach(([k]) => { slTh['m' + k] = mk(() => { const q = mulb(11), n = { cubes: 2, boba: 3, berries: 1, frogs: 1, beads: 5, stars: 6, bubbles: 5, sprinkles: 9, glitter: 26 }[k] || 5; C = 52; R = { cubes: 390, boba: 400, berries: 620, frogs: 640, beads: 420, stars: 560, bubbles: 480, sprinkles: 520, glitter: 620 }[k] || 400; const at = { 1: [[52, 54]], 2: [[34, 40], [68, 66]], 3: [[34, 36], [70, 46], [44, 74]] }[n]; for (let i = 0; i < n; i++) slime.drawPart({ kind: k, x: at ? at[i][0] : 14 + q() * 76, y: at ? at[i][1] : 14 + q() * 76, rot: at ? 0.3 + i : q() * 6, h: i * 97 + 20, s: 1, ph: i + 0.4, tum: 0.6 + i, dep: 0.05, icon: true }, 1.2, () => {}); }); });
+  } catch (e) { console.error(e); } ({ g, C, R } = K); return slTh;
+}
+function slimeBar(tool, group, put) {
+  const th = slimeThumbs(), S = slime, pic = k => `<img alt="" src="${th[k]}">`, dot = c => `<i style="display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:${c}"></i>`, part = (k, icon, nm, lab) => tool(icon, nm, () => { S.part = k; }, S.part === k, lab || nm), done = f => { S.squish(f); S.save(); accent(); };
+  part('type', pic(S.texture), 'Type', 'Choose: Type'); part('colour', dot(S.colour), 'Colour', 'Choose: Colour');
+  part('pour', ICO('<path d="M5 4h9l2 4-6 6-7-6z"/><path d="M17 13c2 3 3 4.500 3 6a3 3 0 01-6 0c0-1.500 1-3 3-6z" fill="' + S.pourCol + '"/>'), 'Pour in', 'Choose: Pour in a colour'); part('mix', pic('mcubes'), 'Mix-ins', 'Choose: Mix-ins');
+  part('thick', ICO('<path d="M7 3h10M8 3v6c0 3-3 3-3 7a4 4 0 004 4h6a4 4 0 004-4c0-4-3-4-3-7V3"/><path d="M6 15h12"/>'), 'Runny?', 'Choose: How thick');
+  tool(ICO('<path d="M3 6c5 0 4 5 9 5s4-5 9-5M3 18c5 0 4-5 9-5s4 5 9 5"/>'), S.stretchy ? 'Stretch' : 'No pull', () => { S.stretchy = !S.stretchy; flashMsg(S.stretchy ? 'Stretch on: pull it into strands. Pull hard and it rips.' : 'Stretch off: it just squishes.'); }, S.stretchy, 'Stretch');
+  if (S.part === 'type') { group('own'); TEXTURES.forEach(([k, nm]) => tool(pic(k), nm, () => { S.setType(k); done(300); }, S.texture === k, 'Type: ' + nm).classList.add('big')); }
+  if (S.part === 'thick') { group('own'); ['Runny', 'Gloopy', 'Thick'].forEach((nm, i) => tool(dots3(i + 1), nm, () => { S.thick = i; done(300 - i * 60); }, S.thick === i)); }
+  if (S.part === 'mix') { group('own'); MIXINS.forEach(([k, nm]) => tool(pic('m' + k), nm, () => { S.mix[k] = !S.mix[k]; if (S.mix[k]) { const old = S.parts; S.makeParts(); S.parts = old.concat(S.parts.filter(p => p.kind === k)); } else S.parts = S.parts.filter(p => p.kind !== k); S.save(); A.tone({ f: 600, to: 1000, dur: 0.08, vol: 0.1 }); }, !!S.mix[k], 'Mix-in: ' + nm).classList.add('big')); }
+  if (S.part === 'colour' || S.part === 'pour') {
+    const pour = S.part === 'pour', L = pour ? POUR_COLS : SL_SWATCHES, val = pour ? S.pourCol : S.colour; group('cols');
+    L.forEach(c => { put('sw', '', () => { if (pour) { S.pourCol = c; S.pour(c); S.save(); } else { S.colour = c; done(380); } }, !pour && c === val, pour ? 'Pour this colour' : 'Colour').style.background = c; });
+    const pk = put('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:24px">+</span>', null, !L.includes(val), 'Make any colour'), ci = document.createElement('input'); pk.style.background = L.includes(val) ? 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)' : val; ci.type = 'color'; ci.value = val; ci.setAttribute('aria-label', 'Make any colour');
+    ci.addEventListener('input', () => { if (pour) S.pourCol = ci.value; else { S.colour = ci.value; accent(); } pk.style.background = ci.value; S.save(); }); ci.addEventListener('change', () => { if (pour) S.pour(ci.value); buildGbar(); }); pk.appendChild(ci);
+  }
+}
 function playBar(tool, group) {
   // tap to add one, or drag it off the menu to exactly where you want it
   PLAY_KINDS.forEach(([k, nm]) => { const b = tool(ICON[k], nm, () => { if (k === 'bar') marble.askNote(); else marble.addThing(k); }, false, 'Add: ' + nm); dragOut(b, k); }); group();
@@ -3859,7 +3955,6 @@ $('#pkDone').addEventListener('click', closePicker);
 picker.addEventListener('click', e => { if (e.target === picker) closePicker(); });
 
 // slime maker
-const slimeMaker = $('#slimeMaker');
 const SL_SWATCHES = ['#e879f9', '#7ed957', '#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#f97316', '#5eead4', '#f5f5f5'];
 const POUR_COLS = ['#ef4444', '#f97316', '#facc15', '#7ed957', '#16a34a', '#5eead4', '#38bdf8', '#2563eb', '#a78bfa', '#e879f9', '#fb7185', '#f5f5f5', '#2a2333'];
 const tray = $('#tray');
@@ -3882,26 +3977,6 @@ function openTray(o) {
 }
 $('#trDone').addEventListener('click', () => { tray.hidden = true; });
 tray.addEventListener('click', e => { if (e.target === tray) tray.hidden = true; });
-function openPour() {
-  openTray({ title: 'Pour in a colour', sub: 'Tap a colour to pour it. Tap more to add more. The rainbow makes your own.', cols: POUR_COLS, own: () => slime.pourCol, start: () => slime.pourCol,
-    pick: c => slime.pour(c), custom: c => { slime.pourCol = c; slime.save(); } });
-}
-function refreshSlime() {
-  const cEl = $('#sColour'); cEl.innerHTML = '';
-  SL_SWATCHES.forEach(c => { const b = document.createElement('button'); b.className = 'sw' + (c === slime.colour ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.addEventListener('click', () => { slime.colour = c; slime.squish(380); refreshSlime(); }); cEl.appendChild(b); });
-  const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Any colour';
-  const ci = document.createElement('input'); ci.type = 'color'; ci.value = slime.colour; ci.setAttribute('aria-label', 'Pick any colour'); ci.style.cssText = 'width:60px;height:60px;margin:-8px;border:0;padding:0;background:none';
-  ci.addEventListener('input', () => { slime.colour = ci.value; accent(); slime.save(); });
-  cl.appendChild(ci); cEl.appendChild(cl);
-  optRow($('#sThick'), ['Runny', 'Gloopy', 'Thick'], (it, i) => i === slime.thick, (it, i) => { slime.thick = i; slime.squish(300 - i * 60); slime.save(); }, refreshSlime);
-  optRow($('#sTexture'), TEXTURES, it => it[0] === slime.texture, it => { slime.texture = it[0]; slime.squish(300); }, refreshSlime);
-  optRow($('#sMix'), MIXINS, it => !!slime.mix[it[0]], it => { slime.mix[it[0]] = !slime.mix[it[0]]; slime.makeParts(); A.tone({ f: 600, to: 1000, dur: 0.08, vol: 0.1 }); }, refreshSlime);
-  accent(); slime.save();
-}
-function openSlimeMaker() { refreshSlime(); slimeMaker.hidden = false; }
-$('#sDone').addEventListener('click', () => { slimeMaker.hidden = true; });
-$('#sFlat').addEventListener('click', () => { slime.flatten(); slime.squish(260); buzz(12); });
-slimeMaker.addEventListener('click', e => { if (e.target === slimeMaker) slimeMaker.hidden = true; });
 slime.load();
 
 // loop
