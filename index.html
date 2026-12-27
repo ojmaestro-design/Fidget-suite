@@ -78,13 +78,18 @@ nav{width:100%;max-width:900px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
-#designer,#slimeMaker,#picker,#glowSet,#tray,#friends{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-#designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#designer,#slimeMaker,#picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
 #tray{background:none}
 #tray .sw,#tray .swc{width:48px;height:48px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts[hidden]{display:none}
+#info .card{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
+#cv{transition:filter .6s}.calm #cv{filter:saturate(.55) brightness(.78)}.calm .glow{opacity:.35}
+#bCalm[aria-pressed=true]{border-color:#a5b4fc;background:rgba(165,180,252,.25)}
+@media (max-width:429px){.tools{gap:5px}.tbtn{padding:0 8px}}
 .opt{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f5f3ff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent)}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
@@ -112,7 +117,7 @@ nav{width:100%;max-width:900px;z-index:3}
   .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
   .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
   .under{margin-top:7px;min-height:34px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.act{flex:0 0 auto}.act{padding:0 12px;white-space:nowrap}
-  #designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card{max-height:88vh}
+  #designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
 }
 </style>
 </head>
@@ -125,7 +130,7 @@ nav{width:100%;max-width:900px;z-index:3}
   <div class="tools">
     <button class="tbtn" id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="lSound">Sound</span></button>
     <button class="tbtn" id="bBuzz" aria-label="Buzz on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg><span id="lBuzz">Buzz</span></button>
-    <button class="tbtn" id="bWatch" aria-label="Watch size preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="5" width="12" height="14" rx="4"/><path d="M9 2h6M9 22h6"/></svg><span id="lWatch">Watch</span></button>
+    <button class="tbtn" id="bCalm" aria-label="Calm mode on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span id="lCalm">Calm</span></button>
     <button class="tbtn" id="bInfo" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
   </div>
 </header>
@@ -150,14 +155,22 @@ nav{width:100%;max-width:900px;z-index:3}
     <h2>Fidget Suite</h2>
     <p class="sub">Eleven fidgets in your pocket · prototype by OJ Maestro</p>
     <ul>
+      <li><b>Just start:</b> pick a fidget and touch it. You can't break anything.</li>
+      <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
+      <li><b>On iPhone or iPad:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
+      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
+    </ul>
+    <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, a slow spin, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
-      <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
-      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
-      <li><b>Watch</b> shows a small round preview, roughly Apple Watch size.</li>
-    </ul>
+    </ul></details>
+    <div class="lbl">Keep everything safe</div>
+    <p class="sub">Your friends, drawings and marble layouts are saved on this device only. A backup file lets you put them back, or copy them to another iPad.</p>
+    <div class="drow" style="justify-content:flex-start"><button class="act" id="bkSave">Make a backup</button><button class="act" id="bkLoad">Load a backup</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <p class="sub" id="bkMsg" role="status"></p>
+    <div class="drow"><button class="act" id="bWatch">Show watch preview</button></div>
     <button class="act" id="infoClose">Got it</button>
   </div>
 </div>
@@ -202,6 +215,13 @@ nav{width:100%;max-width:900px;z-index:3}
     <div class="drow"><button class="act" id="trBack">Put it back</button><button class="act" id="trDone">Done</button></div>
   </div>
 </div>
+<div class="sheet" id="drawings" hidden>
+  <div class="card" role="dialog" aria-labelledby="dwTitle">
+    <h2 id="dwTitle">My drawings</h2><p class="sub" id="dwSub"></p>
+    <div class="opts" id="dwList"></div>
+    <div class="drow" id="dwRow"></div>
+  </div>
+</div>
 <div class="sheet" id="friends" hidden>
   <div class="card" role="dialog" aria-labelledby="frTitle">
     <h2 id="frTitle">My friends</h2><p class="sub" id="frSub"></p>
@@ -231,6 +251,8 @@ const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 
+let calm = false; try { calm = localStorage.getItem('fs-calm') === '1'; } catch (e) {}
+
 /* ================= AUDIO: everything is synthesised, no sound files ================= */
 const A = {
   ctx: null, on: true, out: null, nbuf: null, ks: {}, sandSrc: null,
@@ -243,7 +265,10 @@ const A = {
         const comp = this.ctx.createDynamicsCompressor();
         comp.threshold.value = -14; comp.ratio.value = 4;
         this.out = this.ctx.createGain(); this.out.gain.value = 0.9;
-        this.out.connect(comp); comp.connect(this.ctx.destination);
+        // calm turns the volume down and takes the sharp edge off; the last stage stops loud pile-ups from crackling
+        this.soft = this.ctx.createBiquadFilter(); this.soft.type = 'lowpass'; this.soft.Q.value = 0.3;
+        const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+        this.out.connect(this.soft); this.soft.connect(comp); comp.connect(lim); lim.connect(this.ctx.destination); this.level(true);
         const sr = this.ctx.sampleRate, n = sr * 2, b = this.ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
         for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
         this.nbuf = b;
@@ -251,9 +276,13 @@ const A = {
       if (this.ctx.state === 'suspended') this.ctx.resume();
     } catch (e) {}
   },
+  live: 0,
+  level(now) { if (!this.ctx) return; const t = this.ctx.currentTime, k = now ? 0.001 : 0.15; this.out.gain.setTargetAtTime(calm ? 0.32 : 0.9, t, k); this.soft.frequency.setTargetAtTime(calm ? 1700 : 20000, t, k); },
+  // at most 48 sounds at once, so frantic tapping stays clean
+  count(n) { this.live++; n.onended = () => { this.live--; }; },
   ok() { return this.on && this.ctx && this.ctx.state !== 'closed'; },
   tone(o) {
-    if (!this.ok()) return;
+    if (!this.ok() || this.live > 48) return;
     const c = this.ctx, t = c.currentTime + (o.at || 0), dur = o.dur || 0.2;
     const os = c.createOscillator(), g = c.createGain();
     os.type = o.type || 'sine';
@@ -275,10 +304,10 @@ const A = {
     g.gain.linearRampToValueAtTime(v, t + (o.att || 0.004));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     last.connect(g); g.connect(this.out);
-    os.start(t); os.stop(t + dur + 0.05);
+    os.start(t); os.stop(t + dur + 0.05); this.count(os);
   },
   noise(o) {
-    if (!this.ok() || !this.nbuf) return;
+    if (!this.ok() || !this.nbuf || this.live > 48) return;
     const c = this.ctx, t = c.currentTime + (o.at || 0), dur = o.dur || 0.05;
     const s = c.createBufferSource(); s.buffer = this.nbuf;
     const f = c.createBiquadFilter(); f.type = o.ft || 'bandpass';
@@ -290,7 +319,7 @@ const A = {
     g.gain.linearRampToValueAtTime(o.vol || 0.2, t + (o.att || 0.002));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.out);
-    s.start(t, Math.random() * 1.5, dur + 0.05);
+    s.start(t, Math.random() * 1.5, dur + 0.05); this.count(s);
   },
   // Karplus-Strong plucked string: a real-sounding string from a burst of noise
   pluck(f, vol = 0.5) {
@@ -429,7 +458,7 @@ const hapSw = document.createElement('input');
 hapSw.type = 'checkbox'; hapSw.setAttribute('switch', ''); hapSw.tabIndex = -1;
 hapLbl.appendChild(hapSw); document.body.appendChild(hapLbl);
 function buzz(ms = 10, bump = true) {
-  if (!hapOn) return;
+  if (!hapOn) return; if (calm) ms = Math.min(ms, 7);
   if (canVibrate) { try { navigator.vibrate(ms); } catch (e) {} }
   else { const n = performance.now(); if (n - lastHap > 35) { lastHap = n; try { hapLbl.click(); } catch (e) {} } }
   if (bump && shell.classList.contains('watch')) {
@@ -589,6 +618,7 @@ const board = {
     if (st !== s.step) { s.step = st; PACKS[this.pack].slide(st / 11); buzz(6, false); }
   },
   burst() {
+    if (calm) return;
     const k0 = this.u / 280;
     for (let k = 0; k < 34; k++) {
       const a = rand(0, TAU), sp = rand(1.5, 5) * k0;
@@ -793,7 +823,7 @@ const zip = {
   closed() {
     A.tone({ f: 200, to: 90, dur: 0.1, vol: 0.35 }); A.noise({ f: 3000, q: 2, dur: 0.02, vol: 0.25 });
     buzz(20);
-    this.surprise = (this.surprise + 1) % SURPRISES;
+    if (!calm) this.surprise = (this.surprise + 1) % SURPRISES;
     this.fab = (this.fab + 1) % FABRICS.length; this.makeFabric();
   },
   inside(t, yp) {
@@ -1017,7 +1047,7 @@ const pip = {
     }
     if (this.play === 3) {
       // every friend has their own little tune, made from their name
-      const st = 230, k = Math.floor((now - this.t0) / st); this.sway = Math.sin((now - this.t0) / st * Math.PI / 2) * 0.13;
+      const st = calm ? 340 : 230, k = Math.floor((now - this.t0) / st); this.sway = Math.sin((now - this.t0) / st * Math.PI / 2) * 0.13;
       if (k !== this.beat) {
         this.beat = k; const q = k % 16;
         if (q % 4 === 0) { A.tone({ f: 140, to: 48, glide: 0.1, dur: 0.18, vol: 0.32 }); this.vsy += 0.09; this.vsx += 0.05; } else if (q % 4 === 2) { this.vsy -= 0.07; A.noise({ ft: 'highpass', f: 6500, dur: 0.05, vol: 0.09 }); }
@@ -1640,7 +1670,7 @@ const spin = {
     const st = TAU / this.n;
     this.ttot += 1 / 60 * Math.min(1, 0.15 + Math.abs(this.av) * 6);
     if (this.pid === null) {
-      this.a += this.av; this.av *= 0.978;
+      if (calm) this.av = clamp(this.av, -0.09, 0.09); this.a += this.av; this.av *= 0.978;
       if (Math.abs(this.av) < 0.03 && this.design === 0) { const nr = Math.round(this.a / st) * st; this.a += (nr - this.a) * 0.14; }
       else if (Math.abs(this.av) < 0.002) this.av = 0;
     }
@@ -1678,20 +1708,80 @@ const spin = {
 const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal'], GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
 const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'], GLOW_TONES = ['Neon', 'Pastel'];
 const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colour'];
+// a small database on this device for drawings, which are too big for the simple settings store
+const STORE = {
+  mem: new Map(), db: null,
+  open() {
+    if (this.db) return this.db;
+    return (this.db = new Promise(ok => { try { const q = indexedDB.open('fidget-suite', 1); q.onupgradeneeded = () => { q.result.createObjectStore('meta', { keyPath: 'id' }); q.result.createObjectStore('art', { keyPath: 'id' }); }; q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch (e) { ok(null); } }));
+  },
+  async run(mode, fn) { const d = await this.open(); if (!d) return null; return new Promise(ok => { try { const t = d.transaction(['meta', 'art'], mode), r = fn(t.objectStore('meta'), t.objectStore('art')); t.oncomplete = () => ok(r && 'result' in r ? r.result : true); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } }); },
+  async put(meta, strokes) {
+    if (!this.asked) { this.asked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {} }
+    this.mem.set(meta.id, strokes); const r = await this.run('readwrite', (m, a) => { m.put(meta); a.put({ id: meta.id, strokes }); });
+    if (r) this.mem.delete(meta.id); else flashMsg("This drawing couldn't be saved here. Use Save picture to keep it."); return !!r;
+  },
+  async get(id) { if (this.mem.has(id)) return this.mem.get(id); const r = await this.run('readonly', (m, a) => a.get(id)); return r && r.strokes; },
+  async all() { const r = await this.run('readonly', m => m.getAll()); return Array.isArray(r) ? r.sort((a, b) => b.up - a.up) : []; },
+  async drop(id) { this.mem.delete(id); await this.run('readwrite', (m, a) => { m.delete(id); a.delete(id); }); }
+};
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
   hint: 'Draw with light. Quick tools on the left; more in Settings.',
   strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0,
   buttons() {
     return [
-      { label: 'More settings  ›', fn: () => openGlowSet() },
+      { label: 'My drawings (' + this.metas.length + ')  ›', fn: () => openDrawings() },
       { label: this.spin ? 'Stop spinning' : 'Spin it', fn: () => { if (this.spin) this.spinStop(); else this.spinStart(); } },
       { label: this.replay ? 'Stop replay' : 'Replay', fn: () => { this.spinOff(); if (this.replay) this.replay = null; else this.startReplay(); } },
-      { label: 'Clear', fn: () => this.clear() },
-      { label: 'Save picture', fn: () => savePicture('my-glow-art.png') }
+      { label: 'New page', fn: () => this.newPage() },
+      { label: 'Save picture', fn: () => savePicture('my-glow-art.png') },
+      { label: 'More settings  ›', fn: () => openGlowSet() }
     ];
   },
+  // ---- the gallery: whatever you are drawing is saved by itself, as real lines, so you can carry on with it later
+  metas: [], did: null, keepT: null,
+  pack() {
+    return this.history.filter(q => q.pts.length).map(q => {
+      const n = q.pts.length, xy = new Float32Array(n * 2), t = new Float32Array(n), c = new Uint16Array(n * 3), v = new Uint8Array(n), k = new Uint8Array(n), t0 = q.pts[0].t;
+      q.pts.forEach((p, i) => { xy[i * 2] = (p.x - C) / R; xy[i * 2 + 1] = (p.y - C) / R; t[i] = p.t - t0; c[i * 3] = p.c[0]; c[i * 3 + 1] = p.c[1]; c[i * 3 + 2] = p.c[2]; v[i] = Math.min(255, p.v); k[i] = p.k ? 1 : 0; });
+      return { style: q.style, sym: q.sym, sz: q.sz, flow: q.flow || 0, ring: !!q.ring, shape: q.shape || 0, fill: q.fill || 0, xy, t, c, v, k };
+    });
+  },
+  unpack(list) {
+    let clock = 0;
+    return list.map(o => {
+      const n = o.t.length, pts = []; for (let i = 0; i < n; i++) pts.push({ x: C + o.xy[i * 2] * R, y: C + o.xy[i * 2 + 1] * R, t: clock + o.t[i], c: [o.c[i * 3], o.c[i * 3 + 1], o.c[i * 3 + 2]], v: o.v[i], k: !!o.k[i] }); clock += (o.t[n - 1] || 0) + 200;
+      const q = { pts, style: o.style, sym: o.sym, sz: o.sz }; if (o.flow) q.flow = o.flow; if (o.ring) q.ring = true; if (o.shape) q.shape = o.shape; if (o.fill) { q.fill = o.fill; q.poly = pts.slice(); } return q;
+    });
+  },
+  small() {
+    const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#05030a'; x.fillRect(0, 0, 200, 200);
+    const q = Math.min(this.art.width, this.art.height); x.imageSmoothingQuality = 'high'; x.drawImage(this.art, (this.art.width - q) / 2, (this.art.height - q) / 2, q, q, 0, 0, 200, 200); return c.toDataURL('image/jpeg', 0.82);
+  },
+  mark() { clearTimeout(this.keepT); this.keepT = setTimeout(() => this.keepNow(), 1200); this.dirty = true; },
+  keepNow() {
+    clearTimeout(this.keepT); if (!this.dirty || !this.history.length || !this.art || this.strokes.length && !this.fade) return Promise.resolve(); this.dirty = false;
+    if (!this.did) { this.did = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); this.setDid(); }
+    const now = Date.now(), old = this.metas.find(m => m.id === this.did), meta = { id: this.did, made: old ? old.made : now, up: now, thumb: this.small() };
+    if (this.fade) { this.fade = false; this.rebake(); meta.thumb = this.small(); this.fade = true; this.rebake(); }
+    this.metas = [meta, ...this.metas.filter(m => m.id !== meta.id)]; if (cur === this) updateAct();
+    return STORE.put(meta, this.pack());
+  },
+  setDid() { try { this.did ? localStorage.setItem('fs-drawing', this.did) : localStorage.removeItem('fs-drawing'); } catch (e) {} },
+  newPage() {
+    if (!this.history.length) { flashMsg('This page is already blank.'); return; }
+    if (this.metas.length >= 150) { flashMsg('My drawings is full. Take some out first, so nothing gets lost.'); return; }
+    this.keepNow(); this.did = null; this.setDid(); this.clear(); flashMsg('New page. Your last one is safe in My drawings.');
+  },
+  async openOne(id, quiet) {
+    await this.keepNow(); const d = await STORE.get(id); if (!d) return false; if (quiet && this.history.length) return false;
+    this.spinOff(); this.replay = null; this.strokes = []; this.fade = false; this.history = this.unpack(d); this.did = id; this.setDid(); this.dirty = false; this.rebake(); if (cur === this) updateAct(); return true;
+  },
   init() {
+    // the screen turned or changed size: keep the drawing centred and to scale
+    if (this.oR && (this.oR !== R || this.oC !== C) && this.history.length) { const k = R / this.oR, done = new Set(), mv = q => { if (!q || done.has(q)) return; done.add(q); q.x = C + (q.x - this.oC) * k; q.y = C + (q.y - this.oC) * k; }; this.history.concat(this.strokes).forEach(q => { q.pts.forEach(mv); (q.poly || []).forEach(mv); mv(q.at); q.seen = null; }); }
+    this.oR = R; this.oC = C;
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (!this.art) this.art = document.createElement('canvas');
     if (this.art.width !== w || this.art.height !== h) { this.art.width = w; this.art.height = h; this.rebake(); if (this.spin) this.spinSheet(); }
@@ -1714,13 +1804,13 @@ const glow = {
     else if (q.id === null) { q.v += (q.cruise - q.v) * 0.012; q.a += q.v; }
     g.save(); g.translate(C, C); g.rotate(q.a); g.imageSmoothingQuality = 'high'; g.drawImage(this.sc, -this.sd / 2, -this.sd / 2, this.sd, this.sd); g.restore(); return true;
   },
-  leave() { this.spinOff(); },
+  leave() { this.spinOff(); this.keepNow(); },
   artCtx() { const x = this.art.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); return x; },
   wipe(cv2) { const x = cv2.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv2.width, cv2.height); },
   rebake() { if (!this.art) return; this.liveReset(); this.wipe(this.art); if (!this.fade) { const a = this.artCtx(); this.history.forEach(s => { if (!this.strokes.includes(s)) this.paintStroke(a, s, () => 1); }); } },
   undo() {
     const s = this.history.pop(); if (!s) { flashMsg('Nothing to undo.'); return; }
-    this.strokes = this.strokes.filter(q => q !== s); this.replay = null; this.rebake();
+    this.strokes = this.strokes.filter(q => q !== s); this.replay = null; this.rebake(); this.mark();
     A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8);
   },
   clear() { this.spinOff(); this.strokes = []; this.history = []; this.replay = null; if (this.art) this.wipe(this.art); A.noise({ ft: 'lowpass', f: 2000, to: 300, dur: 0.3, vol: 0.08 }); buzz(10); },
@@ -1822,7 +1912,7 @@ if (this.smooth && lp) {
   },
   up(P) {
     if (this.spin) { const q = this.spin; if (q.id === P.id) { q.id = null; if (performance.now() - q.mt > 90) q.v = 0; if (Math.abs(q.v) > 0.01) q.cruise = Math.sign(q.v) * 0.0055; } return; }
-    this.eraseAt = null;
+    this.eraseAt = null; if (P.stroke) this.mark();
     if (P.stroke && P.stroke.style === 'erase') { P.stroke = null; return; }
     const sk = P.stroke;
     if (sk && sk.shape) { A.tone({ f: 780, to: 1170, dur: 0.12, vol: 0.09 }); buzz(8); }
@@ -2646,7 +2736,7 @@ const marble = {
   // move the playground on by real time, so it runs at the same speed on every screen
   runPlay() {
     const n = now2(), dt = Math.min(50, n - (this.lastT || n)); this.lastT = n; if (this.paused) return;
-    this.acc += dt * 0.06 * PLAY_SPEEDS[this.pace][1];
+    this.acc += dt * 0.06 * PLAY_SPEEDS[this.pace][1] * (calm ? 0.6 : 1);
     while (this.acc >= 1) { this.acc--; this.tick++; this.letOut(); const out = this.balls.filter(b => !b.wait); out.forEach(b => { b.px = b.x; b.py = b.y; }); this.stepPlay(out); this.clack(out.filter(b => !b.wait), 0.8, R * 0.0042); }
   },
   // where poles and hoops sit on this screen
@@ -2690,7 +2780,7 @@ const marble = {
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { A.tone({ f, dur: 0.6, vol: 0.16, at: i * 0.08 }); A.tone({ f: f * 2, dur: 0.3, vol: 0.05, at: i * 0.08 }); }); buzz(35);
     this.sparks(x, y, 46, 1.6);
   },
-  sparks(x, y, n, k) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(1, 5) * k * R / 160; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: rand(0, 360), l: 1, s: rand(2, 4.5) * R / 170 }); } },
+  sparks(x, y, n, k) { if (calm) n = Math.ceil(n / 4); for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(1, 5) * k * R / 160; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: rand(0, 360), l: 1, s: rand(2, 4.5) * R / 170 }); } },
   drawBits() { this.bits = this.bits.filter(b => (b.l -= 0.018) > 0); this.bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.97; b.vy = b.vy * 0.97 + 0.04; g.globalAlpha = b.l; g.fillStyle = `hsl(${b.h | 0},95%,68%)`; g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); }); g.globalAlpha = 1; },
   star(x, y, r, col) { g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? r * 0.48 : r, a = k / 10 * TAU - Math.PI / 2; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = col; g.fill(); },
   drawMaze() {
@@ -2945,7 +3035,12 @@ document.addEventListener('touchend', e => {
 }, { passive: false });
 const end = e => { const P = ptrs.get(e.pointerId); if (!P) return; ptrs.delete(e.pointerId); cur.up && cur.up(P); };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, end));
-document.addEventListener('visibilitychange', () => { if (document.hidden) { A.sandStop(); A.slimeStop(); } });
+// if a finger slips off the edge, a palm confuses the screen or the app is swapped away, let go of everything
+function letGo() { [...ptrs.values()].forEach(P => { ptrs.delete(P.id); try { cur.up && cur.up(P); } catch (e) {} }); }
+document.addEventListener('touchend', e => { if (!e.touches.length) setTimeout(() => { if (!touching) letGo(); }, 60); }, { passive: true });
+let touching = 0; ['touchstart', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, e => { touching = e.touches.length; }, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); A.sandStop(); A.slimeStop(); glow.keepNow(); } });
+addEventListener('pagehide', () => glow.keepNow()); addEventListener('blur', letGo);
 
 const hintEl = $('#hint'), btnsEl = $('#btns'), tiltBtn = $('#tiltBtn'), dock = $('#dock'), root = document.documentElement;
 function accent() { root.style.setProperty('--acc', cur.accent ? cur.accent() : cur.col); }
@@ -2980,7 +3075,7 @@ function setMode(m) {
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
   ptrs.clear(); A.sandStop(); A.slimeStop();
   cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
-  gbar.hidden = m !== glow; if (m === glow) { buildGbar(); placeGbar(); }
+  gbar.hidden = m !== glow; if (m === glow) { if (H < 300) gbarMin = true; buildGbar(); placeGbar(); }
   if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
   buzz(10);
@@ -3028,10 +3123,15 @@ bSound.addEventListener('click', () => {
 bBuzz.addEventListener('click', () => {
   hapOn = !hapOn; bBuzz.classList.toggle('off', !hapOn); $('#lBuzz').textContent = hapOn ? 'Buzz' : 'Still';
   if (hapOn) buzz(14);
+  if (hapOn && !canVibrate) flashMsg(/iPad|Macintosh/.test(navigator.userAgent) ? "iPads don't have a buzzer, so you won't feel this one." : 'On iPhone this is just a light tick, and only on newer ones.');
 });
+const bCalm = $('#bCalm');
+function setCalm(on) { calm = on; root.classList.toggle('calm', on); bCalm.setAttribute('aria-pressed', on); A.level(); try { localStorage.setItem('fs-calm', on ? '1' : '0'); } catch (e) {} }
+bCalm.addEventListener('click', () => { A.unlock(); setCalm(!calm); flashMsg(calm ? 'Calm is on: quieter, softer, slower and dimmer.' : 'Calm is off.'); });
+setCalm(calm);
 const NOT_ON_WATCH = ['glow'];
 bWatch.addEventListener('click', () => {
-  const w = shell.classList.toggle('watch'); bWatch.classList.toggle('lit', w); $('#lWatch').textContent = w ? 'Phone' : 'Watch'; buzz(12);
+  const w = shell.classList.toggle('watch'); bWatch.textContent = w ? 'Back to full size' : 'Show watch preview'; $('#info').hidden = true; buzz(12);
   dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
   if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
   gbar.hidden = cur !== glow;
@@ -3064,6 +3164,59 @@ function refreshDesigner() {
 let dWas = null;
 function openDesigner() { dWas = pip.look(); $('#dName').value = pip.fname; refreshDesigner(); designer.hidden = false; }
 $('#dBack').addEventListener('click', () => { if (dWas) { pip.wear(dWas); $('#dName').value = pip.fname; pip.restyle(); refreshDesigner(); } });
+// ---- the drawings gallery
+const drawings = $('#drawings'); let dwOut = false, dwAsk = null;
+async function openDrawings() { await glow.keepNow(); dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
+function shutDrawings() { drawings.hidden = true; updateAct(); }
+function drawDrawings() {
+  const el = $('#dwList'), row = $('#dwRow'), list = glow.metas; el.innerHTML = ''; row.innerHTML = '';
+  const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'act'; b.textContent = t; b.addEventListener('click', () => { A.unlock(); fn(); }); row.appendChild(b); };
+  const card = (m, tag) => { const b = document.createElement(tag); b.className = 'thumb'; const im = document.createElement('img'); im.alt = 'Drawing'; im.src = m.thumb; const sp = document.createElement('span'), d = new Date(m.made); sp.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); b.append(im, sp); el.appendChild(b); return b; };
+  if (dwAsk) {
+    $('#dwSub').textContent = "Take this one out? It can't be brought back."; card(dwAsk, 'div'); const id = dwAsk.id;
+    btn('Keep it', () => { dwAsk = null; dwOut = false; drawDrawings(); });
+    btn('Take it out', async () => { if (id === glow.did) { glow.dirty = false; glow.did = null; glow.setDid(); glow.clear(); } glow.metas = glow.metas.filter(m => m.id !== id); await STORE.drop(id); dwAsk = null; dwOut = false; drawDrawings(); });
+    return;
+  }
+  $('#dwSub').textContent = dwOut ? 'Tap the drawing you want to take out.' : list.length ? 'Drawings save by themselves. Tap one to carry on with it, spin it or replay it.' : 'Nothing here yet. Draw something and it will save by itself.';
+  if (!dwOut) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New page</span>'; b.addEventListener('click', () => { A.unlock(); shutDrawings(); glow.newPage(); updateAct(); }); el.appendChild(b); }
+  list.forEach(m => { const b = card(m, 'button'); if (m.id === glow.did && !dwOut) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', async () => { A.unlock(); if (dwOut) { dwAsk = m; drawDrawings(); return; } if (m.id !== glow.did) { if (!await glow.openOne(m.id)) { flashMsg("Sorry, that drawing wouldn't open."); } } shutDrawings(); }); });
+  if (!dwOut && glow.did && glow.history.length) btn('Copy the one I am on', async () => { glow.did = null; glow.dirty = true; await glow.keepNow(); shutDrawings(); flashMsg('This is a copy now. The first one is safe.'); });
+  if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawDrawings(); });
+  btn('Done', shutDrawings);
+}
+drawings.addEventListener('click', e => { if (e.target === drawings) shutDrawings(); });
+STORE.all().then(async l => { glow.metas = l.concat(glow.metas.filter(m => !l.some(q => q.id === m.id))); let id = null; try { id = localStorage.getItem('fs-drawing'); } catch (e) {} if (id && l.some(m => m.id === id) && !glow.did) await glow.openOne(id, true); if (cur === glow) updateAct(); });
+
+// ---- backups: one file with everything in it
+const b64 = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let o = ''; for (let i = 0; i < u.length; i += 8192) o += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(o); };
+const un64 = (t, T) => { const q = atob(t), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); return new T(u.buffer); };
+const PARTS = { xy: Float32Array, t: Float32Array, c: Uint16Array, v: Uint8Array, k: Uint8Array };
+$('#bkSave').addEventListener('click', async () => {
+  const say = t => { $('#bkMsg').textContent = t; };
+  try {
+    say('Packing everything up...'); pip.save(); await glow.keepNow(); const keep = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('fs-') && k !== 'fs-drawing') keep[k] = localStorage.getItem(k); }
+    const art = []; for (const m of glow.metas) { const st = await STORE.get(m.id); if (st) art.push({ meta: m, strokes: st.map(q => { const o = Object.assign({}, q); Object.keys(PARTS).forEach(k => { o[k] = b64(q[k]); }); return o; }) }); }
+    const text = JSON.stringify({ app: 'fidget-suite', v: 1, made: new Date().toISOString(), keep, art }), name = 'fidget-suite-backup-' + new Date().toISOString().slice(0, 10) + '.json', blob = new Blob([text], { type: 'application/json' });
+    const link = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Fidget Suite backup' }); } catch (e) { if (e && e.name === 'AbortError') { say('Backup cancelled.'); return; } link(); } } else link();
+    say('Backup made: ' + pip.list.length + ' friends and ' + art.length + ' drawings. Keep the file somewhere safe, like Files or iCloud.');
+  } catch (e) { console.error(e); say("Sorry, the backup didn't work this time."); }
+});
+$('#bkLoad').addEventListener('click', () => $('#bkFile').click());
+$('#bkFile').addEventListener('change', async () => {
+  const f = $('#bkFile').files[0], say = t => { $('#bkMsg').textContent = t; }; $('#bkFile').value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.app !== 'fidget-suite' || !d.keep) { say("That file isn't a Fidget Suite backup, so nothing was changed."); return; }
+    // add what is in the backup; friends and drawings already here are kept
+    const art = (Array.isArray(d.art) ? d.art : []).map(o => ({ meta: o.meta, strokes: o.strokes.map(q => { const z = Object.assign({}, q); Object.keys(PARTS).forEach(k => { z[k] = un64(q[k], PARTS[k]); }); return z; }) })).filter(o => o.meta && typeof o.meta.id === 'string' && /^data:image\/jpeg;base64,/.test(o.meta.thumb));
+    let nd = 0, nf = 0; for (const o of art) { const have = glow.metas.find(m => m.id === o.meta.id); if (have && have.up >= o.meta.up) continue; if (await STORE.put(o.meta, o.strokes)) { nd++; glow.metas = [o.meta, ...glow.metas.filter(m => m.id !== o.meta.id)].sort((a, b) => b.up - a.up); } }
+    pip.save(); try { const fr = JSON.parse(d.keep['fs-friends'] || 'null'), have = new Set(pip.list.map(q => JSON.stringify(q))); (fr && fr.list || []).forEach(o => { const was = pip.look(); pip.wear(o); const c = pip.look(); pip.wear(was); if (!have.has(JSON.stringify(c)) && pip.list.length < 40) { pip.list.push(c); have.add(JSON.stringify(c)); nf++; } }); pip.save(); } catch (e) {}
+    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
+    slime.load(); marble.loadPlay(); updateAct(); say('Done: added ' + nf + ' friends and ' + nd + ' drawings, and put back the marble layout and slime recipe.');
+  } catch (e) { console.error(e); say("Sorry, that file couldn't be read, so nothing more was changed."); }
+});
 // the friends you have made
 const friends = $('#friends');
 let frBye = false, frAsk = -1;
