@@ -151,7 +151,7 @@ nav{width:100%;max-width:900px;z-index:3}
     <ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror, replay, shapes to drop in, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, a slow spin, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
       <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
@@ -167,7 +167,9 @@ nav{width:100%;max-width:900px;z-index:3}
     <div class="lbl">Line style</div><div class="opts" id="gStyle"></div>
     <div class="lbl">Tidy up my lines</div><div class="opts" id="gSmooth"></div>
     <div class="lbl">Shapes (press to drop one, drag to size and turn it)</div><div class="opts" id="gShape"></div>
+    <div class="lbl">Shapes are</div><div class="opts" id="gFill"></div>
     <div class="lbl">Pen size</div><div class="opts" id="gSize"></div>
+    <div class="lbl">Neon or pastel</div><div class="opts" id="gTone"></div>
     <div class="lbl">Colours</div><div class="opts" id="gPal"></div>
     <div class="lbl">Mirror</div><div class="opts" id="gSym"></div>
     <div class="lbl">Picture</div><div class="opts" id="gFade"></div>
@@ -178,7 +180,7 @@ nav{width:100%;max-width:900px;z-index:3}
 <div class="sheet" id="picker" hidden>
   <div class="card" role="dialog" aria-labelledby="pkTitle">
     <h2 id="pkTitle">Choose</h2>
-    <div class="opts" id="pkOpts"></div>
+    <div class="opts" id="pkMore" style="margin-bottom:10px" hidden></div><div class="opts" id="pkOpts"></div>
     <div class="drow"><button class="act" id="pkDone">Done</button></div>
   </div>
 </div>
@@ -1673,16 +1675,17 @@ const spin = {
 
 /* ================= MODE: GLOW (draw with light) ================= */
 const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal'], GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
-const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle'];
+const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'], GLOW_TONES = ['Neon', 'Pastel'];
 const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colour'];
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
   hint: 'Draw with light. Quick tools on the left; more in Settings.',
-  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0,
+  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0,
   buttons() {
     return [
       { label: 'More settings  ›', fn: () => openGlowSet() },
-      { label: this.replay ? 'Stop replay' : 'Replay', fn: () => { if (this.replay) this.replay = null; else this.startReplay(); } },
+      { label: this.spin ? 'Stop spinning' : 'Spin it', fn: () => { if (this.spin) this.spinStop(); else this.spinStart(); } },
+      { label: this.replay ? 'Stop replay' : 'Replay', fn: () => { this.spinOff(); if (this.replay) this.replay = null; else this.startReplay(); } },
       { label: 'Clear', fn: () => this.clear() },
       { label: 'Save picture', fn: () => savePicture('my-glow-art.png') }
     ];
@@ -1690,8 +1693,27 @@ const glow = {
   init() {
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (!this.art) this.art = document.createElement('canvas');
-    if (this.art.width !== w || this.art.height !== h) { this.art.width = w; this.art.height = h; this.rebake(); }
+    if (this.art.width !== w || this.art.height !== h) { this.art.width = w; this.art.height = h; this.rebake(); if (this.spin) this.spinSheet(); }
   },
+  // spin the finished picture. It is repainted on a bigger round sheet first, so nothing is cut off at the edges as it turns
+  spin: null,
+  spinStart() {
+    if (!this.history.length) { flashMsg('Draw something first, then press Spin it.'); return; }
+    this.replay = null; this.spin = { a: 0, v: 0, cruise: 0.0055, id: null, stop: false }; this.spinSheet(); gbar.hidden = true; flashMsg('Flick it to spin faster or the other way.'); A.tone({ f: 320, to: 640, glide: 0.4, dur: 0.5, vol: 0.1 }); buzz(10);
+  },
+  spinSheet() {
+    const D = Math.hypot(W, H), k = Math.min(dpr, 2200 / D); if (!this.sc) this.sc = document.createElement('canvas');
+    this.sc.width = this.sc.height = Math.round(D * k); this.sd = D; const x = this.sc.getContext('2d'); x.setTransform(k, 0, 0, k, (D / 2 - C) * k, (D / 2 - C) * k); this.history.forEach(q => this.paintStroke(x, q, () => 1));
+  },
+  spinStop() { const q = this.spin; if (!q || q.stop) return; q.stop = true; q.id = null; q.a = Math.atan2(Math.sin(q.a), Math.cos(q.a)); },
+  spinOff() { if (!this.spin) return; this.spin = null; if (this.sc) this.sc.width = this.sc.height = 1; gbar.hidden = cur !== this; },
+  drawSpin() {
+    const q = this.spin;
+    if (q.stop) { q.a *= 0.86; if (Math.abs(q.a) < 0.004) { this.spinOff(); updateAct(); return false; } }
+    else if (q.id === null) { q.v += (q.cruise - q.v) * 0.012; q.a += q.v; }
+    g.save(); g.translate(C, C); g.rotate(q.a); g.imageSmoothingQuality = 'high'; g.drawImage(this.sc, -this.sd / 2, -this.sd / 2, this.sd, this.sd); g.restore(); return true;
+  },
+  leave() { this.spinOff(); },
   artCtx() { const x = this.art.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); return x; },
   wipe(cv2) { const x = cv2.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv2.width, cv2.height); },
   rebake() { if (!this.art) return; this.wipe(this.art); if (!this.fade) { const a = this.artCtx(); this.history.forEach(s => { if (!this.strokes.includes(s)) this.paintStroke(a, s, () => 1); }); } },
@@ -1700,15 +1722,16 @@ const glow = {
     this.strokes = this.strokes.filter(q => q !== s); this.replay = null; this.rebake();
     A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8);
   },
-  clear() { this.strokes = []; this.history = []; this.replay = null; if (this.art) this.wipe(this.art); A.noise({ ft: 'lowpass', f: 2000, to: 300, dur: 0.3, vol: 0.08 }); buzz(10); },
-  colour(t) {
+  clear() { this.spinOff(); this.strokes = []; this.history = []; this.replay = null; if (this.art) this.wipe(this.art); A.noise({ ft: 'lowpass', f: 2000, to: 300, dur: 0.3, vol: 0.08 }); buzz(10); },
+  colour(t) { const c = this.colour0(t); return this.tone && this.pal !== 5 ? [c[0], 88, 79] : c; },
+  colour0(t) {
     const f = (Math.sin(t / 360 * TAU) + 1) / 2, P = this.pal;
     if (P === 0) return [t % 360, 100, 62];
     if (P === 1) return [5 + f * 45, 100, 56 + f * 8];
     if (P === 2) return [175 + f * 65, 95, 58];
     if (P === 3) return [(290 + f * 90) % 360, 90, 70];
     if (P === 4) return [85 + f * 75, 85, 52];
-    const [h, s, l] = hexHsl(this.one); return [h, Math.max(60, s), clamp(l, 45, 72)];
+    const [h, s, l] = hexHsl(this.one); return [h, s < 15 ? s : Math.max(60, s), clamp(l, 45, 92)];
   },
   // corners (or a curve) of each shape, about 1 unit across, first point facing right
   outline(k) {
@@ -1734,7 +1757,7 @@ const glow = {
     Q.forEach((q, i) => { const z = Q[(i + 1) % n], m = Math.max(1, Math.round(L[i] / gap)); for (let k = 0; k < m; k++) { const u = k / m, f = (run + L[i] * u) / total; pts.push({ x: q[0] + (z[0] - q[0]) * u, y: q[1] + (z[1] - q[1]) * u, t: 0, c: null, v: 7, k: k === 0 && n < 20 }); } run += L[i]; });
     // begin halfway along a side so the join never lands on a corner
     const mv = n < 20 ? Math.floor(L[0] / gap / 2) : 0; pts.push(...pts.splice(0, mv)); pts.forEach((q, i) => { const f = i / pts.length; q.t = s.t0 + f * 600; q.c = this.colour(s.h0 + f * 360); });
-    pts.push(Object.assign({}, pts[0], { t: s.t0 + 600, k: false })); s.flow = 2; s.pts = pts; s.seen = null;
+    pts.push(Object.assign({}, pts[0], { t: s.t0 + 600, k: false })); s.flow = 2; s.ring = true; s.pts = pts; if (s.fill) s.poly = pts.slice(); s.seen = null;
   },
   // tidy a finished line: even it out, iron out the wobbles, and join it up if you nearly closed a loop
   tidy(s) {
@@ -1754,9 +1777,9 @@ const glow = {
       });
     }
     if (loop) { cur2[n].x = cur2[0].x; cur2[n].y = cur2[0].y; }
-    s.pts = cur2; s.seen = null; s.flow = loop ? 2 : 1;
+    s.pts = cur2; s.seen = null; s.flow = loop ? 2 : 1; s.ring = loop;
   },
-  keepSet() { try { localStorage.setItem('fs-glowset', JSON.stringify({ smooth: this.smooth })); } catch (e) {} },
+  keepSet() { try { localStorage.setItem('fs-glowset', JSON.stringify({ smooth: this.smooth, filled: this.filled, tone: this.tone })); } catch (e) {} },
   note(y) {
     if (!this.notes) return;
     const now = performance.now(); if (now - this.lastNote < 170) return; this.lastNote = now;
@@ -1764,6 +1787,7 @@ const glow = {
     A.tone({ f: POP_NOTES[k], dur: 1.1, vol: 0.022, att: 0.06 });
   },
   down(P) {
+    if (this.spin) { const q = this.spin; if (!q.stop && q.id === null) { q.id = P.id; q.at = Math.atan2(P.y - C, P.x - C); q.v = 0; q.mt = performance.now(); } return; }
     if (this.replay) { this.replay = null; updateAct(); }
     if (this.erasing) {
       if (this.fade) { this.fade = false; this.rebake(); }
@@ -1772,11 +1796,13 @@ const glow = {
       this.paintStroke(this.artCtx(), P.stroke, () => 1); return;
     }
     P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI], sz: this.size };
-    if (this.shape) { Object.assign(P.stroke, { shape: this.shape, at: { x: P.x, y: P.y }, t0: performance.now(), h0: this.hue }); this.setShape(P); this.hue = (this.hue + 47) % 360; A.tone({ f: 420, to: 780, dur: 0.09, vol: 0.1 }); buzz(10); }
+    if (this.smooth) P.stroke.flow = 1;
+    if (this.shape) { Object.assign(P.stroke, { shape: this.shape, fill: this.filled, at: { x: P.x, y: P.y }, t0: performance.now(), h0: this.hue }); this.setShape(P); this.hue = (this.hue + 47) % 360; A.tone({ f: 420, to: 780, dur: 0.09, vol: 0.1 }); buzz(10); }
     this.strokes.push(P.stroke); this.history.push(P.stroke); this.note(P.y);
     let total = 0; this.history.forEach(s => total += s.pts.length); while (total > 24000 && this.history.length > 1) total -= this.history.shift().pts.length;
   },
   move(P) {
+    if (this.spin) { const q = this.spin; if (q.id !== P.id) return; const n = Math.atan2(P.y - C, P.x - C); let d = n - q.at; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; q.at = n; q.a += d; const now = performance.now(), dt = Math.max(6, now - q.mt); q.mt = now; q.v = clamp(q.v * 0.5 + d / dt * 16 * 0.5, -0.4, 0.4); return; }
     if (!P.stroke) return;
     if (P.stroke.style === 'erase') {
       const q = { x: P.x, y: P.y, t: performance.now(), c: [0, 0, 0], v: 0 }, pr = P.stroke.pts[P.stroke.pts.length - 1];
@@ -1790,15 +1816,38 @@ const glow = {
     P.stroke.pts.push({ x: nx, y: ny, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
   },
   up(P) {
+    if (this.spin) { const q = this.spin; if (q.id === P.id) { q.id = null; if (performance.now() - q.mt > 90) q.v = 0; if (Math.abs(q.v) > 0.01) q.cruise = Math.sign(q.v) * 0.0055; } return; }
     this.eraseAt = null;
     if (P.stroke && P.stroke.style === 'erase') { P.stroke = null; return; }
     const sk = P.stroke;
     if (sk && sk.shape) { A.tone({ f: 780, to: 1170, dur: 0.12, vol: 0.09 }); buzz(8); }
     else if (sk && this.smooth && sk.pts.length) { const l = sk.pts[sk.pts.length - 1]; if (Math.hypot(P.x - l.x, P.y - l.y) > 1) sk.pts.push({ x: P.x, y: P.y, t: performance.now(), c: l.c, v: l.v }); this.tidy(sk); }
     if (P.stroke && !this.fade && this.art) { this.paintStroke(this.artCtx(), P.stroke, () => 1); this.strokes = this.strokes.filter(s => s !== P.stroke); }
+    // clear the held picture, and let any other finger still drawing start its own again
+    if (this.liveOn) { this.wipe(this.live); this.strokes.forEach(q => { q.done = 0; }); }
     P.stroke = null;
   },
+  strip(ctx, X, Y, nx, ny, N, wide, colour, step) {
+    for (let i = 0; i < N - 1; i += step) {
+      const e = Math.min(N - 1, i + step), col = colour(i); if (!col) continue; ctx.fillStyle = col; ctx.beginPath();
+      for (let j = i; j <= e; j++) { const w = wide(j); ctx.lineTo(X[j] + nx[j] * w, Y[j] + ny[j] * w); }
+      for (let j = e; j >= i; j--) { const w = wide(j); ctx.lineTo(X[j] - nx[j] * w, Y[j] - ny[j] * w); }
+      ctx.closePath(); ctx.fill();
+    }
+  },
+  // the inside of a shape, blending from one side's colour to the other's
+  paintFill(ctx, s, alphaOf) {
+    const p = s.poly || s.pts, n = p.length, a = s.pts.length ? clamp(alphaOf(s.pts[0]), 0, 1) : 0; if (n < 4 || a <= 0) return;
+    const solid = s.fill === 1, h = n >> 1; ctx.save(); ctx.globalCompositeOperation = solid ? 'source-over' : 'lighter';
+    for (let k = 0; k < s.sym; k++) {
+      const g0 = k * TAU / s.sym, ca = Math.cos(g0), sa = Math.sin(g0), T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
+      const u = T(p[0]), v = T(p[h]), gr = ctx.createLinearGradient(u[0], u[1], v[0], v[1]); [0, 0.5, 1].forEach(f => { const c = p[Math.min(n - 1, Math.round(f * h))].c; gr.addColorStop(f, `hsla(${c[0] | 0},${c[1]}%,${solid ? c[2] * 0.88 : c[2]}%,${solid ? a : a * 0.26})`); });
+      ctx.fillStyle = gr; ctx.beginPath(); p.forEach(q => { const z = T(q); ctx.lineTo(z[0], z[1]); }); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  },
   paintStroke(ctx, s, alphaOf, upto) {
+    if (s.fill && s.pts.length) this.paintFill(ctx, s, alphaOf);
     const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style, z = s.sz || 1;
     if (!N) return;
     if (st === 'erase') {
@@ -1836,7 +1885,7 @@ const glow = {
         }
         continue;
       }
-      if (st === 3) {
+      if (st === 3 && !s.flow) {
         for (let i = 0; i < N - 1; i++) {
           const [x0, y0] = T(p[i]), [x1, y1] = T(p[i + 1]), a = alphaOf(p[i]); if (a <= 0) continue;
           const w = clamp(R * 0.015 + p[i + 1].v * 0.9, R * 0.015, R * 0.1) * z;
@@ -1845,19 +1894,36 @@ const glow = {
         }
         continue;
       }
-      const thin = st === 4;
-      // tidy lines join edge to edge, so there are no bright beads where the pieces meet
-      const flow = s.flow; ctx.lineCap = flow ? 'butt' : 'round';
-      if (flow === 1 && N > 2) [[0, 1], [N - 1, N - 2]].forEach(([e, f]) => {
-        const a = alphaOf(p[e]); if (a <= 0) return; const [x, y] = T(p[e]), [u, v] = T(p[f]), d = Math.atan2(v - y, u - x) + Math.PI / 2;
-        [[thin ? 0.05 : 0.09, 0.18, -7], [thin ? 0.012 : 0.022, 0.9, 8]].forEach(q => { ctx.fillStyle = hsla(p[e].c, q[1] * a, q[2]); ctx.beginPath(); ctx.arc(x, y, R * q[0] * z / 2, d, d + Math.PI); ctx.fill(); });
-      });
+      const thin = st === 4, off = s.off || 0, all = s.n || N + off;
+      if (N > 1 && (st > 4 || s.flow && st !== 1)) {
+        const X = new Array(N), Y = new Array(N), nx = new Array(N), ny = new Array(N); for (let i = 0; i < N; i++) { const q = T(p[i]); X[i] = q[0]; Y[i] = q[1]; }
+        const ring = s.flow === 2 && s.ring && N === all;
+        for (let i = 0; i < N; i++) { const a = i ? i - 1 : ring ? N - 2 : 0, b = i < N - 1 ? i + 1 : ring ? 1 : N - 1, dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1; nx[i] = -dy / l; ny[i] = dx / l; if (p[i].k) { /* reach right into a sharp corner */ const e1 = Math.hypot(X[i] - X[a], Y[i] - Y[a]) || 1, e2 = Math.hypot(X[b] - X[i], Y[b] - Y[i]) || 1, co = ((X[i] - X[a]) * (X[b] - X[i]) + (Y[i] - Y[a]) * (Y[b] - Y[i])) / e1 / e2, m = Math.min(1.6, 1 / Math.sqrt(Math.max(0.1, (1 + co) / 2))); nx[i] *= m; ny[i] *= m; } }
+        const col = (al, dl, dh) => i => { const a = alphaOf(p[i]); if (a <= 0) return null; const c = p[i].c; return hsla(dh ? [(c[0] + dh + 360) % 360, c[1], c[2]] : c, al * a, dl); };
+        const caps = (w, al, dl) => { if (s.ring) return; [[0, 1, off === 0], [N - 1, N - 2, off + N >= all]].forEach(([e, f, on]) => { if (!on) return; const cc = col(al, dl)(e); if (!cc) return; const d = Math.atan2(Y[f] - Y[e], X[f] - X[e]) + Math.PI / 2; ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X[e], Y[e], w, d, d + Math.PI); ctx.fill(); }); };
+        const line = (w, al, dl, step) => { const r = R * w * z / 2; this.strip(ctx, X, Y, nx, ny, N, () => r, col(al, dl), step || 2); caps(r, al, dl); };
+        const taper = i => s.ring ? 1 : Math.sin(Math.min(1, (i + off + 0.3) / 11, (all - 0.7 - i - off) / 11) * Math.PI / 2);
+        if (st === 5) { for (let q = 0; q < 10; q++) line(0.21 * Math.pow(1 - q / 10.6, 1.25), 0.028 + q * 0.0085, q * 1.6 - 5, 4); continue; }
+        if (st === 3) { const w = i => clamp(R * 0.015 + p[i].v * 0.9, R * 0.015, R * 0.1) * z / 2; this.strip(ctx, X, Y, nx, ny, N, w, col(0.32, 0), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.38, col(0.85, 10), 2); continue; }
+        if (st === 6) { const w = i => R * z * (0.042 - Math.min(0.026, p[i].v * 0.0013)) * taper(i); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 1.7, col(0.14, -4), 2); this.strip(ctx, X, Y, nx, ny, N, w, col(0.8, 2), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.4, col(0.22, 18), 2); continue; }
+        if (st === 7) {
+          this.strip(ctx, X, Y, nx, ny, N, i => R * 0.05 * z * taper(i), col(0.08, -4), 3);
+          for (let j = 0; j < 5; j++) {
+            // whole number of waves round a shape, so the strands meet up again
+            const fr = s.ring ? TAU * Math.max(2, Math.round(all / 70)) / (all - 1) : 0.085, sx = new Array(N), sy = new Array(N); for (let i = 0; i < N; i++) { const o = Math.sin((i + off) * fr + j * 1.26) * R * 0.042 * z * taper(i); sx[i] = X[i] + nx[i] * o; sy[i] = Y[i] + ny[i] * o; }
+            this.strip(ctx, sx, sy, nx, ny, N, () => R * 0.0042 * Math.sqrt(z), col(0.8, 8, (j - 2) * 9), 2);
+          }
+          continue;
+        }
+        line(thin ? 0.05 : 0.09, 0.18, -7); line(thin ? 0.012 : 0.022, 0.9, 8);
+      } else {
       for (let i = 0, end; i < N - 1; i = end - 1) {
-        end = Math.min(N, i + 6); while (flow && end < N && p[end - 1].k) end++;
+        end = Math.min(N, i + 6);
         const a = alphaOf(p[i]); if (a <= 0) continue;
         ctx.beginPath(); let q = T(p[i]); ctx.moveTo(q[0], q[1]); for (let j = i + 1; j < end; j++) { q = T(p[j]); ctx.lineTo(q[0], q[1]); }
         ctx.strokeStyle = hsla(p[i].c, 0.18 * a, -7); ctx.lineWidth = R * (thin ? 0.05 : 0.09) * z; ctx.stroke();
         ctx.strokeStyle = hsla(p[i].c, 0.9 * a, 8); ctx.lineWidth = R * (thin ? 0.012 : 0.022) * z; ctx.stroke();
+      }
       }
       if (thin) for (let i = 0; i < N; i++) {
         if ((i + (s.off || 0)) % 7 !== 3) continue;
@@ -1883,14 +1949,15 @@ const glow = {
   draw() {
     g.fillStyle = '#05030a'; g.fillRect(-OX, -OY, W, H);
     const now = performance.now(), life = 4500;
+    if (this.spin && this.drawSpin()) return;
     if (this.replay) {
       const el = now - this.replay.begin;
       const rx = this.rc.getContext('2d'); rx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
       this.replay.list.forEach(r => {
-        if (el < r.start) return; let n = 0; while (n < r.rel.length && r.start + r.rel[n] <= el) n++; n = Math.max(1, n);
+        if (el < r.start) return; let n = 0; while (n < r.rel.length && r.start + r.rel[n] <= el) n++; n = r.s.fill ? r.rel.length : Math.max(1, n);
         if (n <= r.d) return;
         const dots = r.s.style === 1 || r.s.style === 2 || r.s.style === 'erase' && r.d === 0, from = dots || r.d === 0 ? r.d : r.d - 1;
-        this.paintStroke(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow ? 2 : 0 }, () => 1); r.d = n;
+        this.paintStroke(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow, ring: r.s.ring, n: r.s.pts.length, fill: r.s.fill }, () => 1); r.d = n;
       });
       g.drawImage(this.rc, -OX, -OY, W, H);
       if (el > this.replay.total + 1200) { this.replay = null; updateAct(); }
@@ -1899,7 +1966,18 @@ const glow = {
     if (this.fade) { this.strokes.forEach(s => { while (s.pts.length && now - s.pts[0].t > life) s.pts.shift(); }); this.strokes = this.strokes.filter(s => s.pts.length); }
     if (this.art) g.drawImage(this.art, -OX, -OY, W, H);
     const aOf = this.fade ? (q => 1 - (now - q.t) / life) : (() => 1);
-    this.strokes.forEach(s => this.paintStroke(g, s, aOf));
+    // while you are still drawing, the older part of a long line is kept as a picture, so only the newest bit is redrawn each frame
+    const busy = !this.fade && this.strokes.some(q => q.done || q.pts.length > 70 && !q.shape && q.style !== 2);
+    if (!busy) { if (this.liveOn) { this.liveOn = false; this.wipe(this.live); } this.strokes.forEach(q => this.paintStroke(g, q, aOf)); }
+    else {
+      if (!this.live) this.live = document.createElement('canvas');
+      if (this.live.width !== this.art.width || this.live.height !== this.art.height) { this.live.width = this.art.width; this.live.height = this.art.height; this.strokes.forEach(q => { q.done = 0; }); }
+      this.liveOn = true; const lx = this.live.getContext('2d'); lx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+      const part = (cx2, q, i, j, n) => { const from = q.style === 1 || !i ? i : i - 1; this.paintStroke(cx2, { pts: q.pts.slice(from, j), style: q.style, sym: q.sym, sz: q.sz, flow: q.flow, off: from, n }, aOf); };
+      this.strokes.forEach(q => { const n = q.pts.length; if (!q.shape && q.style !== 2 && n - (q.done || 0) > 70) { part(lx, q, q.done || 0, n - 30, 1e6); q.done = n - 30; } });
+      g.drawImage(this.live, -OX, -OY, W, H);
+      this.strokes.forEach(q => { if (q.done) part(g, q, q.done, q.pts.length, q.pts.length); else this.paintStroke(g, q, aOf); });
+    }
     if (this.eraseAt) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(this.eraseAt.x, this.eraseAt.y, R * 0.06 * this.size, 0, TAU); g.stroke(); g.setLineDash([]); }
     if (!this.history.length) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `700 ${Math.round(R * 0.09)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('Draw anywhere', C, C); g.textAlign = 'start'; }
   }
@@ -2953,7 +3031,8 @@ pip.load();
 // generic picker sheet (spinners, popper layouts)
 const picker = $('#picker');
 function openPicker(title, names, current, onPick, thumbs) {
-  $('#pkTitle').textContent = title;
+  $('#pkTitle').textContent = title; $('#pkMore').hidden = title !== 'Drop in a shape';
+  if (!$('#pkMore').hidden) optRow($('#pkMore'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, () => openPicker(title, names, current, onPick, thumbs));
   const el = $('#pkOpts');
   if (thumbs) {
     el.innerHTML = '';
@@ -2986,7 +3065,9 @@ function spinThumbs() {
 // glow settings sheet
 const glowSet = $('#glowSet');
 function refreshGlow() {
-  optRow($('#gStyle'), GLOW_STYLES, (it, i) => i === glow.style, (it, i) => { glow.style = i; }, refreshGlow);
+  optRow($('#gStyle'), GLOW_ORDER.map(i => GLOW_STYLES[i]), (it, i) => GLOW_ORDER[i] === glow.style, (it, i) => { glow.style = GLOW_ORDER[i]; }, refreshGlow);
+  optRow($('#gTone'), GLOW_TONES, (it, i) => i === glow.tone, (it, i) => setTone(i), refreshGlow);
+  optRow($('#gFill'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, refreshGlow);
   optRow($('#gSmooth'), GLOW_SMOOTH, (it, i) => i === glow.smooth, (it, i) => { glow.smooth = i; glow.keepSet(); }, refreshGlow);
   optRow($('#gShape'), GLOW_SHAPES, (it, i) => i === glow.shape, (it, i) => { glow.shape = i; glow.erasing = false; }, refreshGlow);
   optRow($('#gSize'), ['Thin', 'Medium', 'Thick', 'Extra thick'], (it, i) => glow.sizes[i] === glow.size, (it, i) => { glow.size = glow.sizes[i]; }, refreshGlow);
@@ -3004,13 +3085,16 @@ function openGlowSet() { refreshGlow(); glowSet.hidden = false; }
 // quick toolbar on the drawing
 const gbar = $('#gbar'), NEON = ['#ff2d95', '#ff8a00', '#ffe600', '#39ff14', '#00f0ff', '#2f7bff', '#b026ff', '#ffffff'];
 let gbarMin = false, styleThumbs = null;
-const glowCols = NEON.slice();
-try { const d = JSON.parse(localStorage.getItem('fs-glowset') || 'null'); if (d && d.smooth >= 0 && d.smooth <= 2) glow.smooth = d.smooth | 0; } catch (e) {}
-try { const d = JSON.parse(localStorage.getItem('fs-glowcols') || 'null'); if (Array.isArray(d)) d.forEach((c, i) => { if (i < glowCols.length && /^#[0-9a-f]{6}$/i.test(c)) glowCols[i] = c; }); } catch (e) {}
+const PASTEL = ['#ffb3d1', '#ffcba4', '#fff3a6', '#b9f6c5', '#a9ecf5', '#b3cdff', '#d9b8ff', '#ffffff'], COLSETS = [NEON, PASTEL], mySets = [NEON.slice(), PASTEL.slice()], SETKEYS = ['fs-glowcols', 'fs-glowcols-pastel'];
+let glowCols = mySets[0];
+try { const d = JSON.parse(localStorage.getItem('fs-glowset') || 'null'); if (d && d.smooth >= 0 && d.smooth <= 2) glow.smooth = d.smooth | 0; if (d) { glow.filled = clamp(d.filled | 0, 0, 2); glow.tone = d.tone ? 1 : 0; } } catch (e) {}
+SETKEYS.forEach((key, n) => { try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (Array.isArray(d)) d.forEach((c, i) => { if (i < 8 && /^#[0-9a-f]{6}$/i.test(c)) mySets[n][i] = c; }); } catch (e) {} });
+glowCols = mySets[glow.tone];
+function setTone(n) { const i = glow.pal === 5 ? glowCols.indexOf(glow.one) : -1; glow.tone = n; glowCols = mySets[n]; if (i >= 0) glow.one = glowCols[i]; glow.keepSet(); }
 function changeGlowCol(i) {
-  const set = c => { glowCols[i] = c; glow.pal = 5; glow.one = c; glow.erasing = false; try { localStorage.setItem('fs-glowcols', JSON.stringify(glowCols)); } catch (e) {} buildGbar(); };
+  const set = c => { glowCols[i] = c; glow.pal = 5; glow.one = c; glow.erasing = false; try { localStorage.setItem(SETKEYS[glow.tone], JSON.stringify(glowCols)); } catch (e) {} buildGbar(); };
   openTray({ title: 'Change this colour', sub: 'Pick a new colour for this spot. The rainbow makes your own.', cols: ['#ff2d95', '#ff1744', '#ff8a00', '#ffb300', '#ffe600', '#c6ff00', '#39ff14', '#00ffa3', '#00f0ff', '#2f7bff', '#5b5bff', '#b026ff', '#ff6bff', '#ffb3d9', '#ffffff'],
-    isOn: c => c === glowCols[i], start: () => glowCols[i], pick: set, custom: set, back: () => set(NEON[i]) });
+    isOn: c => c === glowCols[i], start: () => glowCols[i], pick: set, custom: set, back: () => set(COLSETS[glow.tone][i]) });
 }
 // hold a colour for half a second to change it
 function onHold(b, fn) {
@@ -3027,7 +3111,7 @@ function glowStyleThumbs() {
   GLOW_STYLES.forEach((nm, st) => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     const pts = []; for (let k = 0; k <= 26; k++) pts.push({ x: 8 + k * 1.85, y: 32 + Math.sin(k * 0.42) * 13, t: k, c: [185 + k * 4, 100, 62], v: 4 + k * 0.5 });
-    try { glow.paintStroke(x, { pts, style: st, sym: 1 }, () => 1); } catch (e) {}
+    try { glow.paintStroke(x, { pts, style: st, sym: 1, flow: 1 }, () => 1); } catch (e) {}
     out.push(c.toDataURL());
   });
   R = keepR; C = keepC; return (styleThumbs = out);
@@ -3052,9 +3136,10 @@ function buildGbar() {
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
   ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; glow.erasing = false; pk.style.background = ci.value; });
   ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
+  const tn = add('sw', '', () => { setTone(1 - glow.tone); flashMsg(GLOW_TONES[glow.tone] + ' colours'); }, false, 'Colours: ' + GLOW_TONES[glow.tone] + '. Tap to swap'); tn.style.background = glow.tone ? 'linear-gradient(135deg,#ffb3d1 0 34%,#fff3a6 34% 66%,#a9ecf5 66%)' : 'linear-gradient(135deg,#ff2d95 0 34%,#ffe600 34% 66%,#00f0ff 66%)'; tn.style.borderRadius = '10px';
   sep();
   const th = glowStyleThumbs();
-  GLOW_STYLES.forEach((nm, i) => add('tb', `<img alt="" src="${th[i]}">`, () => { glow.style = i; glow.erasing = false; }, !glow.erasing && glow.style === i, nm));
+  GLOW_ORDER.forEach(i => { const nm = GLOW_STYLES[i]; add('tb', `<img alt="" src="${th[i]}">`, () => { glow.style = i; glow.erasing = false; }, !glow.erasing && glow.style === i, nm); });
   sep();
   add('tb', '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3l5 9H3z"/><circle cx="17" cy="8" r="4"/><path d="M12 14l4 3.5-4 3.5-4-3.5z"/></svg>', () => openPicker('Drop in a shape', GLOW_SHAPES, () => glow.shape, i => { glow.shape = i; glow.erasing = false; buildGbar(); }, shapeThumbs()), !glow.erasing && glow.shape > 0, 'Shapes: ' + GLOW_SHAPES[glow.shape]);
   add('tb', '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 16c4-12 7-12 9-4s5 8 9-4"/>' + (glow.smooth === 2 ? '<path d="M7 21h10"/>' : '') + '</svg>', () => { glow.smooth = (glow.smooth + 1) % 3; glow.keepSet(); flashMsg('Tidy up my lines: ' + GLOW_SMOOTH[glow.smooth].toLowerCase()); }, glow.smooth > 0, 'Tidy up my lines: ' + GLOW_SMOOTH[glow.smooth]);
