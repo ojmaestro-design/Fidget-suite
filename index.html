@@ -1836,6 +1836,12 @@ const glow = {
       ctx.closePath(); ctx.fill();
     }
   },
+  paintUnder(ctx, s, alphaOf, upto) {
+    const p = s.pts, N = upto == null ? p.length : upto, z = s.sz || 1, a = clamp(alphaOf(p[N - 1]), 0, 1), [w, d] = { 0: [0.05, 0.8], 1: [0.06, 0.75], 2: [0.07, 0.7], 3: [0.05, 0.75], 4: [0.03, 0.75], 5: [0.13, 0.6], 6: [0.075, 0.8], 7: [0.085, 0.65] }[s.style] || [0.05, 0.75]; if (N < 1 || a <= 0) return;
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.lineWidth = R * w * z; ctx.strokeStyle = `rgba(5,3,10,${d * a})`; ctx.fillStyle = `rgba(5,3,10,${0.4 * a})`; ctx.beginPath();
+    for (let k = 0; k < s.sym; k++) { const g0 = k * TAU / s.sym, ca = Math.cos(g0), sa = Math.sin(g0); for (let i = 0; i < N; i++) { const x = C + (p[i].x - C) * ca - (p[i].y - C) * sa, y = C + (p[i].x - C) * sa + (p[i].y - C) * ca; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } if (s.ring) ctx.closePath(); }
+    if (s.fill === 2) ctx.fill(); if (N > 1) ctx.stroke(); ctx.restore();
+  },
   // the inside of a shape, blending from one side's colour to the other's
   paintFill(ctx, s, alphaOf) {
     const p = s.poly || s.pts, n = p.length, a = s.pts.length ? clamp(alphaOf(s.pts[0]), 0, 1) : 0; if (n < 4 || a <= 0) return;
@@ -1848,6 +1854,7 @@ const glow = {
     ctx.restore();
   },
   paintStroke(ctx, s, alphaOf, upto) {
+    if (s.style !== 'erase' && s.pts.length) this.paintUnder(ctx, s, alphaOf, upto);
     if (s.fill && s.pts.length) this.paintFill(ctx, s, alphaOf);
     const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style, z = s.sz || 1;
     if (!N) return;
@@ -2552,7 +2559,8 @@ const marble = {
   },
   addBall(x, y) {
     const n = this.balls.length;
-    this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: rand(0.08, 0.12), hue: (n * 47 + 150) % 360, trail: [] });
+    this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: 0.1, k0: rand(0.08, 0.12), rot: rand(0, TAU), hue: (n * 47 + 150) % 360, trail: [] });
+    if (this.play !== 1) { const b = this.balls[n]; b.k = b.k0; }
     A.tone({ f: 900, to: 1500, dur: 0.12, vol: 0.12 });
   },
   init() {
@@ -2564,7 +2572,7 @@ const marble = {
   kind() { return shell.classList.contains('watch') ? 0 : this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
-    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; if (this.play === 1) this.allBack();
+    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
     if (this.play === 2) this.newMaze();
     this.hint = this.say(); hintEl.textContent = this.hint;
   },
@@ -2605,7 +2613,7 @@ const marble = {
   // a wooden xylophone note
   ding(n, v) { const f = BAR_NOTES[n][1]; A.tone({ f, dur: 0.55, vol: v }); A.tone({ f: f * 3.95, dur: 0.09, vol: v * 0.35 }); A.noise({ f: 2600, q: 2, dur: 0.012, vol: v * 0.5 }); },
   barAt(p) { const L = Math.min(W * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
-  bin() { return { x: S + OX - R * 0.17, y: S + OY - R * 0.17, r: R * 0.13 }; },
+  bin() { return { x: S + OX - R * 0.2, y: -OY + R * 0.26, r: R * 0.13 }; },
   // send a marble back to wait its turn at the top
   refill(b) { b.trail = []; b.idle = 0; b.vx = b.vy = 0; b.wait = ++this.ticket; if (this.grab === b) this.grab = this.pid = null; },
   allBack() { this.balls.forEach(b => this.refill(b)); this.outAt = -999; },
@@ -2624,10 +2632,10 @@ const marble = {
   poleAt(p) { const L = Math.min(W * 0.23, S * 0.27), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
   hoopAt(h) { return { x: -OX + h.x * W, y: -OY + h.y * H, w: R * 0.2 }; },
   // bounce a marble off a straight bar; gives back how hard it hit
-  bar(b, r, ax, ay, bx, by, half, rest) {
+  bar(b, r, ax, ay, bx, by, half, rest, w = 0) {
     const dx = bx - ax, dy = by - ay, u = clamp(((b.x - ax) * dx + (b.y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), nx = b.x - ax - dx * u, ny = b.y - ay - dy * u, d = Math.hypot(nx, ny), m = r + half;
     if (d >= m || d === 0) return 0;
-    const X = nx / d, Y = ny / d, v = b.vx * X + b.vy * Y; b.x += X * (m - d); b.y += Y * (m - d);
+    const X = nx / d, Y = ny / d, ox = dx * (u - 0.5), oy = dy * (u - 0.5), v = b.vx * X + b.vy * Y - w * (ox * Y - oy * X); b.x += X * (m - d); b.y += Y * (m - d);
     if (v < 0) { const e = v < -1.2 ? rest : 0; b.vx -= v * (1 + e) * X; b.vy -= v * (1 + e) * Y; return -v; }
     return 0;
   },
@@ -2690,28 +2698,33 @@ const marble = {
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
   stepPlay(bs) {
+    // how fast each pole and bar is being swung by a finger
+    this.poles.concat(this.bars).forEach(o => { let d = o.a - (o.was == null ? o.a : o.was); d = Math.atan2(Math.sin(d), Math.cos(d)); o.was = o.a; o.w = clamp(((o.w || 0) + d) * 0.5, -0.16, 0.16); if (Math.abs(o.w) < 0.002) o.w = 0; });
     const P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
     bs.forEach(b => {
       const r = R * b.k * 0.8;
+      const held = this.pid !== null && this.grab === b && this.aim;
+      // a marble you are holding is carried by your finger, not flung about
+      if (held) { let hx = (this.aim.x - b.x) * 0.3, hy = (this.aim.y - b.y) * 0.3; const l = Math.hypot(hx, hy), m = R * 0.06; if (l > m) { hx *= m / l; hy *= m / l; } b.vx = hx; b.vy = hy - gr; b.idle = 0; }
       b.vx += (this.hasTilt ? this.tx * gr * 1.4 : 0) ; b.vy += gr + (this.hasTilt ? Math.max(-0.6, this.ty) * gr : 0); b.vx *= 0.997; b.vy *= 0.997;
-      const sp = Math.hypot(b.vx, b.vy), cap = r * 1.8; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      const sp = Math.hypot(b.vx, b.vy), cap = R * 0.062; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
       for (let s = 0; s < 4; s++) {
         const oy = b.y; b.x += b.vx / 4; b.y += b.vy / 4;
-        P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, 0.35); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
+        P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, 0.22, this.poles[i].w); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
         B.forEach((p, i) => {
-          const o = this.bars[i], imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, R * 0.034, 0.1);
+          const o = this.bars[i], imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, R * 0.034, 0.1, o.w);
           if (imp > R * 0.0045 && now2() - (o.at || 0) > 280) { o.at = now2(); o.lit = 1; this.ding(o.n, clamp(imp / R * 9, 0.08, 0.3)); buzz(6, false); }
         });
         Q.forEach((q, i) => {
-          [-1, 1].forEach(sd => { if (this.bar(b, r, q.x + sd * q.w, q.y, q.x + sd * q.w + 0.01, q.y, R * 0.02, 0.4) > R * 0.007) A.tone({ f: 1500, dur: 0.05, vol: 0.06 }); });
+          [-1, 1].forEach(sd => { if (this.bar(b, r, q.x + sd * q.w, q.y, q.x + sd * q.w + 0.01, q.y, R * 0.02, 0.25) > R * 0.007) A.tone({ f: 1500, dur: 0.05, vol: 0.06 }); });
           if (Math.abs(b.x - q.x) < q.w && (oy - q.y) * (b.y - q.y) <= 0 && oy !== b.y && now2() - (b.last || 0) > 220) {
             b.last = now2(); const h = this.hoops[i]; h.glow = 1; const f = [659.25, 783.99, 987.77, 1174.66, 1318.5][i % 5]; A.tone({ f, dur: 0.7, vol: 0.16 }); A.tone({ f: f * 1.5, dur: 0.7, vol: 0.12, at: 0.08 }); buzz(16); this.sparks(q.x, q.y, 10, 0.8);
           }
         });
       }
-      if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.6; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.6; }
+      if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.35; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.35; }
       const fl = S + OY - R * 0.045 - r;
-      if (this.floor && b.y > fl) { if (b.vy > R * 0.012) A.tone({ f: 170, to: 110, dur: 0.08, vol: clamp(b.vy / R * 3, 0.04, 0.16) }); b.y = fl; b.vy = b.vy < R * 0.008 ? 0 : -b.vy * 0.3; b.vx *= 0.97; }
+      if (this.floor && b.y > fl) { if (b.vy > R * 0.012) A.tone({ f: 170, to: 110, dur: 0.08, vol: clamp(b.vy / R * 3, 0.04, 0.16) }); b.y = fl; b.vy = b.vy < R * 0.01 ? 0 : -b.vy * 0.22; b.vx *= 0.97; }
       if (b.y > S + OY + r) this.refill(b);
       // resting on something flat? give it a nudge, and if it is truly wedged, send it round again
       if (this.floor && b.y > S + OY - R * 0.6) { b.idle = 0; return; }
@@ -2742,9 +2755,11 @@ const marble = {
       const x = -OX + this.drop * W, y = -OY, w = R * 0.15; g.beginPath(); g.moveTo(x - w * 1.25, y); g.lineTo(x - w * 0.8, y + w * 0.75); g.lineTo(x + w * 0.8, y + w * 0.75); g.lineTo(x + w * 1.25, y); g.closePath();
       g.fillStyle = 'rgba(203,213,225,.28)'; g.fill(); g.strokeStyle = '#cbd5e1'; g.lineWidth = R * 0.014; g.stroke(); g.fillStyle = '#e2e8f0'; g.font = `800 ${Math.round(w * 0.6)}px system-ui,sans-serif`; g.fillText('↔', x, y + w * 0.4);
     }
+    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+  },
+  drawBin() {
     const mv = [...this.hold.values()].find(h => !h.turn && !h.drop && h.moved);
     if (mv) { const n = this.bin(), hot = mv.bin; g.beginPath(); g.arc(n.x, n.y, n.r * (hot ? 1.2 : 1), 0, TAU); g.fillStyle = hot ? '#f43f5e' : 'rgba(244,63,94,.35)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = R * 0.013; g.lineCap = 'round'; const k = n.r * 0.42; g.beginPath(); g.moveTo(n.x - k, n.y - k * 0.7); g.lineTo(n.x + k, n.y - k * 0.7); g.moveTo(n.x - k * 0.75, n.y - k * 0.7); g.lineTo(n.x - k * 0.6, n.y + k); g.lineTo(n.x + k * 0.6, n.y + k); g.lineTo(n.x + k * 0.75, n.y - k * 0.7); g.moveTo(n.x - k * 0.3, n.y - k); g.lineTo(n.x + k * 0.3, n.y - k); g.stroke(); }
-    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   },
   drawHoops(front) {
     this.hoops.forEach(h => {
@@ -2769,9 +2784,9 @@ const marble = {
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
     let best = null, bd = Infinity; this.balls.forEach(b => { if (kd === 1 && b.wait) return; const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
     if (!best || kd === 1 && bd > R * 0.4) { this.pid = null; return; }
-    this.grab = best; if (kd === 1 && this.paused) return;
+    this.grab = best; this.aim = { x: P.x, y: P.y }; if (kd === 1) { buzz(6, false); return; }
     const dx = P.x - best.x, dy = P.y - best.y, d = Math.hypot(dx, dy) || 1;
-    best.vx += dx / d * 4.5; best.vy += dy / d * 4.5; this.rip.push({ x: P.x, y: P.y, r: 4, a: 0.7, h: best.hue }); buzz(8, false);
+    best.vx += dx / d * 2.5; best.vy += dy / d * 2.5; this.rip.push({ x: P.x, y: P.y, r: 4, a: 0.7, h: best.hue }); buzz(8, false);
   },
   move(P) {
     const h = this.hold.get(P.id);
@@ -2783,7 +2798,9 @@ const marble = {
       return;
     }
     if (P.id !== this.pid || !this.grab) return;
-    if (this.kind() === 1 && this.paused) { const b = this.grab; b.x = b.px = P.x; b.y = b.py = P.y; b.vx = b.vy = 0; b.trail = []; return; } this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
+    if (this.kind() === 1 && this.paused) { const b = this.grab; b.x = b.px = P.x; b.y = b.py = P.y; b.vx = b.vy = 0; b.trail = []; return; }
+    if (this.kind() === 1) { this.aim = { x: P.x, y: P.y }; return; }
+    this.grab.vx += (P.x - this.grab.x) * 0.018; this.grab.vy += (P.y - this.grab.y) * 0.018; },
   up(P) {
     const h = this.hold.get(P.id);
     if (h) {
@@ -2792,7 +2809,7 @@ const marble = {
       else if (h.bar && !h.moved && now2() - h.t < 450) { h.o.n = (h.o.n + 1) % 8; h.o.lit = 1; this.ding(h.o.n, 0.22); buzz(8); }
       this.savePlay(); return;
     }
-    if (P.id === this.pid) { this.pid = null; this.grab = null; }
+    if (P.id === this.pid) { const b = this.grab; if (b && this.kind() === 1) { const l = Math.hypot(b.vx, b.vy), m = R * 0.028; if (l > m) { b.vx *= m / l; b.vy *= m / l; } } this.pid = null; this.grab = null; this.aim = null; }
   },
   chime(imp, frac) {
     const sc = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
@@ -2805,13 +2822,13 @@ const marble = {
     if (kd === 1) this.runPlay();
     else bs.forEach(b => {
       const r = R * b.k;
-      b.vx += this.tx * 0.45; b.vy += this.ty * 0.45; b.vx *= 0.988; b.vy *= 0.988; b.x += b.vx; b.y += b.vy;
+      b.vx += this.tx * 0.45; b.vy += this.ty * 0.45; b.vx *= 0.988; b.vy *= 0.988; const sp = Math.hypot(b.vx, b.vy), cap = R * 0.075; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; } b.x += b.vx; b.y += b.vy;
       const x0 = -OX + r, x1 = S + OX - r, y0 = -OY + r, y1 = S + OY - r;
       const hit = (imp, frac, wx, wy) => { if (imp > 0.8) { this.chime(imp, frac); buzz(Math.min(16, Math.round(imp * 2)), imp > 2.5); this.rip.push({ x: wx, y: wy, r: 4, a: Math.min(0.95, imp / 8), h: b.hue }); } };
-      if (b.x < x0) { const imp = -b.vx; b.x = x0; b.vx = Math.abs(b.vx) * 0.82; hit(imp, (b.y - y0) / (y1 - y0 || 1) * 0.5, x0 - r, b.y); }
-      else if (b.x > x1) { const imp = b.vx; b.x = x1; b.vx = -Math.abs(b.vx) * 0.82; hit(imp, 0.5 + (b.y - y0) / (y1 - y0 || 1) * 0.5, x1 + r, b.y); }
-      if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * 0.82; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.25, b.x, y0 - r); }
-      else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * 0.82; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.5, b.x, y1 + r); }
+      if (b.x < x0) { const imp = -b.vx; b.x = x0; b.vx = Math.abs(b.vx) * 0.6; hit(imp, (b.y - y0) / (y1 - y0 || 1) * 0.5, x0 - r, b.y); }
+      else if (b.x > x1) { const imp = b.vx; b.x = x1; b.vx = -Math.abs(b.vx) * 0.6; hit(imp, 0.5 + (b.y - y0) / (y1 - y0 || 1) * 0.5, x1 + r, b.y); }
+      if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * 0.6; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.25, b.x, y0 - r); }
+      else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * 0.6; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.5, b.x, y1 + r); }
     });
     if (kd !== 1) this.clack(bs, 1, 0.6);
     radialBg('#0d1f2a', '#04080c');
@@ -2824,7 +2841,7 @@ const marble = {
     if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.drawBars();
       if (this.floor) { const h = R * 0.045, y = S + OY - h; g.fillStyle = '#64748b'; g.fillRect(-OX, y, W, h + 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-OX, y, W, h * 0.25); }
       // draw between steps, so slow marbles still glide
-      const f = this.acc, out = bs.filter(b => !b.wait), at = out.map(b => [b.x, b.y]); if (!this.paused) out.forEach(b => { b.x = b.px + (b.x - b.px) * f; b.y = b.py + (b.y - b.py) * f; }); this.paintBalls(out, sz); out.forEach((b, i) => { [b.x, b.y] = at[i]; }); this.drawHoops(true); this.drawBits(); }
+      const f = this.acc, out = bs.filter(b => !b.wait), at = out.map(b => [b.x, b.y]); if (!this.paused) out.forEach(b => { b.x = b.px + (b.x - b.px) * f; b.y = b.py + (b.y - b.py) * f; }); this.paintBalls(out, sz); out.forEach((b, i) => { [b.x, b.y] = at[i]; }); this.drawHoops(true); this.drawBits(); this.drawBin(); }
     else this.paintBalls(bs);
   },
   clack(bs, sz, loud) {
@@ -2836,27 +2853,31 @@ const marble = {
         a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
         const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (vr > 0) {
-          a.vx -= vr * nx * 0.95; a.vy -= vr * ny * 0.95; b.vx += vr * nx * 0.95; b.vy += vr * ny * 0.95;
+          const e = 0.82; a.vx -= vr * nx * e; a.vy -= vr * ny * e; b.vx += vr * nx * e; b.vy += vr * ny * e;
           if (vr > loud) { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: Math.min(0.18, vr * 0.035) }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); if (vr > 2) buzz(8, false); }
         }
       }
     }
   },
   paintBalls(bs, sz = 1) {
-    g.globalCompositeOperation = 'lighter';
+    const still = this.paused && this.kind() === 1;
     bs.forEach(b => {
-      if (!(this.paused && this.kind() === 1)) b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 18) b.trail.shift();
-      const r = R * b.k * sz;
-      b.trail.forEach((p, i) => { const k = (i + 1) / b.trail.length; g.fillStyle = `hsla(${b.hue},90%,55%,${k * 0.18})`; g.beginPath(); g.arc(p.x, p.y, r * k * 0.9, 0, TAU); g.fill(); });
+      const r = R * b.k * sz, l = b.trail[b.trail.length - 1]; if (l && !still) b.rot = (b.rot || 0) + clamp((b.x - l.x) / r, -1, 1);
+      if (!still) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+      if (b.trail.length > 2 && Math.hypot(b.x - b.trail[0].x, b.y - b.trail[0].y) > r * 0.8) { const t = b.trail[0], gr = g.createLinearGradient(t.x, t.y, b.x, b.y); gr.addColorStop(0, `hsla(${b.hue},80%,65%,0)`); gr.addColorStop(1, `hsla(${b.hue},80%,65%,.16)`); g.strokeStyle = gr; g.lineWidth = r * 1.1; g.lineCap = 'butt'; g.lineJoin = 'round'; g.beginPath(); b.trail.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x, q.y)); g.stroke(); }
     });
-    g.globalCompositeOperation = 'source-over';
     bs.forEach(b => {
-      const r = R * b.k * sz;
-      g.shadowColor = `hsl(${b.hue},90%,60%)`; g.shadowBlur = 16;
-      const gr = g.createRadialGradient(b.x - r * 0.35, b.y - r * 0.35, 2, b.x, b.y, r);
-      gr.addColorStop(0, `hsl(${b.hue},90%,92%)`); gr.addColorStop(0.45, `hsl(${b.hue},80%,58%)`); gr.addColorStop(1, `hsl(${b.hue},80%,24%)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, r, 0, TAU); g.fill(); g.shadowBlur = 0;
-      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(b.x - r * 0.3, b.y - r * 0.4, r * 0.28, r * 0.16, -0.6, 0, TAU); g.fill();
+      const r = R * b.k * sz, h = b.hue;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(b.x + r * 0.1, b.y + r * 0.16, r, 0, TAU); g.fill();
+      g.save(); g.translate(b.x, b.y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
+      // clear coloured glass
+      let gr = g.createRadialGradient(r * 0.3, r * 0.4, r * 0.1, 0, 0, r); gr.addColorStop(0, `hsl(${h},70%,62%)`); gr.addColorStop(0.65, `hsl(${h},68%,42%)`); gr.addColorStop(1, `hsl(${h},75%,20%)`); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2);
+      // the twist inside
+      g.save(); g.rotate(b.rot || 0); [[`hsl(${(h + 170) % 360},85%,68%)`, 0.34], ['rgba(255,255,255,.9)', 0], [`hsl(${(h + 50) % 360},90%,62%)`, -0.34]].forEach(([c, o]) => { g.strokeStyle = c; g.lineWidth = r * 0.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(-r * 0.78, o * r * 0.4); g.bezierCurveTo(-r * 0.25, (o - 0.62) * r, r * 0.25, (o + 0.62) * r, r * 0.78, o * r * 0.4); g.stroke(); }); g.restore();
+      // shading and shine stay put while it rolls
+      gr = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.2, 0, 0, r); gr.addColorStop(0, 'rgba(255,255,255,.12)'); gr.addColorStop(0.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(b.x - r * 0.36, b.y - r * 0.42, r * 0.24, r * 0.13, -0.7, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, r * 0.06); g.lineCap = 'round'; g.beginPath(); g.arc(b.x, b.y, r * 0.86, 0.25, 1.15); g.stroke();
     });
   }
 };
