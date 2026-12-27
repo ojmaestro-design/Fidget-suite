@@ -50,7 +50,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .under{margin-top:10px;display:flex;align-items:center;gap:10px;min-height:34px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:92vw}
 .hint{font-size:12.5px;color:#b9b0d0;text-align:center;line-height:1.3}
 #gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;padding:7px;border-radius:16px;background:rgba(14,10,22,.78);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);align-items:center;align-content:flex-start;max-width:calc(100% - 16px)}
-#gbar[hidden]{display:none}
+#gbar[hidden],.mb[hidden]{display:none}
 #gbar.vert{flex-direction:column;max-height:calc(100% - 16px);max-width:none}
 #gbar .sw,#gbar .tb{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer;position:relative;background:#222}
 #gbar .tb{border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -163,6 +163,7 @@ nav{width:100%;max-width:900px;z-index:3}
     <h2>Make your slime</h2>
     <div class="lbl">Colour</div><div class="opts" id="sColour"></div>
     <div class="lbl">Texture</div><div class="opts" id="sTexture"></div>
+    <div class="lbl">Thickness</div><div class="opts" id="sThick"></div>
     <div class="lbl">Mix-ins (choose as many as you like)</div><div class="opts" id="sMix"></div>
     <div class="drow"><button class="act" id="sFlat">Fresh slime</button><button class="act" id="sDone">Done</button></div>
   </div>
@@ -278,6 +279,27 @@ const A = {
     this.sandSrc.g.gain.setTargetAtTime(k > 0.03 ? k * 0.14 : 0.0001, now, 0.04);
     this.sandSrc.f.frequency.setTargetAtTime(1100 + k * 1900, now, 0.05);
   },
+  slime(speed, thick) {
+    if (!this.ok() || !this.nbuf) { this.slimeStop(); return; }
+    const c = this.ctx, now = c.currentTime;
+    if (!this.slSrc) {
+      const s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true; s.playbackRate.value = 0.5;
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 400; f.Q.value = 7;
+      const f2 = c.createBiquadFilter(); f2.type = 'peaking'; f2.frequency.value = 250; f2.Q.value = 2; f2.gain.value = 8;
+      const g = c.createGain(); g.gain.value = 0.0001;
+      s.connect(f); f.connect(f2); f2.connect(g); g.connect(this.out); s.start();
+      this.slSrc = { s, f, g };
+    }
+    const k = Math.min(1, speed / 22), base = 520 - thick * 160;
+    this.slSrc.g.gain.setTargetAtTime(k > 0.03 ? 0.05 + k * 0.22 : 0.0001, now, 0.06);
+    // wander the filter so it gurgles instead of ticking in a steady rhythm
+    this.slSrc.f.frequency.setTargetAtTime(base * (0.6 + k * 0.9) * (0.75 + Math.random() * 0.5), now, 0.05 + Math.random() * 0.08);
+  },
+  slimeStop() {
+    if (!this.slSrc || !this.ctx) return;
+    const ss = this.slSrc; this.slSrc = null;
+    try { ss.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05); setTimeout(() => { try { ss.s.stop(); } catch (e) {} }, 250); } catch (e) {}
+  },
   sandStop() {
     if (!this.sandSrc || !this.ctx) return;
     const ss = this.sandSrc; this.sandSrc = null;
@@ -386,7 +408,8 @@ const board = {
   action() { this.pack = (this.pack + 1) % PACKS.length; PACKS[this.pack].btn(0); buzz(12); },
   init() {
     let bx = -OX, by = -OY, bw = W, bh = H;
-    if (shell.classList.contains('watch')) { const s = S * 0.74; bx = C - s / 2; by = C - s / 2; bw = bh = s; }
+    this.compact = shell.classList.contains('watch');
+    if (this.compact) { this.initWatch(); return; }
     const port = bh > bw * 1.05, u = this.u = port ? Math.min(bw, bh * 0.62) : Math.min(bh, bw * 0.62);
     const X = f => bx + f * bw, Y = f => by + f * bh;
     const L = port ? {
@@ -414,6 +437,17 @@ const board = {
     this.dial = { x: X(L.dial[0]), y: Y(L.dial[1]), r: u * 0.085, v: dv, a: -2.36 + dv / 11 * 4.71 };
     this.spring = { x: X(L.spring[0]), y: Y(L.spring[1]), len: u * 0.22, ox: 0, oy: 0, vx: 0, vy: 0, held: false };
   },
+  initWatch() {
+    // the original small round layout: 3 switches, big button, 5 buttons, short slider
+    const u = this.u = R * 2, old = this.toggles, cols = ['#f472b6', '#facc15', '#38bdf8'];
+    this.toggles = cols.map((col, i) => ({ i, x: C + (i - 1) * 0.4 * R, y: C - 0.5 * R, w: R * 0.2, h: R * 0.32, on: old[i] ? old[i].on : false, a: old[i] ? old[i].a : 0, col }));
+    this.side = [-1, 1].map((sg, i) => ({ i, x: C + sg * 0.6 * R, y: C + 0.02 * R, r: R * 0.13, d: 0, press: false, glow: 0, col: sg < 0 ? '#38bdf8' : '#facc15' }));
+    this.small = [-1, 0, 1].map((k, i) => ({ i: i + 2, x: C + k * 0.3 * R, y: C + 0.38 * R, r: R * 0.1, d: 0, press: false, glow: 0, col: ['#a78bfa', '#4ade80', '#fb923c'][i] }));
+    this.big = { i: 0, x: C, y: C + 0.02 * R, r: R * 0.21, d: 0, press: false, glow: 0 };
+    const v = this.slider ? this.slider.v : 0.5;
+    this.slider = { x0: C - 0.38 * R, x1: C + 0.38 * R, y: C + 0.67 * R, v, step: Math.round(v * 11), h: u * 0.06 };
+    this.gears = []; this.dial = null; this.spring = null;
+  },
   gearAngles() {
     const [g1, g2, g3] = this.gears, a1 = this.ga;
     const a2 = -a1 * g1.n / g2.n + g2.th * (1 + g1.n / g2.n) + Math.PI / g2.n;
@@ -425,9 +459,11 @@ const board = {
     for (const t of this.toggles) if (Math.abs(P.x - t.x) < t.w * 0.85 && Math.abs(P.y - t.y) < t.h * 0.75) return { k: 't', o: t };
     if (Math.hypot(P.x - this.big.x, P.y - this.big.y) < this.big.r * 1.08) return { k: 'big', o: this.big };
     for (const b of this.side.concat(this.small)) if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 1.3) return { k: 'b', o: b };
+    if (!this.compact) {
     const tp = this.tip(); if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.08) return { k: 'spr' };
     const d = this.dial; if (Math.hypot(P.x - d.x, P.y - d.y) < d.r * 1.5) return { k: 'dial', last: Math.atan2(P.y - d.y, P.x - d.x) };
     for (let i = 0; i < 3; i++) { const q = this.gears[i]; if (Math.hypot(P.x - q.x, P.y - q.y) < q.rp + this.gm * 1.4) return { k: 'gear', i, last: Math.atan2(P.y - q.y, P.x - q.x), t: performance.now() }; }
+    }
     const s = this.slider;
     if (Math.abs(P.y - s.y) < this.u * 0.09 && P.x > s.x0 - this.u * 0.08 && P.x < s.x1 + this.u * 0.08) return { k: 's', o: s };
     return null;
@@ -462,7 +498,7 @@ const board = {
       const G = this.gears, d1 = h.i === 0 ? da : h.i === 1 ? -da * G[1].n / G[0].n : da * G[2].n / G[0].n;
       const now = performance.now(), dt = Math.max(8, now - h.t); h.t = now;
       this.ga += d1; this.gv = this.gv * 0.5 + d1 / dt * 16 * 0.5;
-    } else if (h.k === 'free') {
+    } else if (h.k === 'free' && !this.compact) {
       // swiping through the spring twangs it
       const tp = this.tip();
       if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.07 && Math.abs(P.vx) > 2 && performance.now() - (this.lastTw || 0) > 200) {
@@ -477,7 +513,7 @@ const board = {
     else if (h.k === 'b' || h.k === 'big') { h.o.press = false; PACKS[this.pack].up(h.o.i); }
     else if (h.k === 'spr') { const s = this.spring; s.held = false; this.twang(Math.min(1, Math.hypot(s.ox, s.oy) / (this.u * 0.16))); }
   },
-  leave() { this.held.clear(); this.spring.held = false; this.side.concat(this.small, [this.big]).forEach(b => { if (b) b.press = false; }); },
+  leave() { this.held.clear(); if (this.spring) this.spring.held = false; this.side.concat(this.small, [this.big]).forEach(b => { if (b) b.press = false; }); },
   twang(m) {
     if (m < 0.08) return;
     A.tone({ f: 150, to: 128, dur: 0.5 + m, vol: 0.32 * m, vib: [17, 45] });
@@ -538,9 +574,11 @@ const board = {
   plate(x, y, w, h) { rr(x, y, w, h, this.u * 0.05); g.fillStyle = 'rgba(255,255,255,.035)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.stroke(); },
   draw() {
     radialBg('#2c2340', '#120d1a', this.big ? this.big.y : C);
-    const u = this.u, t0 = this.toggles[0], t4 = this.toggles[4];
-    this.plate(t0.x - t0.w * 1.1, t0.y - t0.h * 0.95, t4.x - t0.x + t0.w * 2.2, t0.h * 1.9);
-    const sl = this.slider; this.plate(sl.x0 - u * 0.07, sl.y - u * 0.09, sl.x1 - sl.x0 + u * 0.14, u * 0.18);
+    const u = this.u, t0 = this.toggles[0], tl = this.toggles[this.toggles.length - 1], sl = this.slider;
+    if (!this.compact) {
+      this.plate(t0.x - t0.w * 1.1, t0.y - t0.h * 0.95, tl.x - t0.x + t0.w * 2.2, t0.h * 1.9);
+      this.plate(sl.x0 - u * 0.07, sl.y - u * 0.09, sl.x1 - sl.x0 + u * 0.14, u * 0.18);
+    }
     // toggles
     this.toggles.forEach(t => {
       t.a += ((t.on ? 1 : 0) - t.a) * 0.35;
@@ -574,6 +612,7 @@ const board = {
     g.closePath(); g.fill(); g.restore();
     this.side.forEach(s => this.drawBtn(s, s.col));
     this.small.forEach(s => this.drawBtn(s, s.col));
+    if (!this.compact) {
     // cogs with inertia and ratchet ticks
     const gHeld = [...this.held.values()].some(h => h.k === 'gear');
     if (!gHeld) { this.ga += this.gv; this.gv *= 0.975; if (Math.abs(this.gv) < 0.0004) this.gv = 0; }
@@ -611,6 +650,7 @@ const board = {
     g.stroke();
     g.beginPath(); g.arc(tp.x, tp.y, u * 0.035, 0, TAU); g.fillStyle = PACKS[this.pack].col; g.fill();
     g.beginPath(); g.arc(tp.x - u * 0.01, tp.y - u * 0.012, u * 0.011, 0, TAU); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill();
+    }
     // slider (long)
     const kx = sl.x0 + (sl.x1 - sl.x0) * sl.v, pc = PACKS[this.pack].col;
     g.lineCap = 'round';
@@ -1634,13 +1674,13 @@ const TEXTURES = [['glossy', 'Glossy'], ['fluffy', 'Fluffy'], ['clear', 'Clear']
 const slime = {
   id: 'slime', name: 'Slime', col: '#e879f9',
   hint: 'Push, swirl and poke. Make your own slime below.',
-  colour: '#e879f9', texture: 'glossy', mix: { glitter: true, beads: true, sprinkles: true },
+  colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
   nx: 0, ny: 0, cell: 30, gx0: 0, gy0: 0, back: 0.003, parts: [], pid: null, lastSq: 0,
   accent() { return this.colour; },
   actLabel() { return 'Make your slime'; },
   action() { openSlimeMaker(); },
-  save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix })); } catch (e) {} },
-  load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; } } catch (e) {} },
+  save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix, thick: this.thick })); } catch (e) {} },
+  load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; if (d.thick != null) this.thick = d.thick; } } catch (e) {} },
   init() {
     this.cell = Math.max(W, H) / 30;
     this.nx = Math.ceil(W / this.cell) + 3; this.ny = Math.ceil(H / this.cell) + 3;
@@ -1686,29 +1726,41 @@ const slime = {
     }
   },
   squish(p) { A.tone({ f: p * 0.7, to: p * 1.45, glide: 0.06, dur: 0.14, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 600, dur: 0.08, vol: 0.08 }); },
+  feel() {
+    // runny, gloopy, thick: how much it flows, how much it sticks to your finger, how fast it settles back
+    return [{ flow: 0.38, grab: 0.05, damp: 0.9, pull: 0.3, back: 0.003 }, { flow: 0.16, grab: 0.32, damp: 0.84, pull: 0.42, back: 0.0014 }, { flow: 0.07, grab: 0.5, damp: 0.76, pull: 0.5, back: 0.0006 }][this.thick];
+  },
+  visc() {
+    // patches of thicker and thinner slime so it isn't the same all over
+    if (this.vm && this.vm.length === this.dx.length) return this.vm;
+    const n = this.nx, m = this.vm = new Float32Array(this.dx.length), p1 = rand(0, 6), p2 = rand(0, 6), p3 = rand(0, 6);
+    for (let k = 0; k < m.length; k++) { const i = k % n, j = (k / n) | 0; m[k] = (Math.sin(i * 0.31 + p1) * Math.cos(j * 0.27 + p2) + Math.sin((i + j) * 0.17 + p3)) * 0.5; }
+    return m;
+  },
   down(P) {
-    if (this.pid !== null) return; this.pid = P.id;
-    this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
-    this.squish(rand(260, 380)); buzz(10);
+    if (this.pid !== null) return; this.pid = P.id; this.still = 0;
+    const F = this.feel();
+    this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1) * (0.5 + F.flow * 1.3); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
+    this.squish(rand(220, 340) - this.thick * 50); buzz(10);
   },
   move(P) {
     if (P.id !== this.pid) return;
-    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * 0.38; this.vy[k] += P.vy * w * 0.38; });
-    const sp = Math.hypot(P.vx, P.vy), now = performance.now();
-    if (sp > 3 && now - this.lastSq > 75) {
-      this.lastSq = now;
-      A.noise({ ft: 'lowpass', f: 250 + Math.min(900, sp * 30), dur: 0.1, vol: Math.min(0.16, sp * 0.008) });
-      if (Math.random() < 0.25) A.tone({ f: rand(180, 320), to: rand(400, 700), dur: 0.07, vol: 0.06 });
-      if (Math.random() < 0.3) buzz(4, false);
-    }
+    const F = this.feel(); this.still = 0;
+    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow; this.vy[k] += P.vy * w * F.flow; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; });
+    const sp = Math.hypot(P.vx, P.vy);
+    A.slime(sp, this.thick);
+    // the odd bubble pop, at random moments rather than a steady beat
+    if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
-  up(P) { if (P.id !== this.pid) return; this.pid = null; if (Math.random() < 0.5) this.squish(420); },
+  up(P) { if (P.id !== this.pid) return; this.pid = null; A.slimeStop(); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  leave() { A.slimeStop(); },
   step() {
-    const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, b = this.back;
+    const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, F = this.feel(), b = F.back, vm = this.visc();
+    if (this.pid !== null && ++this.still > 4) A.slime(0, this.thick);
     for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
-      const k = j * n + i;
+      const k = j * n + i, dm = clamp(F.damp - vm[k] * 0.07, 0.6, 0.95);
       const lx = (dx[k - 1] + dx[k + 1] + dx[k - n] + dx[k + n]) * 0.25 - dx[k], ly = (dy[k - 1] + dy[k + 1] + dy[k - n] + dy[k + n]) * 0.25 - dy[k];
-      vx[k] = (vx[k] + lx * 0.3 - dx[k] * b) * 0.9; vy[k] = (vy[k] + ly * 0.3 - dy[k] * b) * 0.9;
+      vx[k] = (vx[k] + lx * F.pull - dx[k] * b) * dm; vy[k] = (vy[k] + ly * F.pull - dy[k] * b) * dm;
     }
     for (let k = 0; k < dx.length; k++) { dx[k] += vx[k]; dy[k] += vy[k]; }
   },
@@ -1803,38 +1855,59 @@ const sand = {
     const offs = this.tool === 0 ? [0] : this.tool === 1 ? [-sp, 0, sp] : [-2 * sp, -sp, 0, sp, 2 * sp];
     offs.forEach(o => { const ox = nx * o, oy = ny * o; this.groove(c => { c.beginPath(); c.moveTo(x1 + ox, y1 + oy); c.lineTo(x2 + ox, y2 + oy); }, this.tool === 0 ? 0.04 : 0); });
   },
+  blob(r) {
+    const amp = [0, 0, rand(0.04, 0.14), rand(0.02, 0.09), rand(0.01, 0.05)], ph = amp.map(() => rand(0, TAU)), sq = rand(0.62, 0.95);
+    return a => { let k = 1; for (let i = 2; i < 5; i++) k += amp[i] * Math.cos(i * a + ph[i]); const rr4 = r * k; return [Math.cos(a) * rr4, Math.sin(a) * rr4 * sq]; };
+  },
   stone(px, py) {
-    const x = this.sx, r = R * rand(0.06, 0.1), sq = rand(0.7, 0.9), rot = rand(0, Math.PI);
-    for (let k = 1; k <= 3; k++) this.groove(c => { c.beginPath(); c.ellipse(px, py, r * 1.1 + k * R * 0.055, (r * sq) * 1.1 + k * R * 0.055, rot, 0, TAU); });
-    x.save(); x.translate(px, py); x.rotate(rot);
-    x.beginPath(); x.ellipse(r * 0.15, r * 0.25, r * 1.05, r * sq * 1.05, 0, 0, TAU); x.fillStyle = 'rgba(0,0,0,.45)'; x.fill();
-    const l = rand(30, 55), gr = x.createRadialGradient(-r * 0.4, -r * 0.4 * sq, r * 0.1, 0, 0, r * 1.1);
-    gr.addColorStop(0, `hsl(30,6%,${l + 25}%)`); gr.addColorStop(1, `hsl(30,6%,${l - 10}%)`);
-    x.beginPath(); x.ellipse(0, 0, r, r * sq, 0, 0, TAU); x.fillStyle = gr; x.fill();
+    const x = this.sx, r = R * rand(0.045, 0.11), rot = rand(0, Math.PI), shape = this.blob(r);
+    const path = (c, grow) => { c.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, [ux, uy] = shape(a), m = Math.hypot(ux, uy) || 1, e = grow / m; const qx = ux * (1 + e), qy = uy * (1 + e), cr = Math.cos(rot), sr = Math.sin(rot); const X = px + qx * cr - qy * sr, Y = py + qx * sr + qy * cr; i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.closePath(); };
+    const rings = [0, 1, 1, 2, 2, 2, 3][Math.floor(rand(0, 7))], gap = R * rand(0.045, 0.065);
+    for (let k = 1; k <= rings; k++) this.groove(c => path(c, r * 0.15 + k * gap));
+    const tones = [[30, 5], [210, 8], [25, 22], [40, 10], [0, 0], [200, 4]], tn = tones[Math.floor(rand(0, tones.length))], l = tn[0] === 0 && tn[1] === 0 ? rand(12, 22) : rand(32, 62);
+    x.save(); x.translate(r * 0.15, r * 0.22); path(x, 0); x.fillStyle = 'rgba(0,0,0,.45)'; x.filter = 'blur(2px)'; x.fill(); x.filter = 'none'; x.restore();
+    path(x, 0);
+    const gr = x.createRadialGradient(px - r * 0.4, py - r * 0.45, r * 0.05, px, py, r * 1.2);
+    gr.addColorStop(0, `hsl(${tn[0]},${tn[1]}%,${Math.min(88, l + 24)}%)`); gr.addColorStop(0.6, `hsl(${tn[0]},${tn[1]}%,${l}%)`); gr.addColorStop(1, `hsl(${tn[0]},${tn[1]}%,${Math.max(6, l - 18)}%)`);
+    x.fillStyle = gr; x.fill();
+    x.save(); x.clip();
+    for (let i = 0; i < r * 1.2; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.22)'; x.fillRect(px + rand(-r, r), py + rand(-r, r), rand(0.8, 2), rand(0.8, 2)); }
+    if (Math.random() < 0.3) { x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = Math.max(1, r * 0.06); x.beginPath(); x.moveTo(px - r, py + rand(-r, r) * 0.5); x.quadraticCurveTo(px, py + rand(-r, r) * 0.6, px + r, py + rand(-r, r) * 0.5); x.stroke(); }
     x.restore();
-    A.tone({ f: 110, to: 60, dur: 0.15, vol: 0.4 }); A.noise({ ft: 'lowpass', f: 700, dur: 0.12, vol: 0.3 }); buzz(18);
+    A.tone({ f: rand(90, 130), to: 60, dur: 0.15, vol: 0.4 }); A.noise({ ft: 'lowpass', f: 700, dur: 0.12, vol: 0.3 }); buzz(18);
   },
   shell(px, py) {
-    const x = this.sx, s = R * rand(0.06, 0.09), rot = rand(-0.8, 0.8), hue = [20, 35, 345, 45, 15][Math.floor(rand(0, 5))];
+    const x = this.sx, s = R * rand(0.08, 0.12), rot = rand(-0.9, 0.9), hue = [18, 32, 350, 42, 10, 28][Math.floor(rand(0, 6))], kind = Math.random();
     x.save(); x.translate(px, py); x.rotate(rot);
-    if (Math.random() < 0.6) {
-      // scallop
-      x.beginPath(); x.moveTo(0, s * 0.55);
-      for (let k = 0; k <= 10; k++) { const a = -2.2 + k / 10 * 1.24 - 0.45, a2 = a + 0.062; x.quadraticCurveTo(Math.cos(a2) * s * 1.12, Math.sin(a2) * s * 1.12, Math.cos(a + 0.124) * s, Math.sin(a + 0.124) * s); }
-      x.closePath();
-      x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 3;
-      const gr = x.createLinearGradient(0, -s, 0, s * 0.6); gr.addColorStop(0, `hsl(${hue},70%,82%)`); gr.addColorStop(1, `hsl(${hue},55%,62%)`);
+    x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; x.shadowOffsetX = 2; x.shadowOffsetY = 3;
+    if (kind < 0.55) {
+      // scallop: a fan of ribs from the hinge, with a scalloped edge and little ears
+      const hy = s * 0.5, n = 16, cy0 = -s * 0.1, rc = s * 0.62, th0 = Math.PI - 0.3, th1 = TAU + 0.3, ang = i => th0 + i / n * (th1 - th0);
+      x.beginPath(); x.moveTo(-s * 0.36, hy); x.lineTo(-s * 0.34, hy - s * 0.2); x.lineTo(-s * 0.14, hy - s * 0.17);
+      for (let i = 0; i <= n; i++) {
+        const a = ang(i), ex = Math.cos(a) * rc, ey = cy0 + Math.sin(a) * rc;
+        if (i === 0) x.lineTo(ex, ey);
+        else { const am = ang(i - 0.5); x.quadraticCurveTo(Math.cos(am) * rc * 1.09, cy0 + Math.sin(am) * rc * 1.09, ex, ey); }
+      }
+      x.lineTo(s * 0.14, hy - s * 0.17); x.lineTo(s * 0.34, hy - s * 0.2); x.lineTo(s * 0.36, hy); x.closePath();
+      x.fillStyle = `hsl(${hue},62%,72%)`; x.fill(); x.shadowColor = 'transparent';
+      x.save(); x.clip();
+      for (let i = 0; i < n; i++) { if (i % 2) continue; const e0 = [Math.cos(ang(i)) * rc, cy0 + Math.sin(ang(i)) * rc], e1 = [Math.cos(ang(i + 1)) * rc, cy0 + Math.sin(ang(i + 1)) * rc]; x.beginPath(); x.moveTo(0, hy); x.lineTo(e0[0] * 1.6, hy + (e0[1] - hy) * 1.6); x.lineTo(e1[0] * 1.6, hy + (e1[1] - hy) * 1.6); x.closePath(); x.fillStyle = `hsla(${hue},70%,86%,.55)`; x.fill(); }
+      for (let k = 1; k < 5; k++) { x.beginPath(); x.arc(0, hy, s * 0.24 * k, -Math.PI, 0); x.strokeStyle = `hsla(${hue},45%,42%,.18)`; x.lineWidth = 1; x.stroke(); }
+      const sh = x.createLinearGradient(0, hy - s, 0, hy); sh.addColorStop(0, 'rgba(255,255,255,.12)'); sh.addColorStop(1, `hsla(${hue},50%,30%,.35)`); x.fillStyle = sh; x.fillRect(-s * 1.3, hy - s * 1.3, s * 2.6, s * 1.4);
+      x.restore();
+    } else if (kind < 0.82) {
+      // spiral snail shell
+      const gr = x.createRadialGradient(-s * 0.3, -s * 0.3, s * 0.1, 0, 0, s); gr.addColorStop(0, `hsl(${hue},55%,88%)`); gr.addColorStop(1, `hsl(${hue},45%,55%)`);
+      x.beginPath(); for (let t = 0; t <= TAU; t += 0.1) { const r2 = s * 0.78 * (1 + 0.08 * Math.sin(t)); x.lineTo(Math.cos(t) * r2, Math.sin(t) * r2 * 0.92); } x.closePath();
       x.fillStyle = gr; x.fill(); x.shadowColor = 'transparent';
-      x.strokeStyle = `hsla(${hue},50%,40%,.5)`; x.lineWidth = 1;
-      for (let k = 0; k <= 8; k++) { const a = -2.65 + k / 8 * 1.18 * 1.05; x.beginPath(); x.moveTo(0, s * 0.5); x.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95); x.stroke(); }
-      x.fillStyle = `hsl(${hue},55%,66%)`; x.fillRect(-s * 0.32, s * 0.38, s * 0.64, s * 0.22);
+      x.beginPath(); for (let t = 0; t < 4.2 * Math.PI; t += 0.08) { const r2 = s * 0.74 * Math.pow(1 - t / (4.5 * Math.PI), 1.3); x.lineTo(Math.cos(t + 1) * r2, Math.sin(t + 1) * r2 * 0.92); }
+      x.strokeStyle = `hsla(${hue},50%,32%,.7)`; x.lineWidth = Math.max(1.2, s * 0.08); x.stroke();
     } else {
-      // spiral shell
-      x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 3;
-      const gr = x.createRadialGradient(-s * 0.3, -s * 0.3, s * 0.1, 0, 0, s); gr.addColorStop(0, `hsl(${hue},60%,88%)`); gr.addColorStop(1, `hsl(${hue},50%,58%)`);
-      x.beginPath(); x.arc(0, 0, s * 0.8, 0, TAU); x.fillStyle = gr; x.fill(); x.shadowColor = 'transparent';
-      x.beginPath(); for (let t = 0; t < 4.2 * Math.PI; t += 0.1) { const r2 = s * 0.78 * (1 - t / (4.4 * Math.PI)); x.lineTo(Math.cos(t) * r2, Math.sin(t) * r2); }
-      x.strokeStyle = `hsla(${hue},55%,35%,.7)`; x.lineWidth = Math.max(1.2, s * 0.07); x.stroke();
+      // little starfish
+      x.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, r2 = i % 2 ? s * 0.42 : s * 1.0; const am = a - TAU / 20; x.quadraticCurveTo(Math.cos(am) * s * 0.55, Math.sin(am) * s * 0.55, Math.cos(a) * r2, Math.sin(a) * r2); } x.closePath();
+      x.fillStyle = `hsl(${[14, 28, 340][Math.floor(rand(0, 3))]},75%,58%)`; x.fill(); x.shadowColor = 'transparent'; x.clip();
+      for (let i = 0; i < 24; i++) { const a = rand(0, TAU), d = rand(0, s * 0.7); x.fillStyle = 'rgba(255,240,220,.55)'; x.beginPath(); x.arc(Math.cos(a) * d, Math.sin(a) * d, Math.max(0.8, s * 0.04), 0, TAU); x.fill(); }
     }
     x.restore();
     A.tone({ f: rand(1800, 2600), dur: 0.25, vol: 0.08 }); A.tone({ f: rand(2800, 3400), dur: 0.15, vol: 0.04, at: 0.03 }); buzz(10);
@@ -1856,14 +1929,14 @@ const sand = {
 /* ================= MODE 10: MARBLES ================= */
 const marble = {
   id: 'marble', name: 'Marbles', col: '#34d399',
-  hint: 'Tilt your phone or drag to roll. Add more marbles below.',
+  hint: 'Drag to roll, or turn tilt on and tip the screen.',
   balls: [], tx: 0, ty: 0.15, hasTilt: false, rip: [], pid: null, grab: null,
   buttons() {
     return [
       { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } },
       { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } },
-      { label: 'Level tilt', fn: () => { levelTilt(); flashMsg('Tilt levelled to how you are holding it.'); buzz(8); } }
-    ];
+      { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
+    ].concat(tiltOn ? [{ label: 'Level tilt', fn: () => { levelTilt(); flashMsg('Tilt levelled to how you are holding it.'); buzz(8); } }] : []);
   },
   addBall(x, y) {
     const n = this.balls.length;
@@ -1969,7 +2042,7 @@ cv.addEventListener('pointermove', e => {
 });
 const end = e => { const P = ptrs.get(e.pointerId); if (!P) return; ptrs.delete(e.pointerId); cur.up && cur.up(P); };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, end));
-document.addEventListener('visibilitychange', () => { if (document.hidden) A.sandStop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { A.sandStop(); A.slimeStop(); } });
 
 const hintEl = $('#hint'), btnsEl = $('#btns'), tiltBtn = $('#tiltBtn'), dock = $('#dock'), root = document.documentElement;
 function accent() { root.style.setProperty('--acc', cur.accent ? cur.accent() : cur.col); }
@@ -2002,7 +2075,7 @@ function setMode(m) {
   if (cur === m) return;
   cur.leave && cur.leave();
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
-  ptrs.clear(); A.sandStop();
+  ptrs.clear(); A.sandStop(); A.slimeStop();
   cur = m; hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
   gbar.hidden = m !== glow; if (m === glow) { buildGbar(); placeGbar(); }
   if (m === marble) levelTilt();
@@ -2016,26 +2089,31 @@ function screenAngle() { const a = (screen.orientation && typeof screen.orientat
 function levelTilt() { tiltZero = null; }
 addEventListener('orientationchange', levelTilt);
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', levelTilt);
+let tiltOn = false, tiltGranted = false;
+function tiltOff() { tiltOn = false; marble.hasTilt = false; marble.tx = 0; marble.ty = 0.15; pip.tlx = pip.tly = 0; }
 function onOri(e) {
-  if (e.gamma == null || e.beta == null) return;
+  if (!tiltOn || e.gamma == null || e.beta == null) return;
   marble.hasTilt = true;
   const ang = screenAngle();
   let x = e.gamma, y = e.beta;
   if (ang === 90) { x = e.beta; y = -e.gamma; } else if (ang === 270) { x = -e.beta; y = e.gamma; } else if (ang === 180) { x = -e.gamma; y = -e.beta; }
   if (!tiltZero) tiltZero = { x, y };
   const gx = clamp(x - tiltZero.x, -40, 40) / 40, gy = clamp(y - tiltZero.y, -40, 40) / 40;
-  marble.tx = gx * 0.65; marble.ty = gy * 0.65;
+  marble.tx += (gx * 0.65 - marble.tx) * 0.35; marble.ty += (gy * 0.65 - marble.ty) * 0.35;
   if (cur === pip && pip.pid === null) { pip.tlx = gx * R * 0.1; pip.tly = gy * R * 0.08; }
 }
 const needPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
-if (!needPerm && 'DeviceOrientationEvent' in window) addEventListener('deviceorientation', onOri);
-let tiltAsked = false;
-function tiltUI() { tiltBtn.hidden = !(needPerm && !tiltAsked && (cur === marble || cur === pip)); }
-tiltBtn.addEventListener('click', async () => {
-  tiltAsked = true;
-  try { if ((await DeviceOrientationEvent.requestPermission()) === 'granted') addEventListener('deviceorientation', onOri); } catch (e) {}
-  tiltUI();
-});
+if (!needPerm && 'DeviceOrientationEvent' in window) { tiltGranted = true; tiltOn = true; addEventListener('deviceorientation', onOri); }
+async function askTilt() {
+  if (!tiltGranted) {
+    try { if ((await DeviceOrientationEvent.requestPermission()) === 'granted') { tiltGranted = true; addEventListener('deviceorientation', onOri); } } catch (e) {}
+    if (!tiltGranted) { flashMsg('Tilt was not allowed. You can still drag the marbles.'); return; }
+  }
+  tiltOn = true; levelTilt(); flashMsg('Tilt is on. Lock rotation in Control Centre so the screen stays still.');
+}
+function toggleTilt() { if (tiltOn) { tiltOff(); flashMsg('Tilt is off. Drag to roll.'); } else return askTilt(); }
+function tiltUI() { tiltBtn.hidden = !(cur === pip && !tiltOn && 'DeviceOrientationEvent' in window); }
+tiltBtn.addEventListener('click', async () => { await askTilt(); tiltUI(); });
 
 // header buttons
 const bSound = $('#bSound'), bBuzz = $('#bBuzz'), bWatch = $('#bWatch');
@@ -2048,8 +2126,13 @@ bBuzz.addEventListener('click', () => {
   hapOn = !hapOn; bBuzz.classList.toggle('off', !hapOn); $('#lBuzz').textContent = hapOn ? 'Buzz' : 'Still';
   if (hapOn) buzz(14);
 });
+const NOT_ON_WATCH = ['glow'];
 bWatch.addEventListener('click', () => {
   const w = shell.classList.toggle('watch'); bWatch.classList.toggle('lit', w); $('#lWatch').textContent = w ? 'Phone' : 'Watch'; buzz(12);
+  dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
+  if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
+  gbar.hidden = cur !== glow;
+  board.init();
 });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
@@ -2177,6 +2260,7 @@ function refreshSlime() {
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = slime.colour; ci.setAttribute('aria-label', 'Pick any colour'); ci.style.cssText = 'width:60px;height:60px;margin:-8px;border:0;padding:0;background:none';
   ci.addEventListener('input', () => { slime.colour = ci.value; accent(); slime.save(); });
   cl.appendChild(ci); cEl.appendChild(cl);
+  optRow($('#sThick'), ['Runny', 'Gloopy', 'Thick'], (it, i) => i === slime.thick, (it, i) => { slime.thick = i; slime.squish(300 - i * 60); slime.save(); }, refreshSlime);
   optRow($('#sTexture'), TEXTURES, it => it[0] === slime.texture, it => { slime.texture = it[0]; slime.squish(300); }, refreshSlime);
   optRow($('#sMix'), MIXINS, it => !!slime.mix[it[0]], it => { slime.mix[it[0]] = !slime.mix[it[0]]; slime.makeParts(); A.tone({ f: 600, to: 1000, dur: 0.08, vol: 0.1 }); }, refreshSlime);
   accent(); slime.save();
