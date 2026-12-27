@@ -78,9 +78,11 @@ nav{width:100%;max-width:900px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
-#designer,#slimeMaker,#picker,#glowSet{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-#designer .card,#slimeMaker .card,#picker .card,#glowSet .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#designer,#slimeMaker,#picker,#glowSet,#tray{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
+#tray{background:none}
+#tray .sw,#tray .swc{width:48px;height:48px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f5f3ff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent)}
@@ -130,7 +132,7 @@ nav{width:100%;max-width:900px;z-index:3}
     <ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has eleven designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror and replay. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror and replay. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat and name. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
       <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
@@ -167,6 +169,13 @@ nav{width:100%;max-width:900px;z-index:3}
     <div class="lbl">Thickness</div><div class="opts" id="sThick"></div>
     <div class="lbl">Mix-ins (choose as many as you like)</div><div class="opts" id="sMix"></div>
     <div class="drow"><button class="act" id="sFlat">Fresh slime</button><button class="act" id="sDone">Done</button></div>
+  </div>
+</div>
+<div class="sheet" id="tray" hidden>
+  <div class="card" role="dialog" aria-labelledby="trTitle">
+    <h2 id="trTitle"></h2><p class="sub" id="trSub"></p>
+    <div class="opts" id="trCols"></div>
+    <div class="drow"><button class="act" id="trBack">Put it back</button><button class="act" id="trDone">Done</button></div>
   </div>
 </div>
 <div class="sheet" id="designer" hidden>
@@ -1780,42 +1789,119 @@ const slime = {
   colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
   nx: 0, ny: 0, cell: 30, gx0: 0, gy0: 0, back: 0.003, parts: [], pid: null, lastSq: 0,
   accent() { return this.colour; },
-  buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour', fn: () => this.pour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
-  stretchy: true, strand: null, pourI: 0,
-  pour() {
-    const cols = SL_SWATCHES.filter(c => c !== this.colour), hex = cols[this.pourI++ % cols.length];
-    const v = parseInt(hex.slice(1), 16), cr = v >> 16, cg = (v >> 8) & 255, cb = v & 255;
-    const n = this.nx, ci = rand(n * 0.3, n * 0.7), cj = rand(this.ny * 0.3, this.ny * 0.7), sig = 3.6;
-    for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
-      const w = Math.exp(-((i - ci) ** 2 + (j - cj) ** 2) / (2 * sig * sig)); if (w < 0.02) continue;
-      const k = j * n + i, a0 = this.da[k], add = w * 0.95, na = Math.min(1, a0 + add), f = add / (na || 1);
-      this.dr[k] += (cr - this.dr[k]) * f; this.dg[k] += (cg - this.dg[k]) * f; this.db[k] += (cb - this.db[k]) * f; this.da[k] = na;
+  buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour  ›', fn: () => openPour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
+  stretchy: true, strand: null, pull: [], pourCol: '#ef4444',
+  // Fine layer: how thick the slime is at every spot, plus streaks and poured colour. Everything you see is lit from this one surface.
+  makeFine() {
+    const cf = this.cf = Math.max(W, H) / (this.fineN || 230), n = this.fw = Math.ceil(W / cf) + 1, m = this.fh = Math.ceil(H / cf) + 1, N = n * m, F = () => new Float32Array(N);
+    this.H = F().fill(1); this.N = F(); this.N0 = F(); this.E = F(); this.cr = F(); this.cg = F(); this.cb = F(); this.ca = F();
+    this.S = F(); this.T = F(); this.tmp = Array.from({ length: 7 }, F);
+    // soft lumpy noise that turns into streaks when it is stretched
+    [[7, 0.6], [3.4, 0.4]].forEach(([sz, amp]) => {
+      const gw = Math.ceil(n / sz) + 2, gh = Math.ceil(m / sz) + 2, v = Array.from({ length: gw * gh }, () => rand(-1, 1)), e = t => t * t * (3 - 2 * t);
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+        const x = i / sz, y = j / sz, a = x | 0, b = y | 0, fx = e(x - a), fy = e(y - b), k = b * gw + a;
+        this.N0[j * n + i] += amp * ((v[k] * (1 - fx) + v[k + 1] * fx) * (1 - fy) + (v[k + gw] * (1 - fx) + v[k + gw + 1] * fx) * fy);
+      }
+    });
+    this.N.set(this.N0);
+    // where each fine column and row sits on the springy grid
+    this.ci = new Int16Array(n); this.cfx = new Float32Array(n); this.cj = new Int16Array(m); this.cfy = new Float32Array(m);
+    for (let i = 0; i < n; i++) { const u = clamp((-OX + (i + 0.5) * cf - this.gx0) / this.cell, 0, this.nx - 1.001); this.ci[i] = u | 0; this.cfx[i] = u - (u | 0); }
+    for (let j = 0; j < m; j++) { const u = clamp((-OY + (j + 0.5) * cf - this.gy0) / this.cell, 0, this.ny - 1.001); this.cj[j] = u | 0; this.cfy[j] = u - (u | 0); }
+    this.strand = null; this.pull = []; this.lastF = null;
+  },
+  fields() { return [this.H, this.N, this.E, this.cr, this.cg, this.cb, this.ca]; },
+  pour(hex) {
+    const v = parseInt(hex.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255], n = this.fw, m = this.fh;
+    // land it in the part of the slime you can see above the colour tray
+    const ci = rand(n * 0.25, n * 0.75), cj = rand(m * 0.2, m * 0.5), rad = R * rand(0.24, 0.32) / this.cf, a1 = rand(0, TAU), a2 = rand(0, TAU);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const x = i - ci, y = j - cj, th = Math.atan2(y, x), q = Math.hypot(x, y) / (rad * (1 + 0.16 * Math.sin(th * 3 + a1) + 0.09 * Math.sin(th * 5 + a2))); if (q > 1.15) continue;
+      const e = clamp((1.15 - q) / 0.3, 0, 1), w = e * e * (3 - 2 * e), k = j * n + i;
+      this.cr[k] += (c[0] - this.cr[k]) * w; this.cg[k] += (c[1] - this.cg[k]) * w; this.cb[k] += (c[2] - this.cb[k]) * w; this.ca[k] += (1 - this.ca[k]) * w;
+      this.H[k] = Math.min(2.2, this.H[k] + w * 0.7);
     }
     A.tone({ f: 220, to: 90, dur: 0.35, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 500, dur: 0.3, vol: 0.12 }); A.tone({ f: 180, to: 420, glide: 0.06, dur: 0.12, vol: 0.08, at: 0.25 }); buzz(14);
     flashMsg('Swirl it in!');
   },
-  advect() {
-    const n = this.nx, ny = this.ny, c = this.cell, N = n * ny;
-    if (!this.t4) this.t4 = [0, 1, 2, 3].map(() => new Float32Array(N));
-    const src = [this.dr, this.dg, this.db, this.da], tmp = this.t4;
-    for (let q = 0; q < 4; q++) tmp[q].set(src[q]);
-    for (let j = 1; j < ny - 1; j++) for (let i = 1; i < n - 1; i++) {
-      const k = j * n + i, sx = clamp(i - (this.vx[k] + this.fx[k]) / c, 0, n - 1.001), sy = clamp(j - (this.vy[k] + this.fy[k]) / c, 0, ny - 1.001);
-      const i0 = sx | 0, j0 = sy | 0, ax = sx - i0, ay = sy - j0, k0 = j0 * n + i0, k1 = k0 + 1, k2 = k0 + n, k3 = k2 + 1;
-      for (let q = 0; q < 4; q++) { const T = tmp[q]; src[q][k] = (T[k0] * (1 - ax) + T[k1] * ax) * (1 - ay) + (T[k2] * (1 - ax) + T[k3] * ax) * ay; }
+  // drag the slime under the finger along with it: it bunches up in front and thins out behind
+  sweep(x0, y0, x1, y1) {
+    const cf = this.cf, n = this.fw, m = this.fh, len = Math.hypot(x1 - x0, y1 - y0); if (len < 0.3) return;
+    const rad = R * (this.stretchy ? 0.24 : 0.34), steps = Math.min(8, Math.ceil(len / (rad * 0.3))), grip = this.stretchy ? 0.94 : [0.55, 0.7, 0.8][this.thick];
+    const vx = (x1 - x0) / steps / cf, vy = (y1 - y0) / steps / cf, rr2 = rad / cf, r2 = rr2 * rr2, src = this.fields(), tmp = this.tmp, Hh = this.H, E = this.E, ex = len / steps / rad * 1.5;
+    const pvx = (x1 - x0) / steps, pvy = (y1 - y0) / steps;
+    this.parts.forEach(p => { for (let s = 0; s < steps; s++) { const f = (s + 0.5) / steps, a = p.sx + p.ox - x0 - (x1 - x0) * f, b = p.sy + p.oy - y0 - (y1 - y0) * f, q = (a * a + b * b) / (rad * rad); if (q < 1) { const w = (1 - q) * (1 - q) * grip; p.ox += pvx * w; p.oy += pvy * w; } } });
+    for (let s = 0; s < steps; s++) {
+      const f = (s + 1) / steps, cx = (x0 + (x1 - x0) * f + OX) / cf - 0.5, cy = (y0 + (y1 - y0) * f + OY) / cf - 0.5;
+      const i0 = Math.max(0, Math.floor(cx - rr2)), i1 = Math.min(n - 1, Math.ceil(cx + rr2)), j0 = Math.max(0, Math.floor(cy - rr2)), j1 = Math.min(m - 1, Math.ceil(cy + rr2)); if (i1 < i0 || j1 < j0) continue;
+      const pad = Math.ceil(Math.max(Math.abs(vx), Math.abs(vy))) + 2;
+      for (let j = Math.max(0, j0 - pad); j <= Math.min(m - 1, j1 + pad); j++) { const a = j * n + Math.max(0, i0 - pad), b = j * n + Math.min(n - 1, i1 + pad) + 1; for (let q = 0; q < 7; q++) tmp[q].set(src[q].subarray(a, b), a); }
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const ax = i - cx, ay = j - cy, q2 = (ax * ax + ay * ay) / r2; if (q2 >= 1) continue;
+        const o = 1 - q2, w = o * o * grip, sx = clamp(i - vx * w, 0, n - 1.001), sy = clamp(j - vy * w, 0, m - 1.001), a = sx | 0, b = sy | 0, fx = sx - a, fy = sy - b, k0 = b * n + a, k = j * n + i;
+        const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+        for (let q = 0; q < 7; q++) { const T = tmp[q]; src[q][k] = T[k0] * w0 + T[k0 + 1] * w1 + T[k0 + n] * w2 + T[k0 + n + 1] * w3; }
+        const div = -4 * o * grip * (ax * vx + ay * vy) / r2;
+        Hh[k] = clamp(Hh[k] * (1 - clamp(div * 0.55, -0.3, 0.3)), 0.3, 2);
+        E[k] = Math.min(1, E[k] + ex * w * 0.5);
+      }
     }
-    this.fx.fill(0); this.fy.fill(0);
   },
-  save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix, thick: this.thick })); } catch (e) {} },
-  load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; if (d.thick != null) this.thick = d.thick; } } catch (e) {} },
+  // carry the fine layer along when the slime springs and wobbles
+  carry() {
+    const n = this.fw, m = this.fh, cf = this.cf, nx = this.nx, vx = this.vx, vy = this.vy;
+    let mx = 0; for (let k = 0; k < vx.length; k++) { const a = Math.abs(vx[k]) + Math.abs(vy[k]); if (a > mx) mx = a; }
+    if (mx < 0.25) return;
+    const src = this.fields(), tmp = this.tmp; for (let q = 0; q < 7; q++) tmp[q].set(src[q]);
+    for (let j = 0; j < m; j++) { const cj = this.cj[j] * nx, fy = this.cfy[j]; for (let i = 0; i < n; i++) {
+      const c = cj + this.ci[i], fx = this.cfx[i];
+      const u = (vx[c] * (1 - fx) + vx[c + 1] * fx) * (1 - fy) + (vx[c + nx] * (1 - fx) + vx[c + nx + 1] * fx) * fy, v = (vy[c] * (1 - fx) + vy[c + 1] * fx) * (1 - fy) + (vy[c + nx] * (1 - fx) + vy[c + nx + 1] * fx) * fy;
+      if (Math.abs(u) + Math.abs(v) < 0.2) continue;
+      const sx = clamp(i - u / cf, 0, n - 1.001), sy = clamp(j - v / cf, 0, m - 1.001), a = sx | 0, b = sy | 0, gx = sx - a, gy = sy - b, k0 = b * n + a, k = j * n + i;
+      const w0 = (1 - gx) * (1 - gy), w1 = gx * (1 - gy), w2 = (1 - gx) * gy, w3 = gx * gy;
+      for (let q = 0; q < 7; q++) { const T = tmp[q]; src[q][k] = T[k0] * w0 + T[k0 + 1] * w1 + T[k0 + n] * w2 + T[k0 + n + 1] * w3; }
+    } }
+  },
+  // raise one pulled band of slime in the surface: wide where it leaves the slime, thin in the middle
+  band(ax, ay, mx, my, x, y, wA, wM, wB, amp) {
+    const cf = this.cf, n = this.fw, m = this.fh, S = this.S, L = Math.hypot(x - ax, y - ay); if (L < cf) return;
+    const segs = 18, rise = clamp(L / (R * 0.3), 0, 1);
+    let px = ax, py = ay;
+    for (let s = 1; s <= segs; s++) {
+      const t = s / segs, o = 1 - t, qx = o * o * ax + 2 * o * t * mx + t * t * x, qy = o * o * ay + 2 * o * t * my + t * t * y, dx = qx - px, dy = qy - py, l2 = dx * dx + dy * dy || 1;
+      const W1 = Math.max(wA, wB) * 1.05, bx0 = Math.max(0, Math.floor((Math.min(px, qx) - W1 + OX) / cf)), bx1 = Math.min(n - 1, Math.ceil((Math.max(px, qx) + W1 + OX) / cf)), by0 = Math.max(0, Math.floor((Math.min(py, qy) - W1 + OY) / cf)), by1 = Math.min(m - 1, Math.ceil((Math.max(py, qy) + W1 + OY) / cf));
+      for (let j = by0; j <= by1; j++) for (let i = bx0; i <= bx1; i++) {
+        const X = -OX + (i + 0.5) * cf - px, Y = -OY + (j + 0.5) * cf - py, u = clamp((X * dx + Y * dy) / l2, 0, 1), d2 = (X - dx * u) ** 2 + (Y - dy * u) ** 2, tt = (s - 1 + u) / segs;
+        const ea = (1 - tt) ** 4, eb = tt ** 5, w = wM + (wA - wM) * ea + (wB - wM) * eb, q = d2 / (w * w); if (q >= 1) continue;
+        const h = amp * rise * (1 - q) * (1 - q) * Math.min(1, 0.1 + tt * 3.2), k = j * n + i; if (h > S[k]) S[k] = h;
+      }
+      px = qx; py = qy;
+    }
+  },
+  raise() {
+    this.S.fill(0);
+    const st = this.strand;
+    if (st && st.on) {
+      st.mx += ((st.ax + st.x) / 2 - st.mx) * 0.22; st.my += ((st.ay + st.y) / 2 - st.my) * 0.22;
+      const L = Math.hypot(st.x - st.ax, st.y - st.ay), f = clamp(L / st.max, 0, 1);
+      this.band(st.ax, st.ay, st.mx, st.my, st.x, st.y, R * (0.2 - f * 0.05), R * (0.1 - f * 0.068), R * (0.12 - f * 0.03), 0.95 - f * 0.25);
+      st.webs.forEach(w => { if (f < w.brk) { const g2 = f / w.brk; this.band(st.ax + w.x, st.ay + w.y, (st.ax + w.x + st.x) / 2 * 0.6 + st.mx * 0.4, (st.ay + w.y + st.y) / 2 * 0.6 + st.my * 0.4, st.x, st.y, R * 0.11, R * (0.045 - g2 * 0.026), R * 0.07, 0.6 - g2 * 0.2); } });
+    }
+    // torn ends spring back and sink into the slime
+    this.pull = this.pull.filter(p => (p.t -= p.sp) > 0);
+    this.pull.forEach(p => { const e = p.t * p.t * (1 + 0.25 * Math.sin(p.t * 14)), x = p.ax + (p.x - p.ax) * e, y = p.ay + (p.y - p.ay) * e; this.band(p.ax, p.ay, (p.ax + x) / 2, (p.ay + y) / 2, x, y, p.w * 2.4, p.w * (1.3 - p.t * 0.6), p.w * 0.6, 0.6 * Math.min(1, p.t * 1.3)); });
+  },
+  save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix, thick: this.thick, pourCol: this.pourCol })); } catch (e) {} },
+  load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; if (d.thick != null) this.thick = d.thick; this.pourCol = d.pourCol || this.pourCol; } } catch (e) {} },
   init() {
     this.cell = Math.max(W, H) / 30;
     this.nx = Math.ceil(W / this.cell) + 3; this.ny = Math.ceil(H / this.cell) + 3;
     const N = this.nx * this.ny;
     this.dx = new Float32Array(N); this.dy = new Float32Array(N); this.vx = new Float32Array(N); this.vy = new Float32Array(N);
-    this.fx = new Float32Array(N); this.fy = new Float32Array(N); this.dr = new Float32Array(N); this.dg = new Float32Array(N); this.db = new Float32Array(N); this.da = new Float32Array(N); this.t4 = null; this.vm = null;
+    this.vm = null;
     this.gx0 = -OX - this.cell; this.gy0 = -OY - this.cell;
-    this.makeParts(); this.folds();
+    this.makeFine(); this.makeParts(); this.folds();
   },
   folds() {
     // start with some swirls in it so it looks like slime straight away
@@ -1828,10 +1914,10 @@ const slime = {
       }
     }
   },
-  flatten() { [this.dx, this.dy, this.vx, this.vy, this.da].forEach(a => a && a.fill(0)); },
+  flatten() { [this.dx, this.dy, this.vx, this.vy].forEach(a => a && a.fill(0)); this.makeFine(); },
   makeParts() {
     this.parts = [];
-    const area = (W * H) / (390 * 700), add = (kind, n) => { for (let k = 0; k < Math.round(n * area); k++) this.parts.push({ kind, gx: rand(1.2, this.nx - 2.2), gy: rand(1.2, this.ny - 2.2), rot: rand(0, TAU), h: rand(0, 360), s: rand(0.7, 1.3), ph: rand(0, TAU) }); };
+    const area = (W * H) / (390 * 700), add = (kind, n) => { for (let k = 0; k < Math.round(n * area); k++) this.parts.push({ kind, gx: rand(1.2, this.nx - 2.2), gy: rand(1.2, this.ny - 2.2), rot: rand(0, TAU), h: rand(0, 360), s: rand(0.7, 1.3), ph: rand(0, TAU), ox: 0, oy: 0, sx: 1e6, sy: 1e6 }); };
     if (this.mix.beads) add('beads', 40);
     if (this.mix.glitter) add('glitter', 170);
     if (this.mix.sprinkles) add('sprinkles', 70);
@@ -1870,28 +1956,41 @@ const slime = {
     const F = this.feel();
     this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1) * (0.5 + F.flow * 1.3); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
     this.squish(rand(220, 340) - this.thick * 50); buzz(10);
-    if (this.stretchy) this.strand = { ax: P.x, ay: P.y, x: P.x, y: P.y, on: true, back: 0 };
+    this.lastF = { x: P.x, y: P.y, tx: P.x, ty: P.y };
+    this.strand = this.stretchy ? this.grab(P) : null;
   },
-  snap(st) {
-    st.on = false; this.recoil = { ax: st.ax, ay: st.ay, x: st.x, y: st.y, t: 1 };
-    const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: 0.12 }); buzz(12);
+  grab(P) {
+    // each pull has a main band and a few thin webs that let go one by one
+    const a0 = rand(0, TAU);
+    return { ax: P.x, ay: P.y, mx: P.x, my: P.y, x: P.x, y: P.y, on: true, max: R * (0.55 + this.thick * 0.2) * rand(0.9, 1.15), webs: [0, 1, 2, 3].map(i => { const a = a0 + i * TAU / 4 + rand(-0.5, 0.5), r = R * rand(0.13, 0.24); return { x: Math.cos(a) * r, y: Math.sin(a) * r, brk: rand(0.45, 0.95), gone: false }; }) };
+  },
+  snap(st, broke) {
+    st.on = false;
+    const dx = st.x - st.ax, dy = st.y - st.ay, L = Math.hypot(dx, dy) || 1, w = R * 0.07;
+    if (broke) { this.pull.push({ ax: st.ax, ay: st.ay, x: st.ax + dx * 0.55, y: st.ay + dy * 0.55, t: 1, sp: 0.05, w }, { ax: st.x, ay: st.y, x: st.x - dx * 0.4, y: st.y - dy * 0.4, t: 1, sp: 0.08, w: w * 0.8 }); }
+    else this.pull.push({ ax: st.ax, ay: st.ay, x: st.x, y: st.y, t: 1, sp: 0.045, w });
+    // the stretched slime itself pings back towards where it came from
+    const kick = Math.min(L, R * 0.8) * 0.085; [0.35, 0.7].forEach(f => this.forNear(st.ax + dx * f, st.ay + dy * f, R * 0.38, (k, a, b, d, q) => { this.vx[k] -= dx / L * kick * q * q; this.vy[k] -= dy / L * kick * q * q; }));
+    const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: broke ? 0.14 : 0.08 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: broke ? 0.12 : 0.06 }); if (broke) buzz(12);
   },
   move(P) {
     if (P.id !== this.pid) return;
     const F = this.feel(); this.still = 0;
-    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow; this.vy[k] += P.vy * w * F.flow; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; this.fx[k] += P.vx * w * (F.grab + 0.25); this.fy[k] += P.vy * w * (F.grab + 0.25); });
+    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow * 0.6; this.vy[k] += P.vy * w * F.flow * 0.6; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; });
+    if (this.lastF) { this.lastF.tx = P.x; this.lastF.ty = P.y; }
     const st = this.strand;
     if (st && st.on) {
-      st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay), Lmax = R * (0.35 + this.thick * 0.18);
-      if (L > Lmax) { this.snap(st); this.strand = { ax: P.x, ay: P.y, x: P.x, y: P.y, on: true, back: 0 }; }
+      st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
+      st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; this.pull.push({ ax: st.ax + w.x, ay: st.ay + w.y, x: st.ax + w.x * 0.5 + (P.x - st.ax) * 0.45, y: st.ay + w.y * 0.5 + (P.y - st.ay) * 0.45, t: 1, sp: 0.09, w: R * 0.04 }); const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
+      if (L > st.max) { this.snap(st, true); this.strand = this.grab(P); }
     }
     const sp = Math.hypot(P.vx, P.vy);
     A.slime(sp, this.thick);
     // the odd bubble pop, at random moments rather than a steady beat
     if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
-  up(P) { if (P.id !== this.pid) return; this.pid = null; A.slimeStop(); if (this.strand && this.strand.on && Math.hypot(this.strand.x - this.strand.ax, this.strand.y - this.strand.ay) > R * 0.08) this.snap(this.strand); this.strand = null; if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
-  leave() { A.slimeStop(); },
+  up(P) { if (P.id !== this.pid) return; this.pid = null; this.lastF = null; A.slimeStop(); const st = this.strand; if (st && st.on && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.06) this.snap(st, false); this.strand = null; if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  leave() { A.slimeStop(); this.lastF = null; this.strand = null; this.pull = []; },
   step() {
     const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, F = this.feel(), b = F.back, vm = this.visc();
     if (this.pid !== null && ++this.still > 4) A.slime(0, this.thick);
@@ -1901,19 +2000,15 @@ const slime = {
       vx[k] = (vx[k] + lx * F.pull - dx[k] * b) * dm; vy[k] = (vy[k] + ly * F.pull - dy[k] * b) * dm;
     }
     for (let k = 0; k < dx.length; k++) { dx[k] += vx[k]; dy[k] += vy[k]; }
-    this.advect();
-  },
-  drawStrand(ax, ay, x, y, k, col) {
-    const L = Math.hypot(x - ax, y - ay); if (L < 2) return;
-    const nx = -(y - ay) / L, ny = (x - ax) / L, w0 = R * 0.09 * k, w1 = Math.max(R * 0.012, R * 0.05 * k * (1 - L / (R * 1.2))), mx = (ax + x) / 2, my = (ay + y) / 2 + L * 0.12;
-    g.beginPath(); g.moveTo(ax + nx * w0, ay + ny * w0); g.quadraticCurveTo(mx + nx * w1 * 0.5, my + ny * w1 * 0.5, x + nx * w1, y + ny * w1);
-    g.lineTo(x - nx * w1, y - ny * w1); g.quadraticCurveTo(mx - nx * w1 * 0.5, my - ny * w1 * 0.5, ax - nx * w0, ay - ny * w0); g.closePath();
-    g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.fill(); g.shadowColor = 'transparent';
-    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = Math.max(1, w1 * 0.4); g.beginPath(); g.moveTo(ax + nx * w0 * 0.4, ay + ny * w0 * 0.4); g.quadraticCurveTo(mx + nx * w1 * 0.2, my + ny * w1 * 0.2, x, y); g.stroke();
-    g.beginPath(); g.arc(x, y, w1 * 1.6, 0, TAU); g.fillStyle = col; g.fill();
+    this.carry();
+    const lf = this.lastF; if (lf) { this.sweep(lf.x, lf.y, lf.tx, lf.ty); lf.x = lf.tx; lf.y = lf.ty; }
+    // slowly level out and heal: runny quickly, thick slowly
+    const H2 = this.H, N = this.N, N0 = this.N0, E = this.E, rel = [0.03, 0.013, 0.007][this.thick], ed = [0.95, 0.975, 0.984][this.thick], w = this.fw, len = H2.length;
+    for (let k = 0; k < len; k++) { const a = k > 0 ? H2[k - 1] : 1, b = k < len - 1 ? H2[k + 1] : 1, c = k >= w ? H2[k - w] : H2[k], d = k < len - w ? H2[k + w] : H2[k]; H2[k] += ((a + b + c + d) * 0.25 - H2[k]) * 0.12 + (1 - H2[k]) * rel; N[k] += (N0[k] - N[k]) * 0.012; E[k] *= ed; }
+    this.raise();
   },
   draw() {
-    this.step();
+    const t0 = performance.now(); this.step();
     const [h, s, l] = hexHsl(this.colour), tex = this.texture, c = this.cell, n = this.nx, dx = this.dx, dy = this.dy;
     const con = tex === 'fluffy' ? 16 : tex === 'metallic' ? 44 : tex === 'clear' ? 34 : 46;
     const baseL = tex === 'fluffy' ? Math.min(86, l + 10) : tex === 'clear' ? Math.max(30, l - 10) : clamp(l, 25, 75);
@@ -1921,31 +2016,55 @@ const slime = {
     radialBg(`hsl(${h},30%,10%)`, '#050308');
     // shade every grid point, write it as one pixel, then stretch that tiny image smoothly over the screen
     try {
+    const fw = this.fw, fh = this.fh, cf = this.cf, NC = n * this.ny;
     if (!this.buf) this.buf = document.createElement('canvas');
-    if (this.buf.width !== n || this.buf.height !== this.ny) { this.buf.width = n; this.buf.height = this.ny; this.img = null; }
+    if (this.buf.width !== fw || this.buf.height !== fh) { this.buf.width = fw; this.buf.height = fh; this.img = null; }
     const bx = this.buf.getContext('2d');
-    if (!this.img) this.img = bx.createImageData(n, this.ny);
-    const px = this.img.data, A8 = tex === 'clear' ? 185 : 255;
-    const mt = performance.now() / 2600;
+    if (!this.img) this.img = bx.createImageData(fw, fh);
+    if (!this.base || this.base.length !== NC * 4) this.base = new Float32Array(NC * 4);
+    // 1) the overall colour and slow swells, worked out on the springy grid
+    const px = this.img.data, B = this.base, mt = performance.now() / 2600;
     for (let j = 0; j < this.ny; j++) for (let i = 0; i < n; i++) {
       const k = j * n + i, kl = i > 0 ? k - 1 : k, kr = i < n - 1 ? k + 1 : k, ku = j > 0 ? k - n : k, kd = j < this.ny - 1 ? k + n : k;
       const sh = clamp(((dx[kr] - dx[kl]) + (dy[kd] - dy[ku])) / (2 * c) * 2.6, -1, 1), shr = clamp(((dx[kd] - dx[ku]) - (dy[kr] - dy[kl])) / (2 * c) * 2.6, -1, 1);
       const mb = Math.sin(i * 0.45 + mt + Math.sin(j * 0.3 + mt * 0.7) * 1.5) * Math.cos(j * 0.38 - mt * 0.6);
-      const L = clamp(baseL + sh * con * 0.7 + shr * con * 0.45 + mb * (tex === 'fluffy' ? 3 : 6) - j / this.ny * 6, 5, 96);
-      const hue = tex === 'metallic' ? h + sh * 160 + shr * 100 + mb * 30 : h + sh * 8 + mb * 10;
-      let [r, gg2, bb] = hslRgb(hue, sat, L);
-      const dA = this.da[k]; if (dA > 0.01) { const lf = clamp(L / baseL, 0.55, 1.2), a2 = Math.min(1, dA * 1.1); r += (Math.min(255, this.dr[k] * lf) - r) * a2; gg2 += (Math.min(255, this.dg[k] * lf) - gg2) * a2; bb += (Math.min(255, this.db[k] * lf) - bb) * a2; }
-      if (tex !== 'fluffy') { const sp = sh * 0.8 + shr * 0.6; if (sp > 0.12) { const w = Math.min(0.42, (sp - 0.12) * 1.2); r += (255 - r) * w; gg2 += (255 - gg2) * w; bb += (255 - bb) * w; } }
-      const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = A8;
+      const L = clamp(baseL + sh * con * 0.5 + shr * con * 0.32 + mb * (tex === 'fluffy' ? 3 : 6) - j / this.ny * 6, 5, 96);
+      const hue = tex === 'metallic' ? h + sh * 160 + shr * 100 + mb * 30 : h + sh * 8 + mb * 10, rgb = hslRgb(hue, sat, L), o = k * 4;
+      B[o] = rgb[0]; B[o + 1] = rgb[1]; B[o + 2] = rgb[2]; B[o + 3] = clamp(L / baseL, 0.55, 1.25);
     }
+    // 2) one surface: thickness, pulled bands and stretch streaks together
+    const T = this.T, Hh = this.H, S = this.S, E = this.E, N = this.N;
+    for (let k = 0; k < T.length; k++) T[k] = Hh[k] + S[k] + N[k] * (0.025 + E[k] * 0.3);
+    // smooth it a touch so the shine flows instead of breaking into dots
+    const U = this.tmp[0];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let k = 0; k < T.length; k++) { const a = k > 0 ? T[k - 1] : T[k], b = k < T.length - 1 ? T[k + 1] : T[k]; U[k] = (a + T[k] * 2 + b) * 0.25; }
+      for (let k = 0; k < T.length; k++) { const a = k >= fw ? U[k - fw] : U[k], b = k < T.length - fw ? U[k + fw] : U[k]; T[k] = (a + U[k] * 2 + b) * 0.25; }
+    }
+    // 3) light it from the top left, so bands, dents and swirls all shine the same way
+    const kz = R * 0.062 / cf, soft = tex === 'fluffy' ? 0.55 : 1, shine = tex === 'fluffy' ? 0 : tex === 'metallic' ? 190 : 225, clear = tex === 'clear';
+    for (let j = 0; j < fh; j++) { const cj = this.cj[j] * n, fy = this.cfy[j]; for (let i = 0; i < fw; i++) {
+      const k = j * fw + i, fx = this.cfx[i], o0 = (cj + this.ci[i]) * 4, o2 = o0 + n * 4, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+      let r = B[o0] * w0 + B[o0 + 4] * w1 + B[o2] * w2 + B[o2 + 4] * w3, gg2 = B[o0 + 1] * w0 + B[o0 + 5] * w1 + B[o2 + 1] * w2 + B[o2 + 5] * w3, bb = B[o0 + 2] * w0 + B[o0 + 6] * w1 + B[o2 + 2] * w2 + B[o2 + 6] * w3;
+      const a = this.ca[k]; if (a > 0.004) { const lf = B[o0 + 3] * w0 + B[o0 + 7] * w1 + B[o2 + 3] * w2 + B[o2 + 7] * w3; r = r * (1 - a) + this.cr[k] * lf; gg2 = gg2 * (1 - a) + this.cg[k] * lf; bb = bb * (1 - a) + this.cb[k] * lf; }
+      const gx = ((i < fw - 1 ? T[k + 1] : T[k]) - (i > 0 ? T[k - 1] : T[k])) * 0.5 * kz, gy = ((j < fh - 1 ? T[k + fw] : T[k]) - (j > 0 ? T[k - fw] : T[k])) * 0.5 * kz, il = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+      const df = (0.45 * gx + 0.65 * gy + 0.61) * il - 0.61, t2 = T[k];
+      // stretched thin lets more light through, thick is deeper
+      // shadows go to a deeper version of the same colour, never to black
+      const dk = df < 0 ? -df / (0.55 - df) * soft : 0, up = 1 + (df > 0 ? df * 0.6 * soft : 0) + clamp(1 - t2, -0.6, 0.7) * 0.16, av = (r + gg2 + bb) / 3, sat2 = 1 + dk * 0.45, dim = (1 - dk * 0.6) * up;
+      r = Math.max(0, av + (r - av) * sat2) * dim; gg2 = Math.max(0, av + (gg2 - av) * sat2) * dim; bb = Math.max(0, av + (bb - av) * sat2) * dim;
+      const thin = t2 < 1 ? (1 - t2) * 0.3 : 0; if (thin) { r += (255 - r) * thin; gg2 += (255 - gg2) * thin; bb += (255 - bb) * thin; }
+      if (shine) { let sp = (0.25 * gx + 0.37 * gy + 0.895) * il; if (sp > 0.93) { sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp; const v = sp * sp * sp * shine * 0.46; r += v; gg2 += v; bb += v; } }
+      const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = clear ? clamp(135 + t2 * 50, 120, 235) : 255;
+    } }
     bx.putImageData(this.img, 0, 0);
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(this.buf, 0, 0, n, this.ny, this.gx0 - c / 2, this.gy0 - c / 2, n * c, this.ny * c); g.restore();
+    g.drawImage(this.buf, 0, 0, fw, fh, -OX, -OY, fw * cf, fh * cf); g.restore();
     } catch (err) { g.restore(); const sg = g.createRadialGradient(C, C * 0.6, 0, C, C, Math.hypot(W, H) / 2); sg.addColorStop(0, `hsl(${h},${sat | 0}%,${Math.min(90, baseL + 15) | 0}%)`); sg.addColorStop(1, `hsl(${h},${sat | 0}%,${Math.max(10, baseL - 15) | 0}%)`); g.fillStyle = sg; g.fillRect(-OX, -OY, W, H); }
     if (tex !== 'fluffy') { const gl = g.createRadialGradient(C - R * 0.6, C - R * 0.8, 0, C - R * 0.6, C - R * 0.8, R * 1.2); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(-OX, -OY, W, H); }
-    const t = performance.now() / 1000;
+    const t = performance.now() / 1000, home = [0.96, 0.98, 0.988][this.thick];
     this.parts.forEach(p => {
-      const d = this.disp(p.gx, p.gy), x = this.gx0 + p.gx * c + d[0], y = this.gy0 + p.gy * c + d[1], z = R * p.s;
+      const d = this.disp(p.gx, p.gy); p.sx = this.gx0 + p.gx * c + d[0]; p.sy = this.gy0 + p.gy * c + d[1]; if (this.pid === null) { p.ox *= home; p.oy *= home; } const x = p.sx + p.ox, y = p.sy + p.oy, z = R * p.s;
       if (p.kind === 'beads') {
         const r = z * 0.035, bg2 = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
         bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.3, `hsl(${p.h},85%,65%)`); bg2.addColorStop(1, `hsl(${p.h},80%,30%)`);
@@ -1968,9 +2087,9 @@ const slime = {
         g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.2, 0, TAU); g.fill();
       }
     });
-    const sc2 = `hsla(${h},${sat | 0}%,${baseL | 0}%,${tex === 'clear' ? 0.75 : 0.96})`;
-    if (this.strand && this.strand.on) this.drawStrand(this.strand.ax, this.strand.ay, this.strand.x, this.strand.y, 1, sc2);
-    if (this.recoil) { const rc = this.recoil; rc.t -= 0.16; if (rc.t <= 0) this.recoil = null; else { const e = rc.t * rc.t; this.drawStrand(rc.ax, rc.ay, rc.ax + (rc.x - rc.ax) * e, rc.ay + (rc.y - rc.ay) * e, 0.6 + 0.4 * rc.t, sc2); } }
+    // on an older iPad, drop to a lighter grid rather than going jerky
+    this.slow = (this.slow || 0) * 0.95 + (performance.now() - t0) * 0.05;
+    if (this.slow > 13 && !this.fineN) { this.fineN = 120; this.slow = 0; this.makeFine(); }
   }
 };
 
@@ -2166,7 +2285,7 @@ const marble = {
 /* ================= WIRING ================= */
 const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble];
 let cur = board;
-window.__fs = { board, glow, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { board, glow, slime, get OX() { return OX; }, get OY() { return OY; } };
 
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -2372,6 +2491,22 @@ function openGlowSet() { refreshGlow(); glowSet.hidden = false; }
 // quick toolbar on the drawing
 const gbar = $('#gbar'), NEON = ['#ff2d95', '#ff8a00', '#ffe600', '#39ff14', '#00f0ff', '#2f7bff', '#b026ff', '#ffffff'];
 let gbarMin = false, styleThumbs = null;
+const glowCols = NEON.slice();
+try { const d = JSON.parse(localStorage.getItem('fs-glowcols') || 'null'); if (Array.isArray(d)) d.forEach((c, i) => { if (i < glowCols.length && /^#[0-9a-f]{6}$/i.test(c)) glowCols[i] = c; }); } catch (e) {}
+function changeGlowCol(i) {
+  const set = c => { glowCols[i] = c; glow.pal = 5; glow.one = c; glow.erasing = false; try { localStorage.setItem('fs-glowcols', JSON.stringify(glowCols)); } catch (e) {} buildGbar(); };
+  openTray({ title: 'Change this colour', sub: 'Pick a new colour for this spot. The rainbow makes your own.', cols: ['#ff2d95', '#ff1744', '#ff8a00', '#ffb300', '#ffe600', '#c6ff00', '#39ff14', '#00ffa3', '#00f0ff', '#2f7bff', '#5b5bff', '#b026ff', '#ff6bff', '#ffb3d9', '#ffffff'],
+    isOn: c => c === glowCols[i], start: () => glowCols[i], pick: set, custom: set, back: () => set(NEON[i]) });
+}
+// hold a colour for half a second to change it
+function onHold(b, fn) {
+  let t = null, held = false, x = 0, y = 0; const stop = () => { clearTimeout(t); t = null; };
+  b.addEventListener('pointerdown', e => { held = false; x = e.clientX; y = e.clientY; stop(); t = setTimeout(() => { held = true; buzz(20); fn(); }, 500); });
+  b.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (held) { e.stopImmediatePropagation(); e.preventDefault(); held = false; } }, true);
+}
 function glowStyleThumbs() {
   if (styleThumbs) return styleThumbs;
   const keepR = R, keepC = C; R = 70; C = 0; const out = [];
@@ -2388,10 +2523,10 @@ function buildGbar() {
   const add = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); buildGbar(); }); gbar.appendChild(b); return b; };
   const sep = () => { const d = document.createElement('i'); d.className = 'sep'; gbar.appendChild(d); };
   add('tb mintog', gbarMin ? '›' : '‹', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show tools' : 'Hide tools');
-  NEON.forEach(hx => { const b = add('sw', '', () => { glow.pal = 5; glow.one = hx; glow.erasing = false; }, !glow.erasing && glow.pal === 5 && glow.one === hx, 'Colour'); b.style.background = hx; });
+  glowCols.forEach((hx, i) => { const b = add('sw', '', () => { glow.pal = 5; glow.one = hx; glow.erasing = false; }, !glow.erasing && glow.pal === 5 && glow.one === hx, 'Colour. Hold to change it'); b.style.background = hx; onHold(b, () => changeGlowCol(i)); });
   const rb = add('sw', '', () => { glow.pal = 0; glow.erasing = false; }, !glow.erasing && glow.pal === 0, 'Rainbow'); rb.style.background = 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)';
-  const pk = add('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:30px">+</span>', null, !glow.erasing && glow.pal === 5 && !NEON.includes(glow.one), 'Pick any colour');
-  pk.style.background = NEON.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
+  const pk = add('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:30px">+</span>', null, !glow.erasing && glow.pal === 5 && !glowCols.includes(glow.one), 'Pick any colour');
+  pk.style.background = glowCols.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
   ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; glow.erasing = false; pk.style.background = ci.value; });
   ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
@@ -2417,6 +2552,31 @@ picker.addEventListener('click', e => { if (e.target === picker) closePicker(); 
 // slime maker
 const slimeMaker = $('#slimeMaker');
 const SL_SWATCHES = ['#e879f9', '#7ed957', '#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#f97316', '#5eead4', '#f5f5f5'];
+const POUR_COLS = ['#ef4444', '#f97316', '#facc15', '#7ed957', '#16a34a', '#5eead4', '#38bdf8', '#2563eb', '#a78bfa', '#e879f9', '#fb7185', '#f5f5f5', '#2a2333'];
+const tray = $('#tray');
+// one colour tray: tap a colour, or make your own with the rainbow one
+function openTray(o) {
+  $('#trTitle').textContent = o.title; $('#trSub').textContent = o.sub;
+  const el = $('#trCols');
+  const fill = () => {
+    el.innerHTML = '';
+    const sw = (c, label) => { const b = document.createElement('button'); b.className = 'sw' + (o.isOn && o.isOn(c) ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', label); b.addEventListener('click', () => { A.unlock(); o.pick(c); fill(); }); el.appendChild(b); return b; };
+    o.cols.forEach(c => sw(c, 'Colour ' + c));
+    const mine = o.own ? sw(o.own(), 'My own colour') : null;
+    const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Make a colour'; cl.style.background = 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)';
+    const ci = document.createElement('input'); ci.type = 'color'; ci.value = o.start(); ci.setAttribute('aria-label', 'Make a colour'); ci.style.cssText = 'width:60px;height:60px;opacity:0;cursor:pointer';
+    ci.addEventListener('input', () => { o.custom(ci.value); if (mine) mine.style.background = ci.value; });
+    ci.addEventListener('change', fill); cl.appendChild(ci); el.appendChild(cl);
+  };
+  $('#trBack').hidden = !o.back; $('#trBack').onclick = () => { o.back(); fill(); };
+  fill(); tray.hidden = false;
+}
+$('#trDone').addEventListener('click', () => { tray.hidden = true; });
+tray.addEventListener('click', e => { if (e.target === tray) tray.hidden = true; });
+function openPour() {
+  openTray({ title: 'Pour in a colour', sub: 'Tap a colour to pour it. Tap more to add more. The rainbow makes your own.', cols: POUR_COLS, own: () => slime.pourCol, start: () => slime.pourCol,
+    pick: c => slime.pour(c), custom: c => { slime.pourCol = c; slime.save(); } });
+}
 function refreshSlime() {
   const cEl = $('#sColour'); cEl.innerHTML = '';
   SL_SWATCHES.forEach(c => { const b = document.createElement('button'); b.className = 'sw' + (c === slime.colour ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.addEventListener('click', () => { slime.colour = c; slime.squish(380); refreshSlime(); }); cEl.appendChild(b); });
