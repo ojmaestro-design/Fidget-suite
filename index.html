@@ -377,13 +377,13 @@ const A = {
     if (!this.ok() || !this.nbuf || (kind !== 1 && kind !== 2)) { this.whirrStop(); return; }
     const c = this.ctx, now = c.currentTime; if (this.wh && this.wh.kind !== kind) this.whirrStop();
     if (!this.wh) {
-      if (sp < 0.002) return; const g = c.createGain(), am = c.createGain(), f = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain(), src = []; g.gain.value = 0.0001; am.gain.value = 0.7; lg.gain.value = kind === 1 ? 0.3 : 0.12; lfo.connect(lg); lg.connect(am.gain); lfo.start(); src.push(lfo); let o1 = null, o2 = null;
-      if (kind === 1) { const s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 0.9; s.connect(f); s.start(); src.push(s); }
+      if (sp < 0.002) return; const g = c.createGain(), am = c.createGain(), f = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain(), src = []; g.gain.value = 0.0001; am.gain.value = 0.7; lg.gain.value = kind === 1 ? 0.28 : 0.12; lfo.connect(lg); lg.connect(am.gain); lfo.start(); src.push(lfo); let o1 = null, o2 = null;
+      if (kind === 1) { const s = c.createBufferSource(); s.buffer = this.nbuf; s.loop = true; f.type = 'lowpass'; f.Q.value = 0.4; const f2 = c.createBiquadFilter(); f2.type = 'lowpass'; f2.Q.value = 0.3; f2.frequency.value = 900; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110; hp.Q.value = 0.3; s.connect(f2); f2.connect(hp); hp.connect(f); s.start(); src.push(s); }
       else { o1 = c.createOscillator(); o2 = c.createOscillator(); o1.type = 'triangle'; o2.type = 'sine'; f.type = 'lowpass'; f.Q.value = 0.5; o1.connect(f); o2.connect(f); o1.start(); o2.start(); src.push(o1, o2); }
       f.connect(am); am.connect(g); g.connect(this.out); this.wh = { kind, g, f, lfo, o1, o2, src };
     }
     const w = this.wh, k = Math.min(1, sp / 0.35), e = Math.pow(k, 0.6), T = 0.08; w.lfo.frequency.setTargetAtTime(Math.min(14, 0.15 + sp * 28), now, T);
-    if (kind === 1) { w.f.frequency.setTargetAtTime(320 + e * 1900, now, T); w.g.gain.setTargetAtTime(sp < 0.002 ? 0.0001 : 0.06 + e * 0.4, now, T); }
+    if (kind === 1) { w.f.frequency.setTargetAtTime(230 + e * 520, now, T); w.g.gain.setTargetAtTime(sp < 0.002 ? 0.0001 : 0.08 + e * 0.2, now, T); }
     else { const f0 = 82 + e * 210; w.o1.frequency.setTargetAtTime(f0, now, T); w.o2.frequency.setTargetAtTime(f0 * 1.503, now, T); w.f.frequency.setTargetAtTime(420 + e * 900, now, T); w.g.gain.setTargetAtTime(sp < 0.002 ? 0.0001 : 0.045 + e * 0.07, now, T); }
   },
   whirrStop() { const w = this.wh; if (!w || !this.ctx) return; this.wh = null; try { w.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06); setTimeout(() => w.src.forEach(s => { try { s.stop(); } catch (e) {} }), 400); } catch (e) {} },
@@ -1823,7 +1823,7 @@ const glow = {
   },
   init() {
     // the screen turned or changed size: keep the drawing centred and to scale
-    if (this.oR && (this.oR !== R || this.oC !== C) && this.history.length) { const k = R / this.oR, done = new Set(), mv = q => { if (!q || done.has(q)) return; done.add(q); q.x = C + (q.x - this.oC) * k; q.y = C + (q.y - this.oC) * k; }; this.history.concat(this.strokes).forEach(q => { q.pts.forEach(mv); (q.poly || []).forEach(mv); mv(q.at); q.seen = null; }); }
+    if (this.oR && (this.oR !== R || this.oC !== C) && this.history.length) { const k = R / this.oR, done = new Set(), mv = q => { if (!q || done.has(q)) return; done.add(q); q.x = C + (q.x - this.oC) * k; q.y = C + (q.y - this.oC) * k; }; this.strokes.forEach(q => { if (q.E) { ['E', 'raw', 'K', 'rest', 'fix', 'tidy'].forEach(z => delete q[z]); } }); this.history.concat(this.strokes).forEach(q => { q.pts.forEach(mv); (q.poly || []).forEach(mv); mv(q.at); q.seen = null; }); }
     this.oR = R; this.oC = C;
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (!this.art) this.art = document.createElement('canvas');
@@ -1893,25 +1893,37 @@ const glow = {
     const mv = n < 20 ? Math.floor(L[0] / gap / 2) : 0; pts.push(...pts.splice(0, mv)); pts.forEach((q, i) => { const f = i / pts.length; q.t = s.t0 + f * 600; q.c = this.colour(s.h0 + f * 360); });
     pts.push(Object.assign({}, pts[0], { t: s.t0 + 600, k: false })); s.flow = 2; s.ring = true; s.pts = pts; if (s.fill) s.poly = pts.slice(); s.seen = null;
   },
-  // tidy a finished line: even it out, iron out the wobbles, and join it up if you nearly closed a loop
-  tidy(s) {
-    const p = s.pts; if (!this.smooth || p.length < 5) return; const gap = R * (s.style === 1 ? 0.045 : 0.02);
-    let len = 0; const at = p.map((q, i) => (len += i ? Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0)); if (len < gap * 4) return;
-    const n = Math.max(6, Math.min(4000, Math.round(len / gap))), E = []; let j = 0;
-    for (let i = 0; i <= n; i++) { const d = len * i / n; while (j < p.length - 2 && at[j + 1] < d) j++; const a = p[j], b = p[j + 1], u = clamp((d - at[j]) / (at[j + 1] - at[j] || 1), 0, 1); E.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, t: a.t + (b.t - a.t) * u, c: u < 0.5 ? a.c : b.c, v: a.v + (b.v - a.v) * u }); }
-    const loop = len > R * 0.7 && Math.hypot(E[0].x - E[n].x, E[0].y - E[n].y) < R * [0, 0.13, 0.2][this.smooth];
-    if (loop) { const dx = E[0].x - E[n].x, dy = E[0].y - E[n].y; E.forEach((q, i) => { const w = i / n - 0.5; q.x += dx * w; q.y += dy * w; }); }
-    const reach = Math.max(1, Math.round(R * [0, 0.055, 0.12][this.smooth] / gap)); let cur2 = E;
-    for (let pass = 0; pass < 3; pass++) {
-      cur2 = cur2.map((q, i) => {
-        // ends stay put, so the line still starts and stops where you did
-        const h = loop ? Math.min(reach, n >> 2) : Math.min(reach, i, n - i); if (!h) return q; let x = 0, y = 0, v = 0, w = 0;
-        for (let k = -h; k <= h; k++) { const z = cur2[loop ? ((i + k) % n + n) % n : i + k], c = 1 + h - Math.abs(k); x += z.x * c; y += z.y * c; v += z.v * c; w += c; }
-        return { x: x / w, y: y / w, t: q.t, c: q.c, v: v / w };
-      });
+  // Tidying happens as you draw, so nothing jumps when you let go. The finger's path is cut into even steps (E), each step is
+  // averaged with its neighbours, and sharp turns are pinned in place so letters keep their points instead of being rounded off.
+  gapOf(s) { return R * (s.style === 1 ? 0.045 : 0.02); },
+  reachOf(s) { return Math.max(1, Math.round(R * [0, 0.055, 0.12][s.tidy] / this.gapOf(s))); },
+  feed(s, q) {
+    const l = s.raw, gp = this.gapOf(s), dd = Math.hypot(q.x - l.x, q.y - l.y); if (dd < 0.01) return;
+    let d = gp - s.rest; for (; d <= dd; d += gp) { const u = d / dd; s.E.push({ x: l.x + (q.x - l.x) * u, y: l.y + (q.y - l.y) * u, t: l.t + (q.t - l.t) * u, c: this.colour(l.h + (q.h - l.h) * u), v: l.v + (q.v - l.v) * u }); }
+    s.rest = dd - (d - gp); s.raw = q;
+  },
+  corners(s, A, from) {
+    const w = 3, n = A.length, co = i => { if (i < w || i > n - 1 - w) return 1; const a = A[i - w], b = A[i], c = A[i + w], x1 = b.x - a.x, y1 = b.y - a.y, x2 = c.x - b.x, y2 = c.y - b.y; return (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1); }, out = [], T = 0.05;
+    for (let i = Math.max(w, from); i < n - w; i++) { const z = co(i); if (z > T) continue; let top = true; for (let k = 1; k <= w && top; k++) if (co(i - k) <= z || co(i + k) < z) top = false; if (top) out.push(i); }
+    return out;
+  },
+  compose(s) {
+    const E = s.E, n = E.length, reach = this.reachOf(s), settle = reach * 3 + 8, gp = this.gapOf(s), A = E.slice(); if (s.raw && s.style !== 1 && s.rest > gp * 0.35) A.push({ x: s.raw.x, y: s.raw.y, t: s.raw.t, c: this.colour(s.raw.h), v: s.raw.v });
+    const N = A.length, from = this.fade ? 0 : Math.min(s.fix || 0, s.pts.length), b = Math.max(0, from - reach * 3), kf = Math.max(0, b - reach - 8), K = (s.K || []).filter(k => k < kf + 4).concat(this.corners(s, A, kf + 4)); s.K = K; const near = K.filter(k => k > b - reach - 1);
+    let cur2 = A.slice(b); const hs = cur2.map((q, m) => { const i = m + b; let h = Math.min(reach, i, N - 1 - i); for (const k of near) { const d = Math.abs(i - k); if (d < h) h = d; } return Math.min(h, m); });
+    for (let pass = 0; pass < 3; pass++) cur2 = cur2.map((q, m) => { const h = hs[m]; if (!h) return q; let x = 0, y = 0, v = 0, w = 0; for (let k = -h; k <= h; k++) { const z = cur2[m + k], c = 1 + h - Math.abs(k); x += z.x * c; y += z.y * c; v += z.v * c; w += c; } return { x: x / w, y: y / w, t: q.t, c: q.c, v: v / w }; });
+    s.pts.length = from; for (let i = from; i < N; i++) s.pts.push(cur2[i - b]); s.fix = Math.max(from, N - settle);
+  },
+  // when you let go, join the line up if you nearly closed a loop
+  finish(s) {
+    this.compose(s); const n = s.E.length - 1, E = s.E, len = n * this.gapOf(s), reach = this.reachOf(s), a = E[0], z = s.raw || E[n];
+    if (n > 5 && len > R * 0.7 && Math.hypot(a.x - z.x, a.y - z.y) < R * [0, 0.13, 0.2][s.tidy]) {
+      const dx = a.x - E[n].x, dy = a.y - E[n].y; let c2 = E.map((q, i) => Object.assign({}, q, { x: q.x + dx * (i / n - 0.5), y: q.y + dy * (i / n - 0.5) }));
+      const K = s.K || [], hs = c2.map((q, i) => { let h = Math.min(reach, n >> 2); for (const k of K) { const d = Math.abs(i - k); h = Math.min(h, d, n - d); } return h; });
+      for (let pass = 0; pass < 3; pass++) c2 = c2.map((q, i) => { const h = hs[i]; if (!h) return q; let x = 0, y = 0, v = 0, w = 0; for (let k = -h; k <= h; k++) { const o = c2[((i + k) % n + n) % n], c = 1 + h - Math.abs(k); x += o.x * c; y += o.y * c; v += o.v * c; w += c; } return { x: x / w, y: y / w, t: q.t, c: q.c, v: v / w }; });
+      c2[n].x = c2[0].x; c2[n].y = c2[0].y; s.pts = c2; s.flow = 2; s.ring = true;
     }
-    if (loop) { cur2[n].x = cur2[0].x; cur2[n].y = cur2[0].y; }
-    s.pts = cur2; s.seen = null; s.flow = loop ? 2 : 1; s.ring = loop;
+    s.seen = null; ['E', 'raw', 'K', 'rest', 'fix', 'tidy'].forEach(k => delete s[k]);
   },
   keepSet() { try { localStorage.setItem('fs-glowset', JSON.stringify({ smooth: this.smooth, filled: this.filled, tone: this.tone })); } catch (e) {} },
   note(y) {
@@ -1930,7 +1942,7 @@ const glow = {
       this.paintStroke(this.artCtx(), P.stroke, () => 1); return;
     }
     P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI], sz: this.size };
-    if (this.smooth) P.stroke.flow = 1;
+    if (this.smooth && !this.shape) { const q = P.stroke.pts[0]; Object.assign(P.stroke, { flow: 1, tidy: this.smooth, E: [q], raw: { x: P.x, y: P.y, t: q.t, v: 0, h: this.hue }, rest: 0, fix: 0 }); }
     if (this.shape) { Object.assign(P.stroke, { shape: this.shape, fill: this.filled, at: { x: P.x, y: P.y }, t0: performance.now(), h0: this.hue }); this.setShape(P); this.hue = (this.hue + 47) % 360; A.tone({ f: 420, to: 780, dur: 0.09, vol: 0.1 }); buzz(10); }
     this.strokes.push(P.stroke); this.history.push(P.stroke); this.note(P.y);
     let total = 0; this.history.forEach(s => total += s.pts.length); while (total > 24000 && this.history.length > 1) total -= this.history.shift().pts.length;
@@ -1945,13 +1957,10 @@ const glow = {
     }
     if (P.stroke.shape) { this.setShape(P); return; }
     this.hue = (this.hue + 2.5) % 360;
-    // with smoothing on, the pen glides after your finger instead of copying every wobble
-    const lp = P.stroke.pts[P.stroke.pts.length - 1], fo = lp ? [1, 0.55, 0.32][this.smooth] : 1, nx = lp ? lp.x + (P.x - lp.x) * fo : P.x, ny = lp ? lp.y + (P.y - lp.y) * fo : P.y;
-if (this.smooth && lp) {
-      // evenly spaced as you go, the same as the finished line, so dots, sparkles and strands don't shift when you let go
-      const gp = R * (this.style === 1 ? 0.045 : 0.02), dd = Math.hypot(nx - lp.x, ny - lp.y), m = Math.floor(dd / gp), v = Math.hypot(P.vx, P.vy), t = performance.now();
-      for (let i = 1; i <= m; i++) { const u = i * gp / dd; P.stroke.pts.push({ x: lp.x + (nx - lp.x) * u, y: lp.y + (ny - lp.y) * u, t: lp.t + (t - lp.t) * u, c: this.colour(this.hue - 2.5 * (1 - u)), v: lp.v + (v - lp.v) * Math.min(1, u) }); }
-    } else P.stroke.pts.push({ x: nx, y: ny, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
+    const v = Math.hypot(P.vx, P.vy), sk = P.stroke;
+    if (sk.E) { this.feed(sk, { x: P.x, y: P.y, t: performance.now(), v, h: sk.raw.h + 2.5 }); this.compose(sk); }
+    else sk.pts.push({ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v });
+    this.note(P.y);
   },
   up(P) {
     if (this.spin) { const q = this.spin; if (q.id === P.id) { q.id = null; if (performance.now() - q.mt > 90) q.v = 0; if (Math.abs(q.v) > 0.01) q.cruise = Math.sign(q.v) * 0.0055; } return; }
@@ -1959,7 +1968,7 @@ if (this.smooth && lp) {
     if (P.stroke && P.stroke.style === 'erase') { P.stroke = null; return; }
     const sk = P.stroke;
     if (sk && sk.shape) { A.tone({ f: 780, to: 1170, dur: 0.12, vol: 0.09 }); buzz(8); }
-    else if (sk && this.smooth && sk.pts.length) { const l = sk.pts[sk.pts.length - 1]; if (Math.hypot(P.x - l.x, P.y - l.y) > 1) sk.pts.push({ x: P.x, y: P.y, t: performance.now(), c: l.c, v: l.v }); this.tidy(sk); }
+    else if (sk && sk.E) { this.feed(sk, { x: P.x, y: P.y, t: performance.now(), v: sk.raw.v, h: sk.raw.h }); this.finish(sk); }
     if (P.stroke && !this.fade && this.art) { this.paintStroke(this.artCtx(), P.stroke, () => 1); this.strokes = this.strokes.filter(s => s !== P.stroke); }
     // clear the held picture, and let any other finger still drawing start its own again
     this.liveReset();
@@ -1977,7 +1986,8 @@ if (this.smooth && lp) {
     const p = s.pts, N = upto == null ? p.length : upto, z = s.sz || 1, a = clamp(alphaOf(p[N - 1]), 0, 1), [w, d] = { 0: [0.05, 0.8], 1: [0.06, 0.75], 2: [0.07, 0.7], 3: [0.05, 0.75], 4: [0.03, 0.75], 5: [0.13, 0.6], 6: [0.075, 0.8], 7: [0.085, 0.65] }[s.style] || [0.05, 0.75]; if (N < 1 || a <= 0) return;
     ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.lineWidth = R * w * z; ctx.strokeStyle = `rgba(5,3,10,${d * a})`; ctx.fillStyle = `rgba(5,3,10,${0.4 * a})`; ctx.beginPath();
     for (let k = 0; k < s.sym; k++) { const g0 = k * TAU / s.sym, ca = Math.cos(g0), sa = Math.sin(g0); for (let i = 0; i < N; i++) { const x = C + (p[i].x - C) * ca - (p[i].y - C) * sa, y = C + (p[i].x - C) * sa + (p[i].y - C) * ca; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } if (s.ring) ctx.closePath(); }
-    if (s.fill === 2) ctx.fill(); if (N > 1) ctx.stroke(); ctx.restore();
+    if (s.fill === 2) ctx.fill(); if (N > 1) ctx.stroke();
+    ctx.restore();
   },
   // the inside of a shape, blending from one side's colour to the other's
   paintFill(ctx, s, alphaOf) {
@@ -1993,14 +2003,19 @@ if (this.smooth && lp) {
   // Lines are painted in short lengths, each one laid over whatever is already there, so crossings weave instead of
   // adding up to white. Drawing, letting go, undo, replay and spin all use this, so a line never changes when you let go.
   weaves(s) { return !this.fade && !s.shape && s.style !== 'erase' && s.style !== 2 && s.pts.length > 1; },
-  nextCut(p, i) { let l = 0, j = i; while (j < p.length - 1) { j++; l += Math.hypot(p[j].x - p[j - 1].x, p[j].y - p[j - 1].y); if (l >= R * 0.2) break; } return j; },
+  nextCut(p, i) { let l = 0, j = i; while (j < p.length - 1) { j++; l += Math.hypot(p[j].x - p[j - 1].x, p[j].y - p[j - 1].y); if (l >= R * 0.2 || this.turns(p, j)) break; } return j; },
+  bend(p, j) { if (j < 2 || j > p.length - 3) return 1; const a = p[j - 2], b = p[j], c = p[j + 2], x1 = b.x - a.x, y1 = b.y - a.y, x2 = c.x - b.x, y2 = c.y - b.y; return (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) || 1); },
+  turns(p, j) { const z = this.bend(p, j); return z < 0.4 && this.bend(p, j - 1) > z && this.bend(p, j + 1) >= z; },
   // one length, from point i to point j. all: how many points the whole line has
   length(ctx, s, i, j, all, alphaOf) {
-    const p = s.pts, from = s.style === 1 && i ? i + 1 : i; if (from > j) return;
-    this.paintOnce(ctx, { pts: p.slice(from, j + 1), style: s.style, sym: s.sym, sz: s.sz, flow: s.flow, ring: s.ring, off: from, n: all, pre: p[from - 1] || (s.ring ? p[p.length - 2] : null), post: p[j + 1] || (s.ring && j === p.length - 1 ? p[1] : null) }, alphaOf);
+    const p = s.pts, from = s.style === 1 && i ? i + 1 : i; if (from > j) return; const b0 = s.flow && this.turns(p, i), b1 = s.flow && this.turns(p, j);
+    this.paintOnce(ctx, { pts: p.slice(from, j + 1), style: s.style, sym: s.sym, sz: s.sz, flow: s.flow, ring: s.ring, off: from, n: all, b0, b1, pre: b0 ? null : p[from - 1] || (s.ring ? p[p.length - 2] : null), post: b1 ? null : p[j + 1] || (s.ring && j === p.length - 1 ? p[1] : null) }, alphaOf);
   },
   paintStroke(ctx, s, alphaOf) {
-    if (!this.weaves(s)) { this.paintOnce(ctx, s, alphaOf); return; }
+    if (!this.weaves(s)) {
+      const n = s.pts.length; if (!(this.fade && s.flow && !s.shape && s.style !== 'erase' && s.style > -1 && s.style !== 1 && s.style !== 2 && n > 5)) { this.paintOnce(ctx, s, alphaOf); return; }
+      for (let i = 0; i < n - 1;) { let j = i + 1; while (j < n - 1 && !this.turns(s.pts, j)) j++; this.length(ctx, s, i, j, n, alphaOf); i = j; } return;
+    }
     const n = s.pts.length; for (let i = 0; i < n - 1;) { const j = this.nextCut(s.pts, i); this.length(ctx, s, i, j, n, alphaOf); i = j; }
   },
   // while a finger is down we draw on a copy of the picture; throw it away when the picture itself changes
@@ -2060,12 +2075,13 @@ if (this.smooth && lp) {
         const ring = s.flow === 2 && s.ring && N === all, P0 = s.pre && T(s.pre), P1 = s.post && T(s.post);
         for (let i = 0; i < N; i++) { const a = i ? i - 1 : ring ? N - 2 : 0, b = i < N - 1 ? i + 1 : ring ? 1 : N - 1, dx = (i === N - 1 && P1 ? P1[0] : X[b]) - (!i && P0 ? P0[0] : X[a]), dy = (i === N - 1 && P1 ? P1[1] : Y[b]) - (!i && P0 ? P0[1] : Y[a]), l = Math.hypot(dx, dy) || 1; nx[i] = -dy / l; ny[i] = dx / l; if (p[i].k) { /* reach right into a sharp corner */ const e1 = Math.hypot(X[i] - X[a], Y[i] - Y[a]) || 1, e2 = Math.hypot(X[b] - X[i], Y[b] - Y[i]) || 1, co = ((X[i] - X[a]) * (X[b] - X[i]) + (Y[i] - Y[a]) * (Y[b] - Y[i])) / e1 / e2, m = Math.min(1.6, 1 / Math.sqrt(Math.max(0.1, (1 + co) / 2))); nx[i] *= m; ny[i] *= m; } }
         const col = (al, dl, dh) => i => { const a = alphaOf(p[i]); if (a <= 0) return null; const c = p[i].c; return hsla(dh ? [(c[0] + dh + 360) % 360, c[1], c[2]] : c, al * a, dl); };
-        const caps = (w, al, dl) => { if (s.ring) return; [[0, 1, off === 0], [N - 1, N - 2, off + N >= all]].forEach(([e, f, on]) => { if (!on) return; const cc = col(al, dl)(e); if (!cc) return; const d = Math.atan2(Y[f] - Y[e], X[f] - X[e]) + Math.PI / 2; ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X[e], Y[e], w, d, d + Math.PI); ctx.fill(); }); };
+        const caps = (w, al, dl) => { if (s.ring && !s.b1) return; [[0, 1, off === 0 && !s.ring], [N - 1, N - 2, off + N >= all && !s.ring || s.b1]].forEach(([e, f, on]) => { if (!on) return; const cc = col(al, dl)(e); if (!cc) return; const d = Math.atan2(Y[f] - Y[e], X[f] - X[e]) + Math.PI / 2; ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X[e], Y[e], w, d, d + Math.PI); ctx.fill(); }); };
         const line = (w, al, dl, step) => { const r = R * w * z / 2; this.strip(ctx, X, Y, nx, ny, N, () => r, col(al, dl), step || 2); caps(r, al, dl); };
+        const joint = (w, al, dl) => { [[N - 1, N - 2, s.b1]].forEach(([e, f, on]) => { const cc = on && col(al, dl)(e); if (!cc) return; const d = Math.atan2(Y[f] - Y[e], X[f] - X[e]) + Math.PI / 2; ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X[e], Y[e], w(e), d, d + Math.PI); ctx.fill(); }); };
         const taper = i => s.ring ? 1 : Math.sin(Math.min(1, (i + off + 0.3) / 11, (all - 0.7 - i - off) / 11) * Math.PI / 2);
         if (st === 5) { for (let q = 0; q < 10; q++) line(0.21 * Math.pow(1 - q / 10.6, 1.25), 0.028 + q * 0.0085, q * 1.6 - 5, 4); continue; }
-        if (st === 3) { const w = i => clamp(R * 0.015 + p[i].v * 0.9, R * 0.015, R * 0.1) * z / 2; this.strip(ctx, X, Y, nx, ny, N, w, col(0.32, 0), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.38, col(0.85, 10), 2); continue; }
-        if (st === 6) { const w = i => R * z * (0.042 - Math.min(0.026, p[i].v * 0.0013)) * taper(i); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 1.7, col(0.14, -4), 2); this.strip(ctx, X, Y, nx, ny, N, w, col(0.8, 2), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.4, col(0.22, 18), 2); continue; }
+        if (st === 3) { const w = i => clamp(R * 0.015 + p[i].v * 0.9, R * 0.015, R * 0.1) * z / 2; this.strip(ctx, X, Y, nx, ny, N, w, col(0.32, 0), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.38, col(0.85, 10), 2); joint(w, 0.32, 0); joint(i => w(i) * 0.38, 0.85, 10); continue; }
+        if (st === 6) { const w = i => R * z * (0.042 - Math.min(0.026, p[i].v * 0.0013)) * taper(i); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 1.7, col(0.14, -4), 2); this.strip(ctx, X, Y, nx, ny, N, w, col(0.8, 2), 2); this.strip(ctx, X, Y, nx, ny, N, i => w(i) * 0.4, col(0.22, 18), 2); joint(i => w(i) * 1.7, 0.14, -4); joint(w, 0.8, 2); joint(i => w(i) * 0.4, 0.22, 18); continue; }
         if (st === 7) {
           this.strip(ctx, X, Y, nx, ny, N, i => R * 0.05 * z * taper(i), col(0.08, -4), 3);
           for (let j = 0; j < 5; j++) {
@@ -2138,7 +2154,7 @@ if (this.smooth && lp) {
       }
       lx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
       // finished lengths go onto the copy once; only the newest end is redrawn each frame
-      this.strokes.forEach(q => { if (!this.weaves(q)) return; const n = q.pts.length; for (;;) { const i = q.done || 0, j = this.nextCut(q.pts, i); if (j <= i || j > n - 13) break; this.length(lx, q, i, j, 1e6, aOf); q.done = j; } });
+      this.strokes.forEach(q => { if (!this.weaves(q)) return; const n = q.pts.length; for (;;) { const i = q.done || 0, j = this.nextCut(q.pts, i); if (j <= i || j > (q.E ? Math.min(n - 13, q.fix - 4) : n - 13)) break; this.length(lx, q, i, j, 1e6, aOf); q.done = j; } });
       g.drawImage(this.live, -OX, -OY, W, H);
       this.strokes.forEach(q => { if (!this.weaves(q)) { this.paintStroke(g, q, aOf); return; } const n = q.pts.length; for (let i = q.done || 0; i < n - 1;) { const j = this.nextCut(q.pts, i); this.length(g, q, i, j, n, aOf); i = j; } });
     } else {
