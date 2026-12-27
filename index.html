@@ -17,7 +17,7 @@
 :root{--acc:#fb7185;--bg:#100c17}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:#f5f3ff;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
-body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100vh;height:100dvh;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+body{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:conic-gradient(from 200deg,#fb7185,#facc15,#4ade80,#38bdf8,#a78bfa,#fb7185);position:relative;box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent);transition:box-shadow .4s}
@@ -52,10 +52,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .act{height:34px;padding:0 15px;border-radius:17px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .act[hidden]{display:none}
 .act.dim{opacity:.6}
-nav{width:100%;max-width:680px;z-index:3}
-.dock{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+nav{width:100%;max-width:900px;z-index:3}
+@media (max-width:600px){.mb{height:34px;padding:0 10px;font-size:12.5px;gap:5px}.mb i{width:8px;height:8px}.dock{gap:4px;padding:5px}}
+.dock{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
 .dock::-webkit-scrollbar{display:none}
-.mb{flex:0 0 auto;display:flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:none;color:#cfc8e2;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.mb{flex:0 0 auto;display:flex;align-items:center;gap:7px;height:40px;padding:0 13px;border-radius:14px;border:1px solid transparent;background:none;color:#cfc8e2;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .mb i{width:10px;height:10px;border-radius:50%;display:block;background:var(--c)}
 .mb.on{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:color-mix(in srgb,var(--c) 55%,transparent);color:#fff;box-shadow:0 0 16px color-mix(in srgb,var(--c) 25%,transparent)}
 .sheet{position:fixed;inset:0;background:rgba(5,3,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
@@ -65,8 +66,8 @@ nav{width:100%;max-width:680px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
-#designer,#slimeMaker,#picker{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-#designer .card,#slimeMaker .card,#picker .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#designer,#slimeMaker,#picker,#glowSet{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#designer .card,#slimeMaker .card,#picker .card,#glowSet .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f5f3ff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -75,6 +76,9 @@ nav{width:100%;max-width:680px;z-index:3}
 .sw.on{border-color:#fff}
 .swc{width:44px;height:44px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);padding:0;background:none;cursor:pointer;overflow:hidden}
 #dName{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:0 12px}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px;padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f5f3ff;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+.thumb img{width:76px;height:76px;border-radius:12px}
+.thumb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .drow{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
 </style>
 </head>
@@ -114,7 +118,7 @@ nav{width:100%;max-width:680px;z-index:3}
     <ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has eleven designs. <b>Glow</b> draws with light. <b>Slime</b> lets you make your own.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has eleven designs. <b>Glow</b> draws with light in five styles, with mirror and replay. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat and name. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
       <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
@@ -124,6 +128,17 @@ nav{width:100%;max-width:680px;z-index:3}
   </div>
 </div>
 
+<div class="sheet" id="glowSet" hidden>
+  <div class="card" role="dialog" aria-label="Glow settings">
+    <h2>Glow settings</h2>
+    <div class="lbl">Line style</div><div class="opts" id="gStyle"></div>
+    <div class="lbl">Colours</div><div class="opts" id="gPal"></div>
+    <div class="lbl">Mirror</div><div class="opts" id="gSym"></div>
+    <div class="lbl">Picture</div><div class="opts" id="gFade"></div>
+    <div class="lbl">Notes while drawing</div><div class="opts" id="gNotes"></div>
+    <div class="drow"><button class="act" id="gDone">Done</button></div>
+  </div>
+</div>
 <div class="sheet" id="picker" hidden>
   <div class="card" role="dialog" aria-labelledby="pkTitle">
     <h2 id="pkTitle">Choose</h2>
@@ -335,7 +350,7 @@ function buzz(ms = 10, bump = true) {
 }
 
 /* ================= CANVAS ================= */
-const cv = $('#cv'), g = cv.getContext('2d');
+const cv = $('#cv'); let g = cv.getContext('2d');
 let S = 300, C = 150, R = 140, dpr = 1, W = 300, H = 300, OX = 0, OY = 0;
 function rr(x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y);
@@ -1015,7 +1030,7 @@ const spin = {
   id: 'spin', name: 'Spinner', col: '#fbbf24',
   hint: 'Flick to spin. Swap spinners below.',
   a: 0, av: 0, la: 0, det: 0, n: 24, flash: 0, pid: null, design: 0,
-  buttons() { return [{ label: 'Spinner: ' + SPINNERS[this.design] + '  ›', fn: () => openPicker('Choose a spinner', SPINNERS, () => this.design, i => { this.design = i; this.av += 0.2; A.tone({ f: 700, to: 1200, dur: 0.12, vol: 0.12 }); buzz(10); }) }]; },
+  buttons() { return [{ label: 'Spinner: ' + SPINNERS[this.design] + '  ›', fn: () => openPicker('Choose a spinner', SPINNERS, () => this.design, i => { this.design = i; this.av += 0.2; A.tone({ f: 700, to: 1200, dur: 0.12, vol: 0.12 }); buzz(10); }, spinThumbs()) }]; },
   init() {},
   down(P) { if (this.pid !== null) return; this.pid = P.id; this.la = Math.atan2(P.y - C, P.x - C); this.av = 0; },
   move(P) {
@@ -1187,16 +1202,16 @@ const spin = {
 };
 
 /* ================= MODE: GLOW (draw with light) ================= */
+const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle'];
+const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colour'];
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
-  hint: 'Draw with light. Turn fading off to keep your picture.',
-  strokes: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, hue: 0, lastNote: 0, fade: true, notes: false, art: null,
+  hint: 'Draw with light. Change style, colours and mirror in Settings.',
+  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, lastNote: 0, fade: false, notes: false, art: null, replay: null,
   buttons() {
-    const s = this.syms[this.symI];
     return [
-      { label: 'Mirror: ' + (s === 1 ? 'off' : s + ' ways') + '  ›', fn: () => { this.symI = (this.symI + 1) % this.syms.length; buzz(8); } },
-      { label: this.fade ? 'Fading: on' : 'Fading: off', fn: () => { this.fade = !this.fade; buzz(8); } },
-      { label: this.notes ? 'Notes: on' : 'Notes: off', fn: () => { this.notes = !this.notes; } },
+      { label: 'Settings  ›', fn: () => openGlowSet() },
+      { label: this.replay ? 'Stop replay' : 'Replay', fn: () => { if (this.replay) this.replay = null; else this.startReplay(); } },
       { label: 'Clear', fn: () => this.clear() },
       { label: 'Save picture', fn: () => savePicture('my-glow-art.png') }
     ];
@@ -1204,122 +1219,242 @@ const glow = {
   init() {
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (!this.art) this.art = document.createElement('canvas');
-    if (this.art.width !== w || this.art.height !== h) { this.art.width = w; this.art.height = h; }
+    if (this.art.width !== w || this.art.height !== h) { this.art.width = w; this.art.height = h; this.rebake(); }
   },
-  clear() { this.strokes = []; if (this.art) this.art.getContext('2d').clearRect(0, 0, this.art.width, this.art.height); A.noise({ ft: 'lowpass', f: 2000, to: 300, dur: 0.3, vol: 0.08 }); buzz(10); },
+  artCtx() { const x = this.art.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); return x; },
+  rebake() { if (!this.art) return; const x = this.art.getContext('2d'); x.clearRect(0, 0, this.art.width, this.art.height); if (!this.fade) { const a = this.artCtx(); this.history.forEach(s => { if (!this.strokes.includes(s)) this.paintStroke(a, s, () => 1); }); } },
+  clear() { this.strokes = []; this.history = []; this.replay = null; if (this.art) this.art.getContext('2d').clearRect(0, 0, this.art.width, this.art.height); A.noise({ ft: 'lowpass', f: 2000, to: 300, dur: 0.3, vol: 0.08 }); buzz(10); },
+  colour(t) {
+    const f = (Math.sin(t / 360 * TAU) + 1) / 2, P = this.pal;
+    if (P === 0) return [t % 360, 100, 62];
+    if (P === 1) return [5 + f * 45, 100, 56 + f * 8];
+    if (P === 2) return [175 + f * 65, 95, 58];
+    if (P === 3) return [(290 + f * 90) % 360, 90, 70];
+    if (P === 4) return [85 + f * 75, 85, 52];
+    const [h, s, l] = hexHsl(this.one); return [h, Math.max(60, s), clamp(l, 45, 72)];
+  },
   note(y) {
     if (!this.notes) return;
     const now = performance.now(); if (now - this.lastNote < 170) return; this.lastNote = now;
     const k = clamp(Math.floor((1 - (y + OY) / H) * POP_NOTES.length), 0, POP_NOTES.length - 1);
     A.tone({ f: POP_NOTES[k], dur: 1.1, vol: 0.022, att: 0.06 });
   },
-  down(P) { P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), h: this.hue }] }; this.strokes.push(P.stroke); this.note(P.y); },
+  down(P) {
+    if (this.replay) this.replay = null;
+    P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI] };
+    this.strokes.push(P.stroke); this.history.push(P.stroke); this.note(P.y);
+    let total = 0; this.history.forEach(s => total += s.pts.length); while (total > 24000 && this.history.length > 1) total -= this.history.shift().pts.length;
+  },
   move(P) {
     if (!P.stroke) return;
     this.hue = (this.hue + 2.5) % 360;
-    P.stroke.pts.push({ x: P.x, y: P.y, t: performance.now(), h: this.hue }); this.note(P.y);
+    P.stroke.pts.push({ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
   },
   up(P) {
-    if (P.stroke && !this.fade && this.art) {
-      // keep it: paint the finished stroke onto the saved picture
-      const x = this.art.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
-      this.paintStrokes(x, [P.stroke], 0, 1, false);
-      this.strokes = this.strokes.filter(s => s !== P.stroke);
-    }
+    if (P.stroke && !this.fade && this.art) { this.paintStroke(this.artCtx(), P.stroke, () => 1); this.strokes = this.strokes.filter(s => s !== P.stroke); }
     P.stroke = null;
   },
-  paintStrokes(ctx, list, now, life, fading) {
-    const sym = this.syms[this.symI];
+  paintStroke(ctx, s, alphaOf, upto) {
+    const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style;
+    if (!N) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const hsla = (c, a, dl) => `hsla(${c[0] | 0},${c[1]}%,${Math.min(94, c[2] + (dl || 0))}%,${a})`;
     for (let k = 0; k < sym; k++) {
-      ctx.save(); ctx.translate(C, C); ctx.rotate(k * TAU / sym); ctx.translate(-C, -C);
-      list.forEach(s => {
-        const p = s.pts;
-        if (p.length === 1) { const a = fading ? 1 - (now - p[0].t) / life : 1; ctx.fillStyle = `hsla(${p[0].h},100%,65%,${0.8 * a})`; ctx.beginPath(); ctx.arc(p[0].x, p[0].y, R * 0.02, 0, TAU); ctx.fill(); return; }
-        for (let i = 0; i < p.length - 1; i += 5) {
-          const seg = p.slice(i, Math.min(p.length, i + 6)), a = fading ? 1 - (now - seg[0].t) / life : 1, h = seg[0].h;
-          ctx.beginPath(); ctx.moveTo(seg[0].x, seg[0].y); for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y);
-          ctx.strokeStyle = `hsla(${h},100%,55%,${0.18 * a})`; ctx.lineWidth = R * 0.09; ctx.stroke();
-          ctx.strokeStyle = `hsla(${h},100%,70%,${0.9 * a})`; ctx.lineWidth = R * 0.022; ctx.stroke();
+      const ang = k * TAU / sym, ca = Math.cos(ang), sa = Math.sin(ang);
+      const T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
+      if (st === 2) {
+        const gs = R * 0.05, seen = new Set();
+        for (let i = 0; i < N; i++) {
+          const [x, y] = T(p[i]), gx = Math.round(x / gs), gy = Math.round(y / gs), key = gx * 100000 + gy;
+          if (seen.has(key)) continue; seen.add(key);
+          const a = alphaOf(p[i]); if (a <= 0) continue;
+          ctx.fillStyle = hsla(p[i].c, 0.22 * a); ctx.beginPath(); ctx.arc(gx * gs, gy * gs, gs * 0.62, 0, TAU); ctx.fill();
+          ctx.fillStyle = hsla(p[i].c, a, 18); ctx.beginPath(); ctx.arc(gx * gs, gy * gs, gs * 0.3, 0, TAU); ctx.fill();
         }
-      });
-      ctx.restore();
+        continue;
+      }
+      if (st === 1 || N === 1) {
+        for (let i = 0; i < N; i++) {
+          const [x, y] = T(p[i]), a = alphaOf(p[i]); if (a <= 0) continue;
+          const r = R * (0.012 + Math.min(0.03, p[i].v * 0.0012));
+          ctx.fillStyle = hsla(p[i].c, 0.25 * a); ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill();
+          ctx.fillStyle = hsla(p[i].c, a, 15); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        }
+        continue;
+      }
+      if (st === 3) {
+        for (let i = 0; i < N - 1; i++) {
+          const [x0, y0] = T(p[i]), [x1, y1] = T(p[i + 1]), a = alphaOf(p[i]); if (a <= 0) continue;
+          const w = clamp(R * 0.015 + p[i + 1].v * 0.9, R * 0.015, R * 0.1);
+          ctx.strokeStyle = hsla(p[i].c, 0.3 * a); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          ctx.strokeStyle = hsla(p[i].c, 0.85 * a, 10); ctx.lineWidth = w * 0.35; ctx.stroke();
+        }
+        continue;
+      }
+      const thin = st === 4;
+      for (let i = 0; i < N - 1; i += 5) {
+        const end = Math.min(N, i + 6), a = alphaOf(p[i]); if (a <= 0) continue;
+        ctx.beginPath(); let q = T(p[i]); ctx.moveTo(q[0], q[1]); for (let j = i + 1; j < end; j++) { q = T(p[j]); ctx.lineTo(q[0], q[1]); }
+        ctx.strokeStyle = hsla(p[i].c, 0.18 * a, -7); ctx.lineWidth = R * (thin ? 0.05 : 0.09); ctx.stroke();
+        ctx.strokeStyle = hsla(p[i].c, 0.9 * a, 8); ctx.lineWidth = R * (thin ? 0.012 : 0.022); ctx.stroke();
+      }
+      if (thin) for (let i = 3; i < N; i += 7) {
+        const [x, y] = T(p[i]), a = alphaOf(p[i]); if (a <= 0) continue;
+        const sz = R * (0.025 + ((i * 37) % 10) * 0.004);
+        ctx.strokeStyle = `rgba(255,255,255,${0.85 * a})`; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x - sz, y); ctx.lineTo(x + sz, y); ctx.moveTo(x, y - sz); ctx.lineTo(x, y + sz); ctx.stroke();
+      }
     }
     ctx.restore();
+  },
+  startReplay() {
+    if (!this.history.length) { flashMsg('Draw something first, then press Replay.'); return; }
+    let t = 0; const list = [];
+    this.history.forEach((s, i) => {
+      if (i > 0) { const prev = this.history[i - 1], gap = s.pts[0].t - prev.pts[prev.pts.length - 1].t; t += clamp(gap, 120, 450); }
+      const t0 = s.pts[0].t; list.push({ s, start: t, rel: s.pts.map(q => q.t - t0) }); t += s.pts[s.pts.length - 1].t - t0;
+    });
+    this.replay = { begin: performance.now(), list, total: t };
   },
   draw() {
     g.fillStyle = '#05030a'; g.fillRect(-OX, -OY, W, H);
     const now = performance.now(), life = 4500;
+    if (this.replay) {
+      const el = now - this.replay.begin;
+      this.replay.list.forEach(r => { if (el < r.start) return; let n = 0; while (n < r.rel.length && r.start + r.rel[n] <= el) n++; this.paintStroke(g, r.s, () => 1, Math.max(1, n)); });
+      if (el > this.replay.total + 1200) { this.replay = null; updateAct(); }
+      return;
+    }
     if (this.fade) { this.strokes.forEach(s => { while (s.pts.length && now - s.pts[0].t > life) s.pts.shift(); }); this.strokes = this.strokes.filter(s => s.pts.length); }
     if (this.art) g.drawImage(this.art, -OX, -OY, W, H);
-    this.paintStrokes(g, this.strokes, now, life, this.fade);
-    if (!this.strokes.length && this.fade) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `700 ${Math.round(R * 0.09)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('Draw anywhere', C, C); g.textAlign = 'start'; }
+    const aOf = this.fade ? (q => 1 - (now - q.t) / life) : (() => 1);
+    this.strokes.forEach(s => this.paintStroke(g, s, aOf));
+    if (!this.history.length) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `700 ${Math.round(R * 0.09)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('Draw anywhere', C, C); g.textAlign = 'start'; }
   }
 };
 
-/* ================= MODE 7: CRACKLE (wax) ================= */
+/* ================= MODE 7: CRACKLE (several designs, spins, fades in) ================= */
+const WAX_DESIGNS = ['Rainbow wax', 'Ice', 'Lava rock', 'Stained glass', 'Honeycomb', 'Candy'];
 const wax = {
   id: 'wax', name: 'Crackle', col: '#22d3ee',
-  hint: 'Tap to crack, tap again to shatter',
-  cells: [], shards: [], gl: [], reform: false,
-  actLabel() { return 'Fresh wax'; },
-  action() { this.init(); A.pluck(587.33, 0.4); buzz(14); },
+  hint: 'Tap to crack, tap again to shatter.',
+  design: 0, spin: 0, spinNames: ['Spin: off', 'Spin: slow', 'Spin: fast'], rot: 0, appear: 1, cells: [], shards: [], gl: [], reform: false,
+  buttons() {
+    return [
+      { label: 'Design: ' + WAX_DESIGNS[this.design] + '  ›', fn: () => openPicker('Choose a crackle', WAX_DESIGNS, () => this.design, i => { this.design = i; this.fresh(); }) },
+      { label: this.spinNames[this.spin], fn: () => { this.spin = (this.spin + 1) % 3; } },
+      { label: 'Fresh sheet', fn: () => this.fresh() }
+    ];
+  },
+  fresh() { this.init(); this.appear = 0; [0, 4, 7].forEach((k, j) => A.tone({ f: PENTA[k], dur: 0.35, vol: 0.08, at: j * 0.07 })); buzz(10); },
+  pattern() { return [1, 2].includes(this.design) ? 'shards' : [4, 5].includes(this.design) ? 'hex' : 'radial'; },
   init() {
     this.cells = []; this.shards = []; this.gl = []; this.reform = false;
-    const rings = 4, maxR = R * 0.93;
-    for (let r = 0; r < rings; r++) {
-      const ri = r / rings * maxR, ro = (r + 1) / rings * maxR, segs = r === 0 ? 6 : 8 + r * 4;
-      for (let s = 0; s < segs; s++) {
-        const a1 = s / segs * TAU + r * 0.23, a2 = (s + 1) / segs * TAU + r * 0.23;
-        const j1 = Math.sin(r * 7 + s * 3) * 0.06, j2 = Math.cos(r * 5 + s * 11) * 0.06;
-        const P = (a, d) => ({ x: C + Math.cos(a) * d, y: C + Math.sin(a) * d });
-        const pts = r === 0 ? [{ x: C, y: C }, P(a1 + j1, ro), P(a2 + j2, ro)] : [P(a1 + j1, ri), P(a1 + j1, ro), P(a2 + j2, ro), P(a2 + j2, ri)];
-        const cx = pts.reduce((q, p) => q + p.x, 0) / pts.length, cy = pts.reduce((q, p) => q + p.y, 0) / pts.length;
-        this.cells.push({ pts, cx, cy, cracked: false, shattered: false, hue: ((a1 + a2) / 2 * 180 / Math.PI + r * 40) % 360 });
+    const maxR = R * 0.93, P = (a, d) => ({ x: Math.cos(a) * d, y: Math.sin(a) * d }), push = pts => {
+      const cx = pts.reduce((q, p) => q + p.x, 0) / pts.length, cy = pts.reduce((q, p) => q + p.y, 0) / pts.length;
+      this.cells.push({ pts, cx, cy, cracked: false, shattered: false, hue: ((Math.atan2(cy, cx) * 180 / Math.PI) + 360 + Math.hypot(cx, cy) / R * 120) % 360, v: Math.random() });
+    };
+    const pat = this.pattern();
+    if (pat === 'radial') {
+      for (let r = 0; r < 4; r++) {
+        const ri = r / 4 * maxR, ro = (r + 1) / 4 * maxR, segs = r === 0 ? 6 : 8 + r * 4;
+        for (let s = 0; s < segs; s++) {
+          const a1 = s / segs * TAU + r * 0.23, a2 = (s + 1) / segs * TAU + r * 0.23, j1 = Math.sin(r * 7 + s * 3) * 0.06, j2 = Math.cos(r * 5 + s * 11) * 0.06;
+          push(r === 0 ? [{ x: 0, y: 0 }, P(a1 + j1, ro), P(a2 + j2, ro)] : [P(a1 + j1, ri), P(a1 + j1, ro), P(a2 + j2, ro), P(a2 + j2, ri)]);
+        }
+      }
+    } else if (pat === 'hex') {
+      const a = R * 0.12, h = Math.sqrt(3) * a;
+      for (let q = -12; q <= 12; q++) for (let r = -12; r <= 12; r++) {
+        const x = a * 1.5 * q, y = h * (r + q / 2);
+        if (Math.hypot(x, y) > maxR - a * 0.4) continue;
+        const pts = []; for (let k = 0; k < 6; k++) { const an = k / 6 * TAU; pts.push({ x: x + Math.cos(an) * a * 0.97, y: y + Math.sin(an) * a * 0.97 }); }
+        push(pts);
+      }
+    } else {
+      const rings = [[{ x: 0, y: 0, ang: 0 }]];
+      for (let i = 1; i <= 5; i++) {
+        const n = 7 * i, off = rand(0, TAU / n), ring = [];
+        for (let k = 0; k < n; k++) { const ang = off + k / n * TAU + rand(-0.25, 0.25) * TAU / n, d = maxR * (i / 5) * (i === 5 ? 1 : rand(0.88, 1.08)); ring.push({ x: Math.cos(ang) * d, y: Math.sin(ang) * d, ang: ((ang % TAU) + TAU) % TAU }); }
+        ring.sort((u, w) => u.ang - w.ang); rings.push(ring);
+      }
+      for (let i = 0; i < 5; i++) {
+        const Aa = rings[i], Bb = rings[i + 1], na = Aa.length, nb = Bb.length;
+        const angA = k => Aa[k % na].ang + TAU * Math.floor(k / na), angB = k => Bb[k % nb].ang + TAU * Math.floor(k / nb);
+        let ia = na === 1 ? na : 0, jb = 0;
+        while (ia < na || jb < nb) {
+          if (jb >= nb || (ia < na && angA(ia + 1) < angB(jb + 1))) { push([Aa[ia % na], Aa[(ia + 1) % na], Bb[jb % nb]]); ia++; }
+          else { push([Aa[ia % na], Bb[jb % nb], Bb[(jb + 1) % nb]]); jb++; }
+        }
       }
     }
-    for (let i = 0; i < 55; i++) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * maxR * 0.92; this.gl.push({ x: C + Math.cos(a) * d, y: C + Math.sin(a) * d, r: rand(0.8, 2.2), ph: rand(0, TAU) }); }
+    for (let i = 0; i < 55; i++) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * maxR * 0.92; this.gl.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: rand(0.8, 2.2), ph: rand(0, TAU) }); }
+  },
+  sc() { const e = 1 - Math.pow(1 - this.appear, 3); return 0.55 + 0.45 * e; },
+  ang() { return this.rot + (1 - this.appear) * 1.4; },
+  local(x, y) { const a = -this.ang(), s = this.sc(), dx = x - C, dy = y - C; return { x: (dx * Math.cos(a) - dy * Math.sin(a)) / s, y: (dx * Math.sin(a) + dy * Math.cos(a)) / s }; },
+  sound() {
+    const d = this.design;
+    if (d === 1) { A.tone({ f: rand(2400, 3600), to: rand(1800, 2400), dur: 0.12, vol: 0.12 }); A.noise({ ft: 'highpass', f: 5000, dur: 0.05, vol: 0.2 }); }
+    else if (d === 2) { A.noise({ ft: 'lowpass', f: rand(600, 1100), dur: 0.12, vol: 0.35 }); A.tone({ f: rand(120, 200), to: 70, dur: 0.12, vol: 0.18 }); }
+    else if (d === 3) { A.tone({ f: rand(1600, 2200), dur: 0.25, vol: 0.12 }); A.tone({ f: rand(2600, 3200), dur: 0.18, vol: 0.06 }); A.noise({ f: 4000, q: 2, dur: 0.03, vol: 0.15 }); }
+    else if (d === 5) { A.noise({ f: rand(2500, 3500), q: 1.5, dur: 0.07, vol: 0.3 }); A.tone({ f: rand(900, 1300), to: 500, dur: 0.06, vol: 0.1 }); }
+    else { A.noise({ ft: 'highpass', f: rand(1800, 3400), dur: 0.065, vol: 0.3 }); A.tone({ f: rand(1400, 2600), to: 600, dur: 0.05, vol: 0.08 }); }
   },
   crack(x, y) {
-    let hit = false; const hr = R * 0.24;
+    if (this.appear < 0.6) return;
+    const L = this.local(x, y); let hit = false; const hr = R * 0.2;
     this.cells.forEach(c => {
-      if (c.shattered || Math.hypot(c.cx - x, c.cy - y) >= hr) return;
+      if (c.shattered || Math.hypot(c.cx - L.x, c.cy - L.y) >= hr) return;
       hit = true;
       if (!c.cracked) c.cracked = true;
       else {
         c.shattered = true;
-        for (let k = 0; k < 3; k++) this.shards.push({ x: c.cx + rand(-5, 5), y: c.cy + rand(-5, 5), vx: (c.cx - x) * 0.12 + rand(-1.5, 1.5), vy: -rand(1.5, 4), s: rand(4, 10) * R / 140, rot: rand(0, Math.PI), vr: rand(-0.1, 0.1), a: 1, hue: c.hue });
+        for (let k = 0; k < 3; k++) this.shards.push({ x: c.cx + rand(-5, 5), y: c.cy + rand(-5, 5), vx: (c.cx - L.x) * 0.12 + rand(-1.5, 1.5), vy: -rand(1.5, 4), s: rand(4, 10) * R / 140, rot: rand(0, Math.PI), vr: rand(-0.1, 0.1), a: 1, hue: c.hue, v: c.v });
       }
     });
-    if (hit) {
-      A.noise({ ft: 'highpass', f: rand(1800, 3400), dur: 0.065, vol: 0.3 });
-      A.tone({ f: rand(1400, 2600), to: 600, dur: 0.05, vol: 0.08 });
-      buzz(11);
-    }
-    if (!this.reform && this.cells.filter(c => c.shattered).length >= this.cells.length * 0.82) {
-      this.reform = true;
-      setTimeout(() => { if (cur === wax) { this.init(); A.pluck(587.33, 0.4); buzz(15); } }, 550);
-    }
+    if (hit) { this.sound(); buzz(11); }
+    if (!this.reform && this.cells.filter(c => c.shattered).length >= this.cells.length * 0.82) { this.reform = true; setTimeout(() => { if (cur === wax) this.fresh(); }, 700); }
   },
   down(P) { this.crack(P.x, P.y); },
   move(P) { if (Math.hypot(P.vx, P.vy) > 2) this.crack(P.x, P.y); },
+  look(c) {
+    const d = this.design, k = c.cracked;
+    if (d === 1) return { fill: `hsla(${190 + c.v * 30},70%,${k ? 72 : 86}%,.82)`, line: 'rgba(255,255,255,.7)', lw: 1.2, crack: 'rgba(255,255,255,.95)' };
+    if (d === 2) return { fill: `hsl(${15 + c.v * 15},18%,${k ? 19 : 12 + c.v * 4}%)`, line: 'rgba(0,0,0,.7)', lw: 1.5, crack: 'rgba(255,150,40,.95)', glow: true };
+    if (d === 3) return { fill: `hsla(${c.hue},85%,${k ? 44 : 55}%,.95)`, line: '#0b0b0b', lw: 3.5, crack: 'rgba(255,255,255,.8)' };
+    if (d === 4) return { fill: `hsl(${38 + c.v * 12},92%,${k ? 44 : 56 + c.v * 6}%)`, line: 'hsl(30,80%,28%)', lw: 2.5, crack: 'rgba(255,240,200,.9)' };
+    if (d === 5) return { fill: `hsl(${c.hue},75%,${k ? 72 : 84}%)`, line: '#ffffff', lw: 2.2, crack: 'rgba(255,255,255,.95)' };
+    return { fill: `hsla(${c.hue},75%,${k ? 60 : 74}%,.92)`, line: k ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.25)', lw: k ? 2.2 : 0.8, crack: 'rgba(255,255,255,.75)' };
+  },
   draw() {
-    g.fillStyle = '#090b10'; g.fillRect(-OX, -OY, W, H);
+    this.rot += [0, 0.004, 0.012][this.spin];
+    if (this.appear < 1) this.appear = Math.min(1, this.appear + 0.022);
+    const d = this.design;
+    const bgs = [['#121624', '#06070c'], ['#0b2236', '#02070c'], ['#ff6a00', '#3a0800'], ['#141414', '#050505'], ['#3a2408', '#0c0702'], ['#2a1a36', '#0c0710']];
+    radialBg(bgs[d][0], bgs[d][1], C);
+    g.save(); g.translate(C, C); g.rotate(this.ang()); g.scale(this.sc(), this.sc()); g.globalAlpha = this.appear;
     this.cells.forEach(c => {
       if (c.shattered) return;
+      const lk = this.look(c);
       g.beginPath(); c.pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath();
-      g.fillStyle = `hsla(${c.hue},75%,${c.cracked ? 60 : 74}%,.92)`; g.fill();
-      g.lineWidth = c.cracked ? 2.2 : 0.8; g.strokeStyle = c.cracked ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.25)'; g.stroke();
-      if (c.cracked) { g.beginPath(); c.pts.forEach(p => { g.moveTo(c.cx, c.cy); g.lineTo(p.x, p.y); }); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.stroke(); }
+      g.fillStyle = lk.fill; g.fill(); g.lineWidth = lk.lw; g.strokeStyle = lk.line; g.stroke();
+      if (c.cracked) {
+        g.beginPath(); c.pts.forEach(p => { g.moveTo(c.cx, c.cy); g.lineTo(p.x, p.y); });
+        if (lk.glow) { g.strokeStyle = 'rgba(255,90,0,.35)'; g.lineWidth = 5; g.stroke(); }
+        g.strokeStyle = lk.crack; g.lineWidth = lk.glow ? 2 : 1.2; g.stroke();
+      }
     });
     const now = performance.now() * 0.004;
-    this.gl.forEach(q => { g.fillStyle = `rgba(255,255,255,${(Math.sin(now + q.ph) + 1) * 0.28})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); });
+    if (d !== 2) this.gl.forEach(q => { g.fillStyle = `rgba(255,255,255,${(Math.sin(now + q.ph) + 1) * 0.25})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill(); });
     for (let i = this.shards.length - 1; i >= 0; i--) {
       const s = this.shards[i]; s.x += s.vx; s.y += s.vy; s.vy += 0.24; s.rot += s.vr; s.a -= 0.025;
       if (s.a <= 0) { this.shards.splice(i, 1); continue; }
-      g.save(); g.translate(s.x, s.y); g.rotate(s.rot); g.fillStyle = `hsla(${s.hue},85%,75%,${s.a})`;
+      g.save(); g.translate(s.x, s.y); g.rotate(s.rot);
+      g.fillStyle = d === 2 ? `rgba(255,${120 + s.v * 80},30,${s.a})` : d === 1 ? `rgba(220,245,255,${s.a})` : d === 4 ? `hsla(42,95%,60%,${s.a})` : `hsla(${s.hue},85%,72%,${s.a})`;
       g.beginPath(); g.moveTo(0, -s.s); g.lineTo(s.s * 0.8, s.s * 0.6); g.lineTo(-s.s * 0.8, s.s * 0.6); g.closePath(); g.fill(); g.restore();
     }
+    g.restore();
   }
 };
 
@@ -1735,11 +1870,45 @@ pip.load();
 
 // generic picker sheet (spinners, popper layouts)
 const picker = $('#picker');
-function openPicker(title, names, current, onPick) {
+function openPicker(title, names, current, onPick, thumbs) {
   $('#pkTitle').textContent = title;
-  optRow($('#pkOpts'), names, (it, i) => i === current(), (it, i) => onPick(i), () => openPicker(title, names, current, onPick));
+  const el = $('#pkOpts');
+  if (thumbs) {
+    el.innerHTML = '';
+    names.forEach((nm, i) => { const b = document.createElement('button'); b.className = 'thumb' + (i === current() ? ' on' : ''); const im = document.createElement('img'); im.alt = ''; im.src = thumbs[i]; const sp = document.createElement('span'); sp.textContent = nm; b.append(im, sp); b.addEventListener('click', () => { onPick(i); openPicker(title, names, current, onPick, thumbs); }); el.appendChild(b); });
+  } else optRow(el, names, (it, i) => i === current(), (it, i) => onPick(i), () => openPicker(title, names, current, onPick));
   picker.hidden = false;
 }
+function spinThumbs() {
+  if (spin.thumbs) return spin.thumbs;
+  const keep = { g, C, R, d: spin.design }, out = [];
+  for (let d = 0; d < SPINNERS.length; d++) {
+    const c = document.createElement('canvas'); c.width = c.height = 152; const x = c.getContext('2d');
+    x.fillStyle = '#0b0814'; x.fillRect(0, 0, 152, 152);
+    g = x; C = 76; R = 68; spin.design = d;
+    try { spin.paint(0.3, 1); } catch (e) {}
+    out.push(c.toDataURL());
+  }
+  g = keep.g; C = keep.C; R = keep.R; spin.design = keep.d;
+  return (spin.thumbs = out);
+}
+// glow settings sheet
+const glowSet = $('#glowSet');
+function refreshGlow() {
+  optRow($('#gStyle'), GLOW_STYLES, (it, i) => i === glow.style, (it, i) => { glow.style = i; }, refreshGlow);
+  optRow($('#gPal'), GLOW_PALETTES, (it, i) => i === glow.pal, (it, i) => { glow.pal = i; }, refreshGlow);
+  if (glow.pal === 5) {
+    const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Pick a colour';
+    const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick a colour'); ci.style.cssText = 'width:60px;height:60px;margin:-8px;border:0;padding:0;background:none';
+    ci.addEventListener('input', () => { glow.one = ci.value; }); cl.appendChild(ci); $('#gPal').appendChild(cl);
+  }
+  optRow($('#gSym'), ['Off', '2 ways', '4 ways', '6 ways', '8 ways', '12 ways'], (it, i) => i === glow.symI, (it, i) => { glow.symI = i; }, refreshGlow);
+  optRow($('#gFade'), ['Keep my picture', 'Fade away'], (it, i) => (i === 1) === glow.fade, (it, i) => { glow.fade = i === 1; glow.rebake(); }, refreshGlow);
+  optRow($('#gNotes'), ['Off', 'On'], (it, i) => (i === 1) === glow.notes, (it, i) => { glow.notes = i === 1; }, refreshGlow);
+}
+function openGlowSet() { refreshGlow(); glowSet.hidden = false; }
+$('#gDone').addEventListener('click', () => { glowSet.hidden = true; updateAct(); });
+glowSet.addEventListener('click', e => { if (e.target === glowSet) { glowSet.hidden = true; updateAct(); } });
 function closePicker() { picker.hidden = true; updateAct(); }
 $('#pkDone').addEventListener('click', closePicker);
 picker.addEventListener('click', e => { if (e.target === picker) closePicker(); });
