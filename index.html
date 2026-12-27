@@ -2121,33 +2121,39 @@ const MIXINS = [['beads', 'Beads'], ['glitter', 'Glitter'], ['sprinkles', 'Sprin
 const TEXTURES = [['glossy', 'Glossy'], ['fluffy', 'Fluffy'], ['clear', 'Clear'], ['metallic', 'Shimmer']];
 const slime = {
   id: 'slime', name: 'Slime', col: '#e879f9',
-  hint: 'Push, swirl and pull. Use as many fingers as you like.',
+  hint: 'Scrape it, stir it, poke it. Use as many fingers as you like.',
   colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
-  nx: 0, ny: 0, cell: 30, gx0: 0, gy0: 0, back: 0.003, parts: [], pid: null, lastSq: 0,
+  nx: 0, ny: 0, cell: 20, parts: [], live: 0, age: 0,
   accent() { return this.colour; },
   buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour  ›', fn: () => openPour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
-  stretchy: true, touch: new Map(), pull: [], pourCol: '#ef4444',
-  // Fine layer: how thick the slime is at every spot, plus streaks and poured colour. Everything you see is lit from this one surface.
+  stretchy: true, touch: new Map(), pourCol: '#ef4444',
+  // How it works: a thick liquid flows under your fingers (the coarse grid), and carries everything with it:
+  // colour, streaks, dents and mix-ins. Nothing remembers where it started, so what you stir stays stirred.
   makeFine() {
     const cf = this.cf = Math.max(W, H) / (this.fineN || 230), n = this.fw = Math.ceil(W / cf) + 1, m = this.fh = Math.ceil(H / cf) + 1, N = n * m, F = () => new Float32Array(N);
-    this.H = F().fill(1); this.N = F(); this.N0 = F(); this.E = F(); this.cr = F(); this.cg = F(); this.cb = F(); this.ca = F();
-    this.S = F(); this.T = F(); this.tmp = Array.from({ length: 7 }, F);
-    // soft lumpy noise that turns into streaks when it is stretched
-    [[7, 0.6], [3.4, 0.4]].forEach(([sz, amp]) => {
-      const gw = Math.ceil(n / sz) + 2, gh = Math.ceil(m / sz) + 2, v = Array.from({ length: gw * gh }, () => rand(-1, 1)), e = t => t * t * (3 - 2 * t);
-      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
-        const x = i / sz, y = j / sz, a = x | 0, b = y | 0, fx = e(x - a), fy = e(y - b), k = b * gw + a;
-        this.N0[j * n + i] += amp * ((v[k] * (1 - fx) + v[k + 1] * fx) * (1 - fy) + (v[k + gw] * (1 - fx) + v[k + gw + 1] * fx) * fy);
-      }
-    });
-    this.N.set(this.N0);
-    // where each fine column and row sits on the springy grid
-    this.ci = new Int16Array(n); this.cfx = new Float32Array(n); this.cj = new Int16Array(m); this.cfy = new Float32Array(m);
-    for (let i = 0; i < n; i++) { const u = clamp((-OX + (i + 0.5) * cf - this.gx0) / this.cell, 0, this.nx - 1.001); this.ci[i] = u | 0; this.cfx[i] = u - (u | 0); }
-    for (let j = 0; j < m; j++) { const u = clamp((-OY + (j + 0.5) * cf - this.gy0) / this.cell, 0, this.ny - 1.001); this.cj[j] = u | 0; this.cfy[j] = u - (u | 0); }
-    this.touch.forEach(t => { t.strand = null; }); this.pull = [];
+    this.H = F().fill(1); this.E = F(); this.S = F(); this.T = F(); this.U = F(); this.V = F(); this.sUsed = false;
+    this.tmp = [F(), F(), F(), F()];
+    const noise = sz => {
+      const o = F(), gw = Math.ceil(n / sz) + 2, gh = Math.ceil(m / sz) + 2, v = Array.from({ length: gw * gh }, () => rand(-1, 1)), e = t => t * t * (3 - 2 * t);
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = i / sz, y = j / sz, a = x | 0, b = y | 0, fx = e(x - a), fy = e(y - b), k = b * gw + a; o[j * n + i] = (v[k] * (1 - fx) + v[k + 1] * fx) * (1 - fy) + (v[k + gw] * (1 - fx) + v[k + gw + 1] * fx) * fy; }
+      return o;
+    };
+    const u = n / 230 * (W >= H ? 1 : H / W), a1 = noise(7 * u), a2 = noise(3.4 * u), big = noise(46 * u), mid = noise(19 * u), w1 = noise(38 * u), w2 = noise(38 * u);
+    // now: what each spot looks like. src: the same thing before the latest stirring
+    this.now = Array.from({ length: 6 }, F); this.src = Array.from({ length: 6 }, F); this.N0 = F(); this.M0 = F();
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i, q = clamp(Math.round(j + w2[k] * 26 * u), 0, m - 1) * n + clamp(Math.round(i + w1[k] * 26 * u), 0, n - 1);
+      this.N0[k] = a1[k] * 0.6 + a2[k] * 0.4; this.M0[k] = Math.sin((big[q] * 0.7 + mid[q] * 0.45) * 5.2);
+    }
+    this.now[0].set(this.M0); this.now[1].set(this.N0); this.bake();
+    this.touch.forEach(t => { t.strand = null; });
   },
-  fields() { return [this.H, this.N, this.E, this.cr, this.cg, this.cb, this.ca]; },
+  // start afresh from how it looks right now
+  bake(top) {
+    if (top) { const M = this.now[0], N = this.now[1], M0 = this.M0, N0 = this.N0, len = M.length, r = Math.floor(Math.random() * len); for (let k = 0; k < len; k++) { M[k] = M[k] * 0.985 + M0[(k + r) % len] * 0.02; N[k] = N[k] * 0.97 + N0[(k + r) % len] * 0.07; } }
+    for (let q = 0; q < 6; q++) this.src[q].set(this.now[q]);
+    const n = this.fw, U = this.U, V = this.V; for (let k = 0; k < U.length; k++) { U[k] = k % n; V[k] = (k / n) | 0; } this.age = 0;
+  },
   pour(hex) {
     const v = parseInt(hex.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255], n = this.fw, m = this.fh;
     // land it in the part of the slime you can see above the colour tray
@@ -2155,49 +2161,70 @@ const slime = {
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
       const x = i - ci, y = j - cj, th = Math.atan2(y, x), q = Math.hypot(x, y) / (rad * (1 + 0.16 * Math.sin(th * 3 + a1) + 0.09 * Math.sin(th * 5 + a2))); if (q > 1.15) continue;
       const e = clamp((1.15 - q) / 0.3, 0, 1), w = e * e * (3 - 2 * e), k = j * n + i;
-      this.cr[k] += (c[0] - this.cr[k]) * w; this.cg[k] += (c[1] - this.cg[k]) * w; this.cb[k] += (c[2] - this.cb[k]) * w; this.ca[k] += (1 - this.ca[k]) * w;
-      this.H[k] = Math.min(2.2, this.H[k] + w * 0.7);
+      for (let q = 0; q < 3; q++) this.now[2 + q][k] += (c[q] - this.now[2 + q][k]) * w; this.now[5][k] += (1 - this.now[5][k]) * w;
+      this.H[k] = Math.min(2.2, this.H[k] + w * 0.55);
     }
+    this.bake();
     A.tone({ f: 220, to: 90, dur: 0.35, vol: 0.2 }); A.noise({ ft: 'lowpass', f: 500, dur: 0.3, vol: 0.12 }); A.tone({ f: 180, to: 420, glide: 0.06, dur: 0.12, vol: 0.08, at: 0.25 }); buzz(14);
     flashMsg('Swirl it in!');
   },
-  // drag the slime under the finger along with it: it bunches up in front and thins out behind
-  sweep(x0, y0, x1, y1) {
-    const cf = this.cf, n = this.fw, m = this.fh, len = Math.hypot(x1 - x0, y1 - y0); if (len < 0.3) return;
-    const rad = R * (this.stretchy ? 0.24 : 0.34), steps = Math.min(8, Math.ceil(len / (rad * 0.3))), grip = this.stretchy ? 0.94 : [0.55, 0.7, 0.8][this.thick];
-    const vx = (x1 - x0) / steps / cf, vy = (y1 - y0) / steps / cf, rr2 = rad / cf, r2 = rr2 * rr2, src = this.fields(), tmp = this.tmp, Hh = this.H, E = this.E, ex = len / steps / rad * 1.5;
-    const pvx = (x1 - x0) / steps, pvy = (y1 - y0) / steps;
-    this.parts.forEach(p => { for (let s = 0; s < steps; s++) { const f = (s + 0.5) / steps, a = p.sx + p.ox - x0 - (x1 - x0) * f, b = p.sy + p.oy - y0 - (y1 - y0) * f, q = (a * a + b * b) / (rad * rad); if (q < 1) { const w = (1 - q) * (1 - q) * grip; p.ox += pvx * w; p.oy += pvy * w; } } });
-    for (let s = 0; s < steps; s++) {
-      const f = (s + 1) / steps, cx = (x0 + (x1 - x0) * f + OX) / cf - 0.5, cy = (y0 + (y1 - y0) * f + OY) / cf - 0.5;
-      const i0 = Math.max(0, Math.floor(cx - rr2)), i1 = Math.min(n - 1, Math.ceil(cx + rr2)), j0 = Math.max(0, Math.floor(cy - rr2)), j1 = Math.min(m - 1, Math.ceil(cy + rr2)); if (i1 < i0 || j1 < j0) continue;
-      const pad = Math.ceil(Math.max(Math.abs(vx), Math.abs(vy))) + 2;
-      for (let j = Math.max(0, j0 - pad); j <= Math.min(m - 1, j1 + pad); j++) { const a = j * n + Math.max(0, i0 - pad), b = j * n + Math.min(n - 1, i1 + pad) + 1; for (let q = 0; q < 7; q++) tmp[q].set(src[q].subarray(a, b), a); }
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const ax = i - cx, ay = j - cy, q2 = (ax * ax + ay * ay) / r2; if (q2 >= 1) continue;
-        const o = 1 - q2, w = o * o * grip, sx = clamp(i - vx * w, 0, n - 1.001), sy = clamp(j - vy * w, 0, m - 1.001), a = sx | 0, b = sy | 0, fx = sx - a, fy = sy - b, k0 = b * n + a, k = j * n + i;
-        const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
-        for (let q = 0; q < 7; q++) { const T = tmp[q]; src[q][k] = T[k0] * w0 + T[k0 + 1] * w1 + T[k0 + n] * w2 + T[k0 + n + 1] * w3; }
-        const div = -4 * o * grip * (ax * vx + ay * vy) / r2;
-        Hh[k] = clamp(Hh[k] * (1 - clamp(div * 0.55, -0.3, 0.3)), 0.3, 2);
-        E[k] = Math.min(1, E[k] + ex * w * 0.5);
-      }
+  // one small step of thick-liquid flow
+  flow(k0, k1) {
+    const n = this.nx, m = this.ny, u = this.vx, v = this.vy, p = this.pr, c = this.cell, F = this.feel(), rad = R * 0.17;
+    for (let k = 0; k < u.length; k++) { u[k] *= F.coast; v[k] *= F.coast; }
+    for (let pass = 0; pass < 2; pass++) {
+      // slime touching a finger moves with the finger
+      this.touch.forEach(t => {
+        const fx = (t.tx - t.x) * (k1 - k0), fy = (t.ty - t.y) * (k1 - k0), x = t.x + (t.tx - t.x) * (k0 + k1) / 2, y = t.y + (t.ty - t.y) * (k0 + k1) / 2, cx = (x + OX) / c, cy = (y + OY) / c, r = rad / c + 0.5;
+        for (let j = Math.max(1, Math.floor(cy - r)); j <= Math.min(m - 2, Math.ceil(cy + r)); j++) for (let i = Math.max(1, Math.floor(cx - r)); i <= Math.min(n - 2, Math.ceil(cx + r)); i++) { const q = ((i - cx) ** 2 + (j - cy) ** 2) / (r * r); if (q < 1) { const w = Math.min(1, (1 - q) * 1.8), k = j * n + i; u[k] += (fx - u[k]) * w; v[k] += (fy - v[k]) * w; } }
+      });
+      // thickness: neighbours drag each other along
+      for (let it = 0; it < F.spread; it++) for (let j = 1; j < m - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i; u[k] += ((u[k - 1] + u[k + 1] + u[k - n] + u[k + n]) * 0.25 - u[k]) * 0.5; v[k] += ((v[k - 1] + v[k + 1] + v[k - n] + v[k + n]) * 0.25 - v[k]) * 0.5; }
+      // slime can't be squashed away, so what gets pushed has to swirl round the sides
+      for (let it = 0; it < 14; it++) for (let j = 1; j < m - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i, l = i > 1 ? p[k - 1] : p[k], r = i < n - 2 ? p[k + 1] : p[k], a = j > 1 ? p[k - n] : p[k], b = j < m - 2 ? p[k + n] : p[k]; p[k] += ((l + r + a + b - (u[k + 1] - u[k - 1] + v[k + n] - v[k - n]) * 0.5) * 0.25 - p[k]) * 1.5; }
+      for (let j = 1; j < m - 1; j++) for (let i = 1; i < n - 1; i++) { const k = j * n + i, l = i > 1 ? p[k - 1] : p[k], r = i < n - 2 ? p[k + 1] : p[k], a = j > 1 ? p[k - n] : p[k], b = j < m - 2 ? p[k + n] : p[k]; u[k] -= (r - l) * 0.5; v[k] -= (b - a) * 0.5; }
     }
   },
-  // carry the fine layer along when the slime springs and wobbles
+  // everything rides along with the flow
   carry() {
-    const n = this.fw, m = this.fh, cf = this.cf, nx = this.nx, vx = this.vx, vy = this.vy;
-    let mx = 0; for (let k = 0; k < vx.length; k++) { const a = Math.abs(vx[k]) + Math.abs(vy[k]); if (a > mx) mx = a; }
-    if (mx < 0.25) return;
-    const src = this.fields(), tmp = this.tmp; for (let q = 0; q < 7; q++) tmp[q].set(src[q]);
-    for (let j = 0; j < m; j++) { const cj = this.cj[j] * nx, fy = this.cfy[j]; for (let i = 0; i < n; i++) {
-      const c = cj + this.ci[i], fx = this.cfx[i];
-      const u = (vx[c] * (1 - fx) + vx[c + 1] * fx) * (1 - fy) + (vx[c + nx] * (1 - fx) + vx[c + nx + 1] * fx) * fy, v = (vy[c] * (1 - fx) + vy[c + 1] * fx) * (1 - fy) + (vy[c + nx] * (1 - fx) + vy[c + nx + 1] * fx) * fy;
-      if (Math.abs(u) + Math.abs(v) < 0.2) continue;
-      const sx = clamp(i - u / cf, 0, n - 1.001), sy = clamp(j - v / cf, 0, m - 1.001), a = sx | 0, b = sy | 0, gx = sx - a, gy = sy - b, k0 = b * n + a, k = j * n + i;
-      const w0 = (1 - gx) * (1 - gy), w1 = gx * (1 - gy), w2 = (1 - gx) * gy, w3 = gx * gy;
-      for (let q = 0; q < 7; q++) { const T = tmp[q]; src[q][k] = T[k0] * w0 + T[k0 + 1] * w1 + T[k0 + n] * w2 + T[k0 + n + 1] * w3; }
+    const n = this.fw, m = this.fh, cf = this.cf, nx = this.nx, vx = this.vx, vy = this.vy, c = this.cell, src = [this.U, this.V, this.H, this.E], tmp = this.tmp, E = this.E;
+    for (let q = 0; q < 4; q++) tmp[q].set(src[q]);
+    const [T0, T1, T2, T3] = tmp, U = this.U, V = this.V, Hh = this.H, sc = cf / c;
+    for (let j = 0; j < m; j++) { const y = Math.min(this.ny - 1.001, (j + 0.5) * sc), cj = y | 0, fy = y - cj; for (let i = 0; i < n; i++) {
+      const x = Math.min(nx - 1.001, (i + 0.5) * sc), ci = x | 0, fx = x - ci, g0 = cj * nx + ci, a0 = (1 - fx) * (1 - fy), a1 = fx * (1 - fy), a2 = (1 - fx) * fy, a3 = fx * fy;
+      const u = vx[g0] * a0 + vx[g0 + 1] * a1 + vx[g0 + nx] * a2 + vx[g0 + nx + 1] * a3, v = vy[g0] * a0 + vy[g0 + 1] * a1 + vy[g0 + nx] * a2 + vy[g0 + nx + 1] * a3, sp = Math.abs(u) + Math.abs(v); if (sp < 0.04) continue;
+      const sx = clamp(i - u / cf, 0, n - 1.001), sy = clamp(j - v / cf, 0, m - 1.001), a = sx | 0, b = sy | 0, gx = sx - a, gy = sy - b, q0 = b * n + a, k = j * n + i, w0 = (1 - gx) * (1 - gy), w1 = gx * (1 - gy), w2 = (1 - gx) * gy, w3 = gx * gy;
+      U[k] = T0[q0] * w0 + T0[q0 + 1] * w1 + T0[q0 + n] * w2 + T0[q0 + n + 1] * w3; V[k] = T1[q0] * w0 + T1[q0 + 1] * w1 + T1[q0 + n] * w2 + T1[q0 + n + 1] * w3;
+      Hh[k] = T2[q0] * w0 + T2[q0 + 1] * w1 + T2[q0 + n] * w2 + T2[q0 + n + 1] * w3; E[k] = Math.min(1, T3[q0] * w0 + T3[q0 + 1] * w1 + T3[q0 + n] * w2 + T3[q0 + n + 1] * w3 + sp / R * 0.35);
     } }
+    // mix-ins drift, and turn with the swirl they are caught in
+    this.parts.forEach(p => {
+      const x = clamp((p.x + OX) / c, 0, nx - 1.001), y = clamp((p.y + OY) / c, 0, this.ny - 1.001), i = x | 0, j = y | 0, fx = x - i, fy = y - j, k = j * nx + i, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+      const u = vx[k] * w0 + vx[k + 1] * w1 + vx[k + nx] * w2 + vx[k + nx + 1] * w3, v = vy[k] * w0 + vy[k + 1] * w1 + vy[k + nx] * w2 + vy[k + nx + 1] * w3;
+      p.x = clamp(p.x + u, -OX + 4, S + OX - 4); p.y = clamp(p.y + v, -OY + 4, S + OY - 4);
+      const curl = ((vy[k + 1] - vy[k] + vy[k + nx + 1] - vy[k + nx]) - (vx[k + nx] - vx[k] + vx[k + nx + 1] - vx[k + 1])) * 0.5 / c; p.rot += clamp(curl * 0.5, -0.4, 0.4);
+      const sp = Math.hypot(u, v) / R; p.tum += sp * 2.6 * p.s; p.dep = clamp(p.dep + Math.sin(p.tum * 1.7 + p.ph) * sp * 1.5, 0.05, 0.85);
+    });
+    this.age++;
+  },
+  // work out the picture again after stirring
+  look() {
+    const n = this.fw, U = this.U, V = this.V, S6 = this.src, D = this.now, [s0, s1, s2, s3, s4, s5] = S6, [d0, d1, d2, d3, d4, d5] = D, my = this.fh - 1.001, mx = n - 1.001;
+    for (let k = 0; k < U.length; k++) {
+      const x = U[k] < 0 ? 0 : U[k] > mx ? mx : U[k], y = V[k] < 0 ? 0 : V[k] > my ? my : V[k], a = x | 0, b = y | 0, fx = x - a, fy = y - b, q = b * n + a, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy, q1 = q + 1, q2 = q + n, q3 = q2 + 1;
+      d0[k] = s0[q] * w0 + s0[q1] * w1 + s0[q2] * w2 + s0[q3] * w3; d1[k] = s1[q] * w0 + s1[q1] * w1 + s1[q2] * w2 + s1[q3] * w3;
+      d5[k] = s5[q] * w0 + s5[q1] * w1 + s5[q2] * w2 + s5[q3] * w3;
+      if (d5[k] > 0.002) { d2[k] = s2[q] * w0 + s2[q1] * w1 + s2[q2] * w2 + s2[q3] * w3; d3[k] = s3[q] * w0 + s3[q1] * w1 + s3[q2] * w2 + s3[q3] * w3; d4[k] = s4[q] * w0 + s4[q1] * w1 + s4[q2] * w2 + s4[q3] * w3; } else d2[k] = d3[k] = d4[k] = 0;
+    }
+    if (this.age > 45) this.bake(true);
+  },
+  // press a finger in: it digs a dent, and what it digs out heaps up as a rim in front and at the sides
+  dig(x, y, dx, dy, rate) {
+    const cf = this.cf, n = this.fw, m = this.fh, Hh = this.H, rf = R * 0.095 / cf, ro = rf * 2.3, cx = (x + OX) / cf - 0.5, cy = (y + OY) / cf - 0.5, l = Math.hypot(dx, dy), ux = l > 0.5 ? dx / l : 0, uy = l > 0.5 ? dy / l : 0, floor = [0.45, 0.28, 0.2][this.thick];
+    const i0 = Math.max(0, Math.floor(cx - ro)), i1 = Math.min(n - 1, Math.ceil(cx + ro)), j0 = Math.max(0, Math.floor(cy - ro)), j1 = Math.min(m - 1, Math.ceil(cy + ro)); let vol = 0, sum = 0;
+    const ring = (ax, ay, d) => { const t = (d - rf * 0.95) / (ro - rf * 0.95); if (t <= 0 || t >= 1) return 0; const side = (ax * ux + ay * uy) / d; return Math.sin(Math.PI * Math.sqrt(t)) * (l > 0.5 ? clamp(0.75 + side, 0, 1.5) : 1); };
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const ax = i - cx, ay = j - cy, d = Math.hypot(ax, ay), k = j * n + i; if (d < rf) { const q = d / rf, goal = floor + (1 - floor) * q * q * q * 0.9, h = (Hh[k] - goal) * rate; if (h > 0) { Hh[k] -= h; vol += h; } } else sum += ring(ax, ay, d); }
+    if (vol > 0 && sum > 0) { const a = vol / sum * 0.8; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const ax = i - cx, ay = j - cy, d = Math.hypot(ax, ay); if (d >= rf) { const k = j * n + i, w = ring(ax, ay, d); if (w) Hh[k] = Math.min(1.9, Hh[k] + a * w); } } }
   },
   // raise one pulled band of slime in the surface: wide where it leaves the slime, thin in the middle
   band(ax, ay, mx, my, x, y, wA, wM, wB, amp) {
@@ -2215,161 +2242,124 @@ const slime = {
       px = qx; py = qy;
     }
   },
+  // the pulled-up strand while you stretch
+  strandBands(st) {
+    const L = Math.hypot(st.x - st.ax, st.y - st.ay), f = clamp(L / st.max, 0, 1), q = st.k;
+    this.band(st.ax, st.ay, st.mx, st.my, st.x, st.y, R * (0.2 - f * 0.05), R * (0.09 - f * 0.055), R * (0.11 - f * 0.03), (0.75 - f * 0.2) * q);
+    st.webs.forEach(w => { if (f < w.brk) { const g2 = f / w.brk; this.band(st.ax + w.x, st.ay + w.y, (st.ax + w.x + st.x) / 2 * 0.6 + st.mx * 0.4, (st.ay + w.y + st.y) / 2 * 0.6 + st.my * 0.4, st.x, st.y, R * 0.11, R * (0.045 - g2 * 0.026), R * 0.07, (0.5 - g2 * 0.2) * q); } });
+  },
   raise() {
-    this.S.fill(0);
+    if (this.sUsed) { this.S.fill(0); this.sUsed = false; }
     this.touch.forEach(({ strand: st }) => {
-      if (!st || !st.on) return;
+      if (!st) return;
       st.mx += ((st.ax + st.x) / 2 - st.mx) * 0.22; st.my += ((st.ay + st.y) / 2 - st.my) * 0.22;
-      const L = Math.hypot(st.x - st.ax, st.y - st.ay), f = clamp(L / st.max, 0, 1);
-      this.band(st.ax, st.ay, st.mx, st.my, st.x, st.y, R * (0.2 - f * 0.05), R * (0.1 - f * 0.068), R * (0.12 - f * 0.03), 0.95 - f * 0.25);
-      st.webs.forEach(w => { if (f < w.brk) { const g2 = f / w.brk; this.band(st.ax + w.x, st.ay + w.y, (st.ax + w.x + st.x) / 2 * 0.6 + st.mx * 0.4, (st.ay + w.y + st.y) / 2 * 0.6 + st.my * 0.4, st.x, st.y, R * 0.11, R * (0.045 - g2 * 0.026), R * 0.07, 0.6 - g2 * 0.2); } });
+      // only a straight pull lifts a strand; stirring round and round shouldn't
+      const L = Math.hypot(st.x - st.ax, st.y - st.ay), str = L / Math.max(1, st.len); st.k += ((str > 0.93 && L > R * 0.1 ? 1 : 0) - st.k) * 0.18;
+      if (st.k > 0.03) { this.strandBands(st); this.sUsed = true; }
     });
-    // torn ends spring back and sink into the slime
-    this.pull = this.pull.filter(p => (p.t -= p.sp) > 0);
-    this.pull.forEach(p => { const e = p.t * p.t * (1 + 0.25 * Math.sin(p.t * 14)), x = p.ax + (p.x - p.ax) * e, y = p.ay + (p.y - p.ay) * e; this.band(p.ax, p.ay, (p.ax + x) / 2, (p.ay + y) / 2, x, y, p.w * 2.4, p.w * (1.3 - p.t * 0.6), p.w * 0.6, 0.6 * Math.min(1, p.t * 1.3)); });
+  },
+  // when a strand lets go it flops down and lies in the slime as a ridge
+  layDown(st) {
+    if (st.k < 0.1) return; this.S.fill(0); this.strandBands(st); const S0 = this.S, Hh = this.H; for (let k = 0; k < S0.length; k++) if (S0[k]) Hh[k] = Math.min(2, Hh[k] + S0[k] * 0.62); this.sUsed = true;
   },
   save() { try { localStorage.setItem('fs-slime', JSON.stringify({ colour: this.colour, texture: this.texture, mix: this.mix, thick: this.thick, pourCol: this.pourCol })); } catch (e) {} },
   load() { try { const d = JSON.parse(localStorage.getItem('fs-slime') || 'null'); if (d) { this.colour = d.colour || this.colour; this.texture = d.texture || this.texture; this.mix = d.mix || this.mix; if (d.thick != null) this.thick = d.thick; this.pourCol = d.pourCol || this.pourCol; } } catch (e) {} },
   init() {
-    this.cell = Math.max(W, H) / 30;
-    this.nx = Math.ceil(W / this.cell) + 3; this.ny = Math.ceil(H / this.cell) + 3;
-    const N = this.nx * this.ny;
-    this.dx = new Float32Array(N); this.dy = new Float32Array(N); this.vx = new Float32Array(N); this.vy = new Float32Array(N);
-    this.vm = null;
-    this.gx0 = -OX - this.cell; this.gy0 = -OY - this.cell;
-    this.makeFine(); this.makeParts(); this.folds();
+    const c = this.cell = Math.max(W, H) / 52; this.nx = Math.ceil(W / c) + 2; this.ny = Math.ceil(H / c) + 2;
+    const N = this.nx * this.ny; this.vx = new Float32Array(N); this.vy = new Float32Array(N); this.pr = new Float32Array(N); this.live = 0;
+    const o = this.now && { f: [...this.now, this.H, this.E], w: this.fw, h: this.fh, W: this.oW, H: this.oH, X: this.oX, Y: this.oY, parts: this.parts };
+    this.makeFine(); this.oW = W; this.oH = H; this.oX = OX; this.oY = OY;
+    if (!o) { this.makeParts(); return; }
+    // the screen changed size or turned: keep the slime you made and fit it to the new shape
+    const f = [...this.now, this.H, this.E], n = this.fw, m = this.fh;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = i / (n - 1) * (o.w - 1.001), y = j / (m - 1) * (o.h - 1.001), a = x | 0, b = y | 0, fx = x - a, fy = y - b, q = b * o.w + a, k = j * n + i; for (let z = 0; z < 8; z++) { const t = o.f[z]; f[z][k] = (t[q] * (1 - fx) + t[q + 1] * fx) * (1 - fy) + (t[q + o.w] * (1 - fx) + t[q + o.w + 1] * fx) * fy; } }
+    this.bake(); this.parts = o.parts; this.parts.forEach(q => { q.x = (q.x + o.X) / o.W * W - OX; q.y = (q.y + o.Y) / o.H * H - OY; });
   },
-  folds() {
-    // start with some swirls in it so it looks like slime straight away
-    const n = this.nx, sig = 3.2;
-    for (let f = 0; f < 7; f++) {
-      const cx = rand(2, n - 3), cy = rand(2, this.ny - 3), amp = R * rand(0.12, 0.25), th = rand(0, TAU);
-      for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
-        const d2 = (i - cx) ** 2 + (j - cy) ** 2, w = Math.exp(-d2 / (2 * sig * sig)), k = j * n + i;
-        this.dx[k] += Math.cos(th) * amp * w + -(j - cy) * w * amp * 0.08; this.dy[k] += Math.sin(th) * amp * w + (i - cx) * w * amp * 0.08;
-      }
-    }
-  },
-  flatten() { [this.dx, this.dy, this.vx, this.vy].forEach(a => a && a.fill(0)); this.makeFine(); },
+  flatten() { [this.vx, this.vy, this.pr].forEach(a => a && a.fill(0)); this.makeFine(); this.makeParts(); },
   makeParts() {
     this.parts = [];
-    const area = (W * H) / (390 * 700), add = (kind, n) => { for (let k = 0; k < Math.round(n * area); k++) this.parts.push({ kind, gx: rand(1.2, this.nx - 2.2), gy: rand(1.2, this.ny - 2.2), rot: rand(0, TAU), h: rand(0, 360), s: rand(0.7, 1.3), ph: rand(0, TAU), ox: 0, oy: 0, sx: 1e6, sy: 1e6 }); };
+    const area = (W * H) / (390 * 700), add = (kind, n) => { for (let k = 0; k < Math.round(n * area); k++) this.parts.push({ kind, x: rand(-OX + 6, S + OX - 6), y: rand(-OY + 6, S + OY - 6), rot: rand(0, TAU), h: rand(0, 360), s: rand(0.7, 1.3), ph: rand(0, TAU), tum: rand(0, TAU), dep: rand(0.05, 0.6) }); };
     if (this.mix.beads) add('beads', 40);
     if (this.mix.glitter) add('glitter', 170);
     if (this.mix.sprinkles) add('sprinkles', 70);
     if (this.mix.stars) add('stars', 26);
-    if (this.mix.frogs) add('frogs', 10);
+    if (this.mix.frogs) add('frogs', 7);
     if (this.mix.bubbles) add('bubbles', 28);
-  },
-  disp(gx, gy) {
-    const n = this.nx, i = Math.min(n - 2, Math.max(0, gx | 0)), j = Math.min(this.ny - 2, Math.max(0, gy | 0)), fx = gx - i, fy = gy - j, k = j * n + i, d = this.dx, e = this.dy;
-    return [(d[k] * (1 - fx) + d[k + 1] * fx) * (1 - fy) + (d[k + n] * (1 - fx) + d[k + n + 1] * fx) * fy,
-            (e[k] * (1 - fx) + e[k + 1] * fx) * (1 - fy) + (e[k + n] * (1 - fx) + e[k + n + 1] * fx) * fy];
-  },
-  forNear(x, y, rad, fn) {
-    const c = this.cell, n = this.nx;
-    const i0 = Math.max(1, Math.floor((x - rad - this.gx0) / c) - 1), i1 = Math.min(n - 2, Math.ceil((x + rad - this.gx0) / c) + 1);
-    const j0 = Math.max(1, Math.floor((y - rad - this.gy0) / c) - 1), j1 = Math.min(this.ny - 2, Math.ceil((y + rad - this.gy0) / c) + 1);
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const k = j * n + i, X = this.gx0 + i * c + this.dx[k], Y = this.gy0 + j * c + this.dy[k], ddx = X - x, ddy = Y - y, d = Math.hypot(ddx, ddy);
-      if (d < rad) fn(k, ddx, ddy, d, 1 - d / rad);
-    }
   },
   squish(p) { A.tone({ f: p * 0.7, to: p * 1.45, glide: 0.06, dur: 0.14, vol: 0.14 }); A.noise({ ft: 'lowpass', f: 600, dur: 0.08, vol: 0.08 }); },
   feel() {
-    // runny, gloopy, thick: how much it flows, how much it sticks to your finger, how fast it settles back
-    return [{ flow: 0.38, grab: 0.05, damp: 0.9, pull: 0.3, back: 0.003 }, { flow: 0.16, grab: 0.32, damp: 0.84, pull: 0.42, back: 0.0014 }, { flow: 0.07, grab: 0.5, damp: 0.76, pull: 0.5, back: 0.0006 }][this.thick];
-  },
-  visc() {
-    // patches of thicker and thinner slime so it isn't the same all over
-    if (this.vm && this.vm.length === this.dx.length) return this.vm;
-    const n = this.nx, m = this.vm = new Float32Array(this.dx.length), p1 = rand(0, 6), p2 = rand(0, 6), p3 = rand(0, 6);
-    for (let k = 0; k < m.length; k++) { const i = k % n, j = (k / n) | 0; m[k] = (Math.sin(i * 0.31 + p1) * Math.cos(j * 0.27 + p2) + Math.sin((i + j) * 0.17 + p3)) * 0.5; }
-    return m;
+    // runny, gloopy, thick: how long it keeps moving, how much it drags its neighbours, how fast dents level out
+    return [{ coast: 0.93, spread: 1, heal: 0.012, soften: 0.05 }, { coast: 0.78, spread: 3, heal: 0.0011, soften: 0.006 }, { coast: 0.55, spread: 6, heal: 0.00008, soften: 0.0006 }][this.thick];
   },
   down(P) {
     this.still = 0;
-    const F = this.feel();
-    this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1) * (0.5 + F.flow * 1.3); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
     this.squish(rand(220, 340) - this.thick * 50); buzz(10);
     this.touch.set(P.id, { x: P.x, y: P.y, tx: P.x, ty: P.y, sp: 0, strand: this.stretchy ? this.stick(P) : null });
   },
   stick(P) {
     // each pull has a main band and a few thin webs that let go one by one
     const a0 = rand(0, TAU);
-    return { ax: P.x, ay: P.y, mx: P.x, my: P.y, x: P.x, y: P.y, on: true, max: R * (0.55 + this.thick * 0.2) * rand(0.9, 1.15), webs: [0, 1, 2, 3].map(i => { const a = a0 + i * TAU / 4 + rand(-0.5, 0.5), r = R * rand(0.13, 0.24); return { x: Math.cos(a) * r, y: Math.sin(a) * r, brk: rand(0.45, 0.95), gone: false }; }) };
+    return { ax: P.x, ay: P.y, mx: P.x, my: P.y, x: P.x, y: P.y, len: 0, k: 0, max: R * (0.55 + this.thick * 0.2) * rand(0.9, 1.15), webs: [0, 1, 2, 3].map(i => { const a = a0 + i * TAU / 4 + rand(-0.5, 0.5), r = R * rand(0.13, 0.24); return { x: Math.cos(a) * r, y: Math.sin(a) * r, brk: rand(0.45, 0.95), gone: false }; }) };
   },
   snap(st, broke) {
-    st.on = false;
-    const dx = st.x - st.ax, dy = st.y - st.ay, L = Math.hypot(dx, dy) || 1, w = R * 0.07;
-    if (broke) { this.pull.push({ ax: st.ax, ay: st.ay, x: st.ax + dx * 0.55, y: st.ay + dy * 0.55, t: 1, sp: 0.05, w }, { ax: st.x, ay: st.y, x: st.x - dx * 0.4, y: st.y - dy * 0.4, t: 1, sp: 0.08, w: w * 0.8 }); }
-    else this.pull.push({ ax: st.ax, ay: st.ay, x: st.x, y: st.y, t: 1, sp: 0.045, w });
-    // the stretched slime itself pings back towards where it came from
-    const kick = Math.min(L, R * 0.8) * 0.085; [0.35, 0.7].forEach(f => this.forNear(st.ax + dx * f, st.ay + dy * f, R * 0.38, (k, a, b, d, q) => { this.vx[k] -= dx / L * kick * q * q; this.vy[k] -= dy / L * kick * q * q; }));
+    this.layDown(st); if (st.k < 0.1) return;
     const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: broke ? 0.14 : 0.08 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: broke ? 0.12 : 0.06 }); if (broke) buzz(12);
   },
   move(P) {
     const tc = this.touch.get(P.id); if (!tc) return;
-    const F = this.feel(); this.still = 0;
-    this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow * 0.6; this.vy[k] += P.vy * w * F.flow * 0.6; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; });
-    tc.tx = P.x; tc.ty = P.y;
+    this.still = 0; tc.tx = P.x; tc.ty = P.y;
     const st = tc.strand;
-    if (st && st.on) {
-      st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
-      st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; this.pull.push({ ax: st.ax + w.x, ay: st.ay + w.y, x: st.ax + w.x * 0.5 + (P.x - st.ax) * 0.45, y: st.ay + w.y * 0.5 + (P.y - st.ay) * 0.45, t: 1, sp: 0.09, w: R * 0.04 }); const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
-      if (L > st.max) { this.snap(st, true); tc.strand = this.stick(P); }
+    if (st) {
+      st.len += Math.hypot(P.x - st.x, P.y - st.y); st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
+      if (st.k > 0.4) st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
+      if (L > st.max) { this.snap(st, true); tc.strand = this.stick(P); } else if (st.len > R * 0.25 && L / st.len < 0.8) tc.strand = this.stick(P);
     }
     const sp = tc.sp = Math.hypot(P.vx, P.vy); let loud = 0; this.touch.forEach(t => { loud = Math.max(loud, t.sp); });
     A.slime(loud, this.thick);
     // the odd bubble pop, at random moments rather than a steady beat
     if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
-  up(P) { const tc = this.touch.get(P.id); if (!tc) return; this.touch.delete(P.id); if (!this.touch.size) A.slimeStop(); const st = tc.strand; if (st && st.on && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.06) this.snap(st, false); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
-  leave() { A.slimeStop(); this.touch.clear(); this.pull = []; },
+  up(P) { const tc = this.touch.get(P.id); if (!tc) return; this.touch.delete(P.id); if (!this.touch.size) A.slimeStop(); const st = tc.strand; if (st && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.1) this.snap(st, false); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  leave() { A.slimeStop(); this.touch.clear(); },
   step() {
-    const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, F = this.feel(), b = F.back, vm = this.visc();
-    if (this.touch.size && ++this.still > 4) A.slime(0, this.thick);
-    for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
-      const k = j * n + i, dm = clamp(F.damp - vm[k] * 0.07, 0.6, 0.95);
-      const lx = (dx[k - 1] + dx[k + 1] + dx[k - n] + dx[k + n]) * 0.25 - dx[k], ly = (dy[k - 1] + dy[k + 1] + dy[k - n] + dy[k + n]) * 0.25 - dy[k];
-      vx[k] = (vx[k] + lx * F.pull - dx[k] * b) * dm; vy[k] = (vy[k] + ly * F.pull - dy[k] * b) * dm;
-    }
-    for (let k = 0; k < dx.length; k++) { dx[k] += vx[k]; dy[k] += vy[k]; }
-    this.carry();
-    this.touch.forEach(t => { this.sweep(t.x, t.y, t.tx, t.ty); t.x = t.tx; t.y = t.ty; });
-    // slowly level out and heal: runny quickly, thick slowly
-    const H2 = this.H, N = this.N, N0 = this.N0, E = this.E, rel = [0.03, 0.013, 0.007][this.thick], ed = [0.95, 0.975, 0.984][this.thick], w = this.fw, len = H2.length;
-    for (let k = 0; k < len; k++) { const a = k > 0 ? H2[k - 1] : 1, b = k < len - 1 ? H2[k + 1] : 1, c = k >= w ? H2[k - w] : H2[k], d = k < len - w ? H2[k + w] : H2[k]; H2[k] += ((a + b + c + d) * 0.25 - H2[k]) * 0.12 + (1 - H2[k]) * rel; N[k] += (N0[k] - N[k]) * 0.012; E[k] *= ed; }
+    const F = this.feel(); if (this.touch.size && ++this.still > 4) A.slime(0, this.thick);
+    let far = 0; this.touch.forEach(t => { far = Math.max(far, Math.hypot(t.tx - t.x, t.ty - t.y)); });
+    if (this.touch.size) this.live = 1; let mx = 0; if (this.live) for (let k = 0; k < this.vx.length; k++) mx = Math.max(mx, Math.abs(this.vx[k]) + Math.abs(this.vy[k]));
+    if (far > 0.2 || mx > 0.06) {
+      const subs = clamp(Math.ceil(far / (R * 0.09)), 1, 3);
+      for (let q = 0; q < subs; q++) { this.flow(q / subs, (q + 1) / subs); this.carry(); }
+      this.look();
+    } else if (!this.touch.size) this.live = 0;
+    this.touch.forEach(t => {
+      const dx = t.tx - t.x, dy = t.ty - t.y, l = Math.hypot(dx, dy), k = clamp(Math.ceil(l / (R * 0.035)), 1, 14);
+      for (let q = 1; q <= k; q++) this.dig(t.x + dx * q / k, t.y + dy * q / k, dx, dy, l > 1 ? 0.4 : 0.09);
+      t.x = t.tx; t.y = t.ty;
+    });
+    // dents ooze level: runny in seconds, gloopy slowly, thick hardly at all
+    const Hh = this.H, E = this.E, w = this.fw, len = Hh.length, ed = [0.985, 0.996, 0.9992][this.thick], so = F.soften, he = F.heal;
+    for (let k = w; k < len - w; k++) { const h = Hh[k]; Hh[k] = h + ((Hh[k - 1] + Hh[k + 1] + Hh[k - w] + Hh[k + w]) * 0.25 - h) * so + (1 - h) * he; E[k] *= ed; }
     this.raise();
   },
   draw() {
     const t0 = performance.now(); this.step();
-    const [h, s, l] = hexHsl(this.colour), tex = this.texture, c = this.cell, n = this.nx, dx = this.dx, dy = this.dy;
+    const [h, s, l] = hexHsl(this.colour), tex = this.texture, c = this.cell;
     const con = tex === 'fluffy' ? 16 : tex === 'metallic' ? 44 : tex === 'clear' ? 34 : 46;
     const baseL = tex === 'fluffy' ? Math.min(86, l + 10) : tex === 'clear' ? Math.max(30, l - 10) : clamp(l, 25, 75);
     const sat = tex === 'metallic' ? s * 0.55 : tex === 'fluffy' ? s * 0.75 : s, alpha = tex === 'clear' ? 0.72 : 1;
     radialBg(`hsl(${h},30%,10%)`, '#050308');
     // shade every grid point, write it as one pixel, then stretch that tiny image smoothly over the screen
     try {
-    const fw = this.fw, fh = this.fh, cf = this.cf, NC = n * this.ny;
+    const fw = this.fw, fh = this.fh, cf = this.cf;
     if (!this.buf) this.buf = document.createElement('canvas');
     if (this.buf.width !== fw || this.buf.height !== fh) { this.buf.width = fw; this.buf.height = fh; this.img = null; }
     const bx = this.buf.getContext('2d');
     if (!this.img) this.img = bx.createImageData(fw, fh);
-    if (!this.base || this.base.length !== NC * 4) this.base = new Float32Array(NC * 4);
-    // 1) the overall colour and slow swells, worked out on the springy grid
-    const px = this.img.data, B = this.base, mt = performance.now() / 2600;
-    for (let j = 0; j < this.ny; j++) for (let i = 0; i < n; i++) {
-      const k = j * n + i, kl = i > 0 ? k - 1 : k, kr = i < n - 1 ? k + 1 : k, ku = j > 0 ? k - n : k, kd = j < this.ny - 1 ? k + n : k;
-      const sh = clamp(((dx[kr] - dx[kl]) + (dy[kd] - dy[ku])) / (2 * c) * 2.6, -1, 1), shr = clamp(((dx[kd] - dx[ku]) - (dy[kr] - dy[kl])) / (2 * c) * 2.6, -1, 1);
-      const mb = Math.sin(i * 0.45 + mt + Math.sin(j * 0.3 + mt * 0.7) * 1.5) * Math.cos(j * 0.38 - mt * 0.6);
-      const L = clamp(baseL + sh * con * 0.5 + shr * con * 0.32 + mb * (tex === 'fluffy' ? 3 : 6) - j / this.ny * 6, 5, 96);
-      const hue = tex === 'metallic' ? h + sh * 160 + shr * 100 + mb * 30 : h + sh * 8 + mb * 10, rgb = hslRgb(hue, sat, L), o = k * 4;
-      B[o] = rgb[0]; B[o + 1] = rgb[1]; B[o + 2] = rgb[2]; B[o + 3] = clamp(L / baseL, 0.55, 1.25);
-    }
+    // 1) every shade of this slime, dark swirl to light swirl
+    const px = this.img.data, B = this.lut || (this.lut = new Float32Array(256 * 4));
+    for (let q = 0; q < 256; q++) { const m = q / 127.5 - 1, L = clamp(baseL + m * con * 0.24, 5, 96), rgb = hslRgb(tex === 'metallic' ? h + m * 55 : h + m * 9, sat, L); B[q * 4] = rgb[0]; B[q * 4 + 1] = rgb[1]; B[q * 4 + 2] = rgb[2]; B[q * 4 + 3] = clamp(L / baseL, 0.6, 1.25); }
     // 2) one surface: thickness, pulled bands and stretch streaks together
-    const T = this.T, Hh = this.H, S = this.S, E = this.E, N = this.N;
-    for (let k = 0; k < T.length; k++) T[k] = Hh[k] + S[k] + N[k] * (0.025 + E[k] * 0.3);
+    const T = this.T, Hh = this.H, SS = this.S, E = this.E, [M, N, cr, cg, cb, ca] = this.now;
+    for (let k = 0; k < T.length; k++) T[k] = Hh[k] + SS[k] + N[k] * (0.03 + E[k] * 0.2) + M[k] * 0.05;
     // smooth it a touch so the shine flows instead of breaking into dots
     const U = this.tmp[0];
     for (let pass = 0; pass < 2; pass++) {
@@ -2378,17 +2368,16 @@ const slime = {
     }
     // 3) light it from the top left, so bands, dents and swirls all shine the same way
     const kz = R * 0.062 / cf, soft = tex === 'fluffy' ? 0.55 : 1, shine = tex === 'fluffy' ? 0 : tex === 'metallic' ? 190 : 225, clear = tex === 'clear';
-    for (let j = 0; j < fh; j++) { const cj = this.cj[j] * n, fy = this.cfy[j]; for (let i = 0; i < fw; i++) {
-      const k = j * fw + i, fx = this.cfx[i], o0 = (cj + this.ci[i]) * 4, o2 = o0 + n * 4, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
-      let r = B[o0] * w0 + B[o0 + 4] * w1 + B[o2] * w2 + B[o2 + 4] * w3, gg2 = B[o0 + 1] * w0 + B[o0 + 5] * w1 + B[o2 + 1] * w2 + B[o2 + 5] * w3, bb = B[o0 + 2] * w0 + B[o0 + 6] * w1 + B[o2 + 2] * w2 + B[o2 + 6] * w3;
-      const a = this.ca[k]; if (a > 0.004) { const lf = B[o0 + 3] * w0 + B[o0 + 7] * w1 + B[o2 + 3] * w2 + B[o2 + 7] * w3; r = r * (1 - a) + this.cr[k] * lf; gg2 = gg2 * (1 - a) + this.cg[k] * lf; bb = bb * (1 - a) + this.cb[k] * lf; }
+    for (let j = 0; j < fh; j++) { for (let i = 0; i < fw; i++) {
+      const k = j * fw + i, o0 = clamp((M[k] * 127.5 + 127.5) | 0, 0, 255) * 4; let r = B[o0], gg2 = B[o0 + 1], bb = B[o0 + 2];
+      const a = ca[k]; if (a > 0.004) { const lf = B[o0 + 3]; r = r * (1 - a) + cr[k] * lf; gg2 = gg2 * (1 - a) + cg[k] * lf; bb = bb * (1 - a) + cb[k] * lf; }
       const gx = ((i < fw - 1 ? T[k + 1] : T[k]) - (i > 0 ? T[k - 1] : T[k])) * 0.5 * kz, gy = ((j < fh - 1 ? T[k + fw] : T[k]) - (j > 0 ? T[k - fw] : T[k])) * 0.5 * kz, il = 1 / Math.sqrt(gx * gx + gy * gy + 1);
       const df = (0.45 * gx + 0.65 * gy + 0.61) * il - 0.61, t2 = T[k];
       // stretched thin lets more light through, thick is deeper
       // shadows go to a deeper version of the same colour, never to black
-      const dk = df < 0 ? -df / (0.55 - df) * soft : 0, up = 1 + (df > 0 ? df * 0.6 * soft : 0) + clamp(1 - t2, -0.6, 0.7) * 0.16, av = (r + gg2 + bb) / 3, sat2 = 1 + dk * 0.45, dim = (1 - dk * 0.6) * up;
+      const dk = df < 0 ? -df / (0.55 - df) * soft : 0, up = 1 + (df > 0 ? df * 0.6 * soft : 0) + clamp(1 - t2, -0.6, 0.7) * -0.12, av = (r + gg2 + bb) / 3, sat2 = 1 + dk * 0.45, dim = (1 - dk * 0.6) * up;
       r = Math.max(0, av + (r - av) * sat2) * dim; gg2 = Math.max(0, av + (gg2 - av) * sat2) * dim; bb = Math.max(0, av + (bb - av) * sat2) * dim;
-      const thin = t2 < 1 ? (1 - t2) * 0.3 : 0; if (thin) { r += (255 - r) * thin; gg2 += (255 - gg2) * thin; bb += (255 - bb) * thin; }
+      const thin = t2 < 1 ? (1 - t2) * (clear ? 0.25 : 0.1) : 0; if (thin) { r += (255 - r) * thin; gg2 += (255 - gg2) * thin; bb += (255 - bb) * thin; }
       if (shine) { let sp = (0.25 * gx + 0.37 * gy + 0.895) * il; if (sp > 0.93) { sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp; const v = sp * sp * sp * shine * 0.46; r += v; gg2 += v; bb += v; } }
       const o = k * 4; px[o] = r; px[o + 1] = gg2; px[o + 2] = bb; px[o + 3] = clear ? clamp(135 + t2 * 50, 120, 235) : 255;
     } }
@@ -2397,26 +2386,33 @@ const slime = {
     g.drawImage(this.buf, 0, 0, fw, fh, -OX, -OY, fw * cf, fh * cf); g.restore();
     } catch (err) { g.restore(); const sg = g.createRadialGradient(C, C * 0.6, 0, C, C, Math.hypot(W, H) / 2); sg.addColorStop(0, `hsl(${h},${sat | 0}%,${Math.min(90, baseL + 15) | 0}%)`); sg.addColorStop(1, `hsl(${h},${sat | 0}%,${Math.max(10, baseL - 15) | 0}%)`); g.fillStyle = sg; g.fillRect(-OX, -OY, W, H); }
     if (tex !== 'fluffy') { const gl = g.createRadialGradient(C - R * 0.6, C - R * 0.8, 0, C - R * 0.6, C - R * 0.8, R * 1.2); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(-OX, -OY, W, H); }
-    const t = performance.now() / 1000, home = [0.96, 0.98, 0.988][this.thick];
+    const t = performance.now() / 1000, sink = (p, r) => { const k = (clamp(Math.round((p.y + OY) / this.cf), 0, this.fh - 1) * this.fw + clamp(Math.round((p.x + OX) / this.cf), 0, this.fw - 1)) * 4, d = this.img.data, al = d[k + 3] / 255 * 0.96 + 0.04, q = `${d[k] * al | 0},${d[k + 1] * al | 0},${d[k + 2] * al | 0}`, gr = g.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r * 1.5); gr.addColorStop(0, `rgba(${q},${p.dep * 0.75})`); gr.addColorStop(0.6, `rgba(${q},${p.dep * 0.85})`); gr.addColorStop(1, `rgba(${q},0)`); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r * 1.5, 0, TAU); g.fill(); };
     this.parts.forEach(p => {
-      const d = this.disp(p.gx, p.gy); p.sx = this.gx0 + p.gx * c + d[0]; p.sy = this.gy0 + p.gy * c + d[1]; if (!this.touch.size) { p.ox *= home; p.oy *= home; } const x = p.sx + p.ox, y = p.sy + p.oy, z = R * p.s;
+      const x = p.x, y = p.y, z = R * p.s;
       if (p.kind === 'beads') {
         const r = z * 0.035, bg2 = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
         bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.3, `hsl(${p.h},85%,65%)`); bg2.addColorStop(1, `hsl(${p.h},80%,30%)`);
-        g.fillStyle = bg2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        g.fillStyle = bg2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); sink(p, r);
       } else if (p.kind === 'glitter') {
-        const tw = (Math.sin(t * 4 + p.ph) + 1) / 2; g.fillStyle = `hsla(${p.h},100%,${70 + tw * 25}%,${0.35 + tw * 0.65})`; const q = z * 0.008 + tw * z * 0.004; g.fillRect(x - q, y - q, q * 2, q * 2);
+        const tw = (Math.sin(t * 4 + p.ph) + 1) / 2; g.fillStyle = `hsla(${p.h},100%,${70 + tw * 25}%,${0.35 + tw * 0.65})`; const q = z * 0.007 + tw * z * 0.004, ca = Math.cos(p.rot) * q, sa = Math.sin(p.rot) * q; g.beginPath(); g.moveTo(x + ca, y + sa); g.lineTo(x - sa * 0.6, y + ca * 0.6); g.lineTo(x - ca, y - sa); g.lineTo(x + sa * 0.6, y - ca * 0.6); g.closePath(); g.fill();
       } else if (p.kind === 'sprinkles') {
-        g.save(); g.translate(x, y); g.rotate(p.rot + d[0] * 0.01); g.fillStyle = `hsl(${p.h},90%,62%)`; rr(-z * 0.03, -z * 0.008, z * 0.06, z * 0.016, z * 0.008); g.fill(); g.restore();
+        g.save(); g.translate(x, y); g.rotate(p.rot); g.fillStyle = `hsl(${p.h},90%,62%)`; rr(-z * 0.03, -z * 0.008, z * 0.06, z * 0.016, z * 0.008); g.fill(); g.restore();
       } else if (p.kind === 'stars') {
         g.save(); g.translate(x, y); g.rotate(p.rot); g.fillStyle = p.h > 180 ? '#fde68a' : '#ffffff'; g.beginPath();
         for (let k = 0; k < 10; k++) { const r = k % 2 ? z * 0.012 : z * 0.03, a = k / 10 * TAU; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-        g.closePath(); g.fill(); g.restore();
+        g.closePath(); g.fill(); g.restore(); sink(p, z * 0.03);
       } else if (p.kind === 'frogs') {
-        const r = z * 0.04;
-        g.fillStyle = '#5bc236'; g.beginPath(); g.ellipse(x, y, r * 1.25, r * 0.85, 0, 0, TAU); g.fill();
-        [-1, 1].forEach(sd => { g.fillStyle = '#5bc236'; g.beginPath(); g.arc(x + sd * r * 0.55, y - r * 0.65, r * 0.42, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + sd * r * 0.55, y - r * 0.65, r * 0.28, 0, TAU); g.fill(); g.fillStyle = '#1d1626'; g.beginPath(); g.arc(x + sd * r * 0.55, y - r * 0.6, r * 0.15, 0, TAU); g.fill(); });
-        g.strokeStyle = '#1d1626'; g.lineWidth = Math.max(1, r * 0.12); g.beginPath(); g.arc(x, y - r * 0.1, r * 0.55, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+        // a little rubber frog that turns, tips over and half sinks as you stir
+        const r = z * 0.052, tip = Math.cos(p.tum), back = tip < -0.25; g.save(); g.translate(x, y); g.fillStyle = `rgba(0,0,0,${0.2 * (1 - p.dep)})`; g.beginPath(); g.ellipse(r * 0.1, r * 0.18, r * 1.12, r * 0.95, 0, 0, TAU); g.fill();
+        g.rotate(p.rot); g.scale(1, 0.62 + 0.38 * Math.abs(tip)); g.fillStyle = back ? '#3f9a2a' : '#4fb332';
+        [-1, 1].forEach(sd => { g.save(); g.scale(sd, 1); g.beginPath(); g.ellipse(r * 1.0, r * 0.55, r * 0.55, r * 0.26, 0.7, 0, TAU); g.fill(); g.beginPath(); g.ellipse(r * 0.95, -r * 0.15, r * 0.36, r * 0.17, -0.5, 0, TAU); g.fill(); g.restore(); });
+        const bg2 = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.2); bg2.addColorStop(0, back ? '#7fcf5a' : '#a5ea7c'); bg2.addColorStop(1, back ? '#357f24' : '#48a82e'); g.fillStyle = bg2; g.beginPath(); g.ellipse(0, 0, r * 1.05, r * 0.88, 0, 0, TAU); g.fill();
+        if (back) { g.fillStyle = 'rgba(30,80,20,.55)'; [[-0.35, -0.1, 0.17], [0.3, -0.25, 0.13], [0.12, 0.3, 0.2]].forEach(q => { g.beginPath(); g.arc(q[0] * r, q[1] * r, q[2] * r, 0, TAU); g.fill(); }); }
+        else {
+          [-1, 1].forEach(sd => { g.fillStyle = '#6fce4a'; g.beginPath(); g.arc(sd * r * 0.5, -r * 0.7, r * 0.38, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(sd * r * 0.5, -r * 0.72, r * 0.27, 0, TAU); g.fill(); g.fillStyle = '#1d1626'; g.beginPath(); g.arc(sd * r * 0.5, -r * 0.68, r * 0.15, 0, TAU); g.fill(); });
+          g.strokeStyle = '#1d1626'; g.lineWidth = Math.max(1, r * 0.1); g.lineCap = 'round'; g.beginPath(); g.arc(0, -r * 0.12, r * 0.5, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+        }
+        g.restore(); sink(p, r * 1.1);
       } else {
         const r = z * 0.03; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
         g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.2, 0, TAU); g.fill();
@@ -2424,7 +2420,7 @@ const slime = {
     });
     // on an older iPad, drop to a lighter grid rather than going jerky
     this.slow = (this.slow || 0) * 0.95 + (performance.now() - t0) * 0.05;
-    if (this.slow > 13 && !this.fineN) { this.fineN = 120; this.slow = 0; this.makeFine(); }
+    if (this.slow > 13 && !this.fineN) { this.fineN = 130; this.slow = 0; this.init(); }
   }
 };
 
@@ -3249,7 +3245,7 @@ function refreshSlime() {
 }
 function openSlimeMaker() { refreshSlime(); slimeMaker.hidden = false; }
 $('#sDone').addEventListener('click', () => { slimeMaker.hidden = true; });
-$('#sFlat').addEventListener('click', () => { slime.flatten(); slime.folds(); slime.squish(260); buzz(12); });
+$('#sFlat').addEventListener('click', () => { slime.flatten(); slime.squish(260); buzz(12); });
 slimeMaker.addEventListener('click', e => { if (e.target === slimeMaker) slimeMaker.hidden = true; });
 slime.load();
 
