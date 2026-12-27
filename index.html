@@ -62,7 +62,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #gbar.vert .cols .sw{width:24.500px;height:28px;border-radius:9px}
 #gbar .tb{flex:0 0 auto;width:54px;height:46px;padding:3px 0 0;border-radius:11px;border:2px solid transparent;background:rgba(255,255,255,.07);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
 #gbar .tb.drag{touch-action:none}
-#gbar .tb.big{height:62px}#gbar .tb.big .ic{height:41px}#gbar .tb.big img{height:41px;border-radius:9px}
+#gbar .tb.big{height:62px}#gbar .tb.big .ic{height:41px}#gbar .tb.big img{height:41px;border-radius:9px}#gbar .tb.big small{font-size:9.500px;letter-spacing:-.35px}
 #petName{width:100%;min-width:0;height:36px;padding:0 9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:16px;font-weight:700;user-select:text;-webkit-user-select:text}
 #gbar .tb .ic{height:25px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
 #gbar .tb img{height:26px;width:auto;max-width:44px;pointer-events:none}
@@ -72,7 +72,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #say{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);max-width:min(420px,calc(100% - 24px));width:max-content;padding:9px 15px;border-radius:14px;background:rgba(20,14,32,.94);border:1px solid color-mix(in srgb,var(--acc) 65%,transparent);color:#fff;font-size:14px;font-weight:700;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .18s}
 #say.show{opacity:1}
 #gbar input[type=color]{position:absolute;inset:-6px;width:46px;height:46px;opacity:0;cursor:pointer}
-@media (max-width:600px){#gbar{padding:6px;gap:6px}#gbar .grp{gap:4px}#gbar .tb{width:48px;height:43px}#gbar .tb.big{height:57px}#gbar .tb.big .ic{height:38px}#gbar .tb.big img{height:38px}#gbar .tb small{font-size:9.500px;letter-spacing:-.2px}#gbar .sw{width:28px;height:28px}}
+@media (max-width:600px){#gbar{padding:6px;gap:6px}#gbar .grp{gap:4px}#gbar .tb{width:48px;height:43px}#gbar .tb.big{height:57px}#gbar .tb.big .ic{height:38px}#gbar .tb.big img{height:38px}#gbar .tb small{font-size:9.500px;letter-spacing:-.2px}#gbar .tb.big small{font-size:8.700px;letter-spacing:-.4px}#gbar .sw{width:28px;height:28px}}
 .act{height:34px;padding:0 15px;border-radius:17px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .act[hidden]{display:none}
 .act.dim{opacity:.6}
@@ -187,7 +187,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell and curls), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
@@ -1766,7 +1766,7 @@ const spin = {
 /* ================= MODE: GLOW (draw with light) ================= */
 const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal'], GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
 const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'], GLOW_TONES = ['Neon', 'Pastel'];
-const GROW_KINDS = ['Off', 'Sunflower', 'Shell', 'Curls'];
+const GROW_KINDS = ['Off', 'Sunflower', 'Shell', 'Curls', 'Snowflake', 'Dandelion', 'Feather'];
 const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colour'];
 // a small database on this device for drawings, which are too big for the simple settings store
 const STORE = {
@@ -1898,6 +1898,62 @@ const glow = {
       // shell: every turn is the same number of times bigger than the last one
       const per = [3, 2.25, 1.72][G.tw], T = [2.3, 3.2, 4.2][det], K = [11, 16, 22][det], end = T * TAU, rr = a => Math.exp(Math.log(per) * (a - end) / TAU), M = Math.round((T - 0.3) * K), at = (a, r) => [Math.cos(a - end) * r, Math.sin(a - end) * r]; let a0 = end - M * TAU / K;
       for (let i = 0; i < M; i++) { const a1 = i === M - 1 ? end : a0 + TAU / K * (1 + jit() * 0.7), P = [], bulge = 0.045 + jit() * 0.08; for (let k = 0; k <= 6; k++) { const a = a0 + (a1 - a0) * k / 6; P.push(at(a, rr(a) * (1 + bulge * Math.sin(k / 6 * Math.PI)))); } const rib = a => { const A = rr(a), B = A / per * 1.02; return [1, 2, 3].map(k => { const u = k / 4; return at(a - Math.sin(u * Math.PI) * 0.09, A + (B - A) * u); }); }; P.push(...rib(a1)); for (let k = 0; k <= 4; k++) { const a = a1 + (a0 - a1) * k / 4; P.push(at(a, rr(a) / per * 1.02)); } P.push(...rib(a0).reverse()); out.push({ poly: P, h: i / M * 330, dl: i / M * 30 - 15, b: (i + 1) / M }); a0 = a1; }
+    } else if (G.k === 4) {
+      // snowflake: six arms that all grew in the same weather, so all six match. The weather is different every time, so no two are the same.
+      // side branches always leave at 60 degrees, and never grow past halfway to the next arm
+      const pick = Array.from({ length: 12 }, () => [q(), q(), q()]), n = [3, 5, 8][det], tw = G.tw, hub = tw === 2 ? 0.24 + pick[0][0] * 0.12 : 0.1 + pick[0][0] * 0.07, hue = d => Math.round(d * 5) * 36, S3 = Math.PI / 3;
+      const hex = (x, y, r, tilt) => Array.from({ length: 6 }, (_, i) => [x + Math.cos(tilt + i * S3) * r, y + Math.sin(tilt + i * S3) * r]);
+      out.push({ poly: hex(0, 0, hub, 0), h: 0, dl: 10, b: 0.08 }); if (det) out.push({ poly: hex(0, 0, hub * 0.55, S3 / 2), h: 36, dl: 14, b: 0.06 });
+      for (let k = 0; k < 6; k++) {
+        const a = k * S3 + jit() * 0.1, len = 1 + jit() * 0.16, on = (d, side, L) => { const c = Math.cos(a), z = Math.sin(a), x = d + Math.cos(S3) * L, y = side * Math.sin(S3) * L; return [x * c - y * z, x * z + y * c]; };
+        const top = tw === 2 ? 0.8 * len : len, spine = []; for (let i = 0; i <= 12; i++) spine.push(on(hub + (top - hub) * i / 12, 1, 0)); out.push({ line: spine, w: 1, h: 0, dl: 6, b0: 0.05, b: 0.7, tip: spine[12] });
+        for (let i = 0; i < n; i++) {
+          const v = pick[i + 1], d = hub + 0.05 + (top - hub - 0.12) * (i + 0.35 + v[0] * 0.4) / n, most = Math.min(0.86 * d, (top - d) * 1.05 + 0.05), L = most * [0.22 + v[1] * 0.3, 0.6 + v[1] * 0.4, 0.35 + v[1] * 0.45][tw] * (1 + jit() * 0.5), b0 = 0.05 + d * 0.62;
+          [-1, 1].forEach(sd => {
+            const e = on(d, sd, L), o = on(d, sd, 0); out.push({ line: [0, 1, 2, 3, 4].map(j => [o[0] + (e[0] - o[0]) * j / 4, o[1] + (e[1] - o[1]) * j / 4]), w: 0.6, h: hue(d), dl: 0, b0, b: Math.min(0.96, b0 + 0.26), tip: i % 2 ? null : e });
+            // and the bigger branches grow little branches of their own, pointing the same way as the arm
+            const m = tw === 1 && det ? Math.min(det + 2, Math.floor(L / 0.075)) : 0; for (let j = 1; j <= m; j++) { const u = j / (m + 1), h = L * (1 - u) * 0.42 + 0.02, f = on(d, sd, L * u); out.push({ line: [f, [f[0] + Math.cos(a) * h, f[1] + Math.sin(a) * h]], w: 0.36, h: hue(d) + 36, dl: 6, b0: b0 + 0.2, b: Math.min(1, b0 + 0.34) }); }
+            if (tw === 2 && i === n - 2) { const g = on(d, sd, L); out.push({ poly: hex(g[0], g[1], 0.05, a), h: hue(d), dl: 8, b: 0.97 }); }
+          });
+        }
+        if (tw === 2) { const c = on(0.86 * len, 1, 0); out.push({ poly: hex(c[0], c[1], 0.13, a), h: 180, dl: 8, b: 0.9 }); if (det) out.push({ poly: hex(c[0], c[1], 0.07, a), h: 216, dl: 14, b: 1 }); }
+        // thin needles between the arms
+        if (tw === 0) { const c = a + S3 / 2, L = 0.42 + pick[10][1] * 0.24; out.push({ line: [[Math.cos(c) * hub * 0.87, Math.sin(c) * hub * 0.87], [Math.cos(c) * L, Math.sin(c) * L]], w: 0.6, h: 108, dl: 4, b0: 0.3, b: 0.7, tip: [Math.cos(c) * L, Math.sin(c) * L] }); }
+      }
+    } else if (G.k === 5) {
+      // dandelion clock: a ball of seeds, each on a stalk with a parachute of fine hairs. The ones facing you look like stars, the ones at the edge like fans
+      const n = [26, 48, 84][det], hairs = [7, 8, 9][det], big = G.tw ? 0.7 : 0.8, gone = [0, 0.42, 0.95][G.tw], away = [];
+      const seed = (x, y, a, u, L, b0, h, stalk) => {
+        const sp = Math.PI * (1 - u) + 0.95 * u, fan = []; for (let j = 0; j < hairs; j++) { const c = a + sp * (u < 0.12 ? j / hairs * 2 - 1 : j / (hairs - 1) * 2 - 1) + jit() * 0.25, l = L * (1 + jit() * 0.5); fan.push([x, y], [x + Math.cos(c) * l, y + Math.sin(c) * l]); }
+        if (stalk) out.push({ line: stalk, w: 0.24, h: h - 36, dl: -10, b0, b: b0 + 0.3 }); out.push({ line: fan, w: 0.16, h, dl: 12, b0: b0 + 0.2, b: Math.min(1, b0 + 0.42), tip: u > 0.7 ? [x, y] : null });
+      };
+      for (let i = 0; i < n; i++) {
+        const u = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + jit() * 0.3, w = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), h = 36 + Math.round(u * 5) * 36, c = Math.cos(a), z = Math.sin(a);
+        out.push({ dot: [c * u * 0.12, z * u * 0.12, 0.016], h: 0, dl: -8, b: 0.1 + u * 0.05 });
+        if (u > 0.45 && w < gone) { away.push(a); continue; }
+        const r = big * u * (1 + jit() * 0.12); seed(c * r, z * r, a, u, big * [0.3, 0.25, 0.21][det], 0.08 + u * 0.42, h, u > 0.25 ? [[c * u * 0.12, z * u * 0.12], [c * r, z * r]] : null);
+      }
+      // the wind has taken these ones
+      const fly = Math.min(away.length, [0, 5, 11][G.tw]); for (let i = 0; i < fly; i++) {
+        const a = ((i + 0.5) / fly * 2 - 1) * (gone + 0.12) * 0.9, r = i % 2 ? 0.88 : 0.66 + (i % 4) * 0.05, x = Math.cos(a) * r, y = Math.sin(a) * r, t = a * 0.5 + (q() - 0.5) * 0.9, L = 0.11;
+        seed(x, y, t, 1, 0.085, 0.55, 180 + (i % 3) * 36, [[x - Math.cos(t) * L, y - Math.sin(t) * L], [x, y]]); out.push({ dot: [x - Math.cos(t) * L, y - Math.sin(t) * L, 0.013], h: 0, dl: -8, b: 0.85 });
+      }
+    } else if (G.k === 6) {
+      // feather: one bending shaft, with fine barbs that sweep towards the tip. One side is always a little narrower, like a real wing feather
+      const n = [18, 32, 54][det], bend = [0.1, 0.75, 1.9][G.tw], N = 48, sh = [[0, 0]], hd = []; let x = 0, y = 0;
+      for (let i = 0; i < N; i++) { const h = bend * Math.pow(i / N, 1.5); hd.push(h); x += Math.cos(h) / N; y += Math.sin(h) / N; sh.push([x, y]); } hd.push(bend);
+      const far = Math.hypot(x, y), tn = -Math.atan2(y, x), c = Math.cos(tn) / far, z = Math.sin(tn) / far, P = sh.map(v => [v[0] * c - v[1] * z, v[0] * z + v[1] * c]);
+      for (let k = 0; k < 3; k++) out.push({ line: P.slice(k * 16, k * 16 + 17), w: [1, 0.7, 0.45][k], h: 0, dl: 10, b0: k * 0.2, b: (k + 1) * 0.2, tip: k === 2 && P[N] });
+      [-1, 1].forEach(sd => {
+        let slip = 0; for (let i = 0; i < n; i++) {
+          const v = i / (n - 1), u = 0.17 + 0.82 * v, f = u * N, i0 = Math.min(N - 1, Math.floor(f)), p = [P[i0][0] + (P[i0 + 1][0] - P[i0][0]) * (f - i0), P[i0][1] + (P[i0 + 1][1] - P[i0][1]) * (f - i0)], ax = hd[i0] + tn;
+          // when it's wild, barbs come unzipped here and there and leave gaps
+          if (J && q() < 0.13) slip = (q() - 0.35) * 0.55; else slip *= 0.72;
+          const down = v < 0.13, L = (sd < 0 ? 0.27 : 0.2) * (0.3 + 0.7 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + v * 0.8)), 0.7)) * (1 - 0.35 * v * v) * (down ? 0.75 : 1) * (1 + jit() * 0.12), open = (down ? 1.25 : 0.98 - 0.62 * v) + slip, B = [p]; let bx = p[0], by = p[1];
+          for (let k = 0; k < 7; k++) { const h = ax + sd * (open * (1 - k * 0.075) + (down ? Math.sin(k * 1.5 + i) * 0.4 : 0)); bx += Math.cos(h) * L / 7; by += Math.sin(h) * L / 7; B.push([bx, by]); }
+          out.push({ line: B, w: down ? 0.18 : [0.4, 0.3, 0.2][det], h: 36 + Math.round(v * 6) * 36 + (sd > 0 ? 18 : 0), dl: sd > 0 ? -4 : 4, b0: 0.12 + u * 0.5, b: Math.min(1, 0.4 + u * 0.6), tip: i % 6 === 3 ? [bx, by] : null });
+        }
+      });
     } else {
       // curls: every curl sprouts smaller copies of itself, and so do they
       const deep = det + 1, cu = [0.12, 0.2, 0.3][G.tw], segs = [54, 30, 16, 9], raw = [], buds = [0.16, 0.28, 0.39, 0.49, 0.58];
@@ -1941,12 +1997,12 @@ const glow = {
     }
   },
   // a few plain points round it, so saving, replay and fading treat it like any other line
-  guide(s) { const G = s.grow, m = G.k === 3 ? 0.5 : 0, rad = (G.k === 3 ? 0.62 : 1) * G.r * R, x = C + G.x * R + Math.cos(G.a) * m * G.r * R, y = C + G.y * R + Math.sin(G.a) * m * G.r * R, t = performance.now(); s.pts = Array.from({ length: 33 }, (_, i) => ({ x: x + Math.cos(i / 32 * TAU) * rad, y: y + Math.sin(i / 32 * TAU) * rad, t: t + i / 32 * 1300, c: this.gcol(G, i * 8), v: 0 })); },
+  guide(s) { const G = s.grow, long = G.k === 3 || G.k === 6, m = long ? 0.5 : 0, rad = (long ? 0.62 : 1) * G.r * R, x = C + G.x * R + Math.cos(G.a) * m * G.r * R, y = C + G.y * R + Math.sin(G.a) * m * G.r * R, t = performance.now(); s.pts = Array.from({ length: 33 }, (_, i) => ({ x: x + Math.cos(i / 32 * TAU) * rad, y: y + Math.sin(i / 32 * TAU) * rad, t: t + i / 32 * 1300, c: this.gcol(G, i * 8), v: 0 })); },
   setGrow(P) {
     const s = P.stroke, G = s.grow, o = s.at, dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), tap = d < R * 0.06, mid = Math.hypot(o.x - C, o.y - C) < R * 0.07;
-    G.x = mid ? 0 : (o.x - C) / R; G.y = mid ? 0 : (o.y - C) / R; G.r = tap ? (mid ? 0.8 : G.k === 3 ? 0.5 : 0.27) : clamp(d / R, 0.07, 1.6); G.a = tap ? (mid ? -Math.PI / 2 : Math.atan2(G.y, G.x)) : Math.atan2(dy, dx);
-    // one in the very middle does not need copies on top of itself
-    s.sym = mid && G.k < 3 ? 1 : this.syms[this.symI]; this.guide(s);
+    G.x = mid ? 0 : (o.x - C) / R; G.y = mid ? 0 : (o.y - C) / R; G.r = tap ? (mid ? 0.8 : G.k === 3 || G.k === 6 ? 0.5 : 0.27) : clamp(d / R, 0.07, 1.6); G.a = tap ? (mid ? -Math.PI / 2 : Math.atan2(G.y, G.x)) : Math.atan2(dy, dx);
+    // a round one in the very middle does not need copies on top of itself
+    s.sym = mid && G.k !== 3 && G.k !== 6 ? 1 : this.syms[this.symI]; this.guide(s);
   },
   // finish anything still growing straight away
   settle() { this.strokes = this.strokes.filter(s => { if (!s.born || this.fade) return true; s.born = 0; if (this.art) this.paintStroke(this.artCtx(), s, () => 1); return false; }); },
@@ -1954,7 +2010,7 @@ const glow = {
   tune(o) {
     Object.assign(this.gset, o); this.keepSet(); const s = this.history[this.history.length - 1]; if (!s || !s.grow || this.fade || s.drag) return; Object.assign(s.grow, this.gset); s.gi = s.gb = s.gl = null; this.guide(s); s.born = performance.now(); if (!this.strokes.includes(s)) this.strokes.push(s); this.rebake(); this.mark(); this.growSong(s.grow);
   },
-  growSong(G) { [0, 2, 4, 5, 7].forEach((q, i) => A.tone({ f: PENTA[Math.min(7, q)] * (G.k === 2 ? 0.75 : G.k === 1 ? 1.25 : 1), dur: 0.5, vol: 0.07, att: 0.02, at: i * 0.17 })); buzz(10); },
+  growSong(G) { [0, 2, 4, 5, 7].forEach((q, i) => A.tone({ f: PENTA[Math.min(7, q)] * ([1, 1.25, 0.75, 1, 1.25, 1.1, 0.85][G.k] || 1), dur: 0.5, vol: 0.07, att: 0.02, at: i * 0.17 })); buzz(10); },
   // corners (or a curve) of each shape, about 1 unit across, first point facing right
   outline(k) {
     const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * TAU));
@@ -3824,11 +3880,18 @@ function glowStyleThumbs() {
   });
   R = keepR; C = keepC; return (styleThumbs = out);
 }
-const GROW_TIPS = ['', 'Sunflower: tap, or drag to size it. Every seed turns by the golden angle.', 'Shell: tap, or drag to size it. Every turn grows by the same amount.', 'Curls: tap, or drag to size it. Every curl grows smaller copies of itself.'];
+const GROW_TIPS = ['', 'Sunflower: tap, or drag to size it. Every seed turns by the golden angle.', 'Shell: tap, or drag to size it. Every turn grows by the same amount.', 'Curls: tap, or drag to size it. Every curl grows smaller copies of itself.', 'Snowflake: tap, or drag to size it. Six matching arms, and no two are the same.', 'Dandelion: tap, or drag to size it. Drag points the way the wind blows.', 'Feather: tap, or drag to size it. Try it with Mirror on.'];
+// the first setting means something different for each pattern
+const CURL_NAMES = ['loose', 'medium', 'tight'], CURL_PICS = ['<path d="M4 18C5 8 14 5 19 10"/>', '<path d="M4 19C4 8 15 4 18 10s-6 8-7 3"/>', '<path d="M4 20C2 9 13 3 18 8s1 11-5 10-5-8 0-8 4 5 1 5"/>'];
+const GROW_TWEAK = {
+  4: ['Crystal', ['spiky', 'feathery', 'plates'], ['<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>', '<path d="M12 3v18M7 5l5 4 5-4M7 11l5 4 5-4"/>', '<path d="M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9z"/>'], 'What sort of snowflake'],
+  5: ['Wind', ['still', 'a breeze', 'blowy'], ['<path d="M5 12h14" stroke-dasharray="1 4"/>', '<path d="M3 13h11a3 3 0 1 0-3-3"/>', '<path d="M3 9h9a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>'], 'How many seeds are blowing away'],
+  6: ['Curl', ['nearly straight', 'curved', 'curly'], CURL_PICS, 'How much it bends']
+};
 const dots3 = n => ICO([0, 1, 2].map(i => `<circle cx="${5 + i * 7}" cy="12" r="${i < n ? 2.6 : 1.4}" fill="currentColor" stroke="none" opacity="${i < n ? 1 : 0.4}"/>`).join(''));
 function growThumbs() {
   if (glow.gth) return glow.gth; const K = [C, R], th = ['']; C = 60; R = 60;
-  for (let k = 1; k < 4; k++) { const c = document.createElement('canvas'); c.width = c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 120, 120); glow.paintGrow(x, { pts: [{}], style: 0, sym: 1, sz: 1.7, fill: 2, grow: { k, seed: 5, h0: k === 3 ? 170 : 20, pal: 0, one: '#fff', tone: 0, tw: 1, det: k === 1 ? 0 : 1, wild: 0, pair: 0, x: k === 3 ? -0.05 : k === 2 ? -0.12 : 0, y: k === 3 ? 0.85 : 0, r: k === 3 ? 1.5 : 0.9, a: k === 3 ? -1.75 : 0 } }, () => 1, 1); th.push(c.toDataURL()); }
+  for (let k = 1; k < 7; k++) { const c = document.createElement('canvas'); c.width = c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 120, 120); glow.paintGrow(x, { pts: [{}], style: 0, sym: 1, sz: 1.7, fill: 2, grow: { k, seed: 5, h0: k === 3 ? 170 : k === 4 ? 180 : 20, pal: 0, one: '#fff', tone: 0, tw: k === 5 ? 0 : 1, det: k === 1 || k > 3 ? 0 : 1, wild: 0, pair: 0, x: k === 3 ? -0.05 : k === 2 ? -0.12 : k === 6 ? -0.68 : 0, y: k === 3 ? 0.85 : k === 6 ? 0.6 : 0, r: k === 3 ? 1.5 : k === 6 ? 1.8 : 0.9, a: k === 3 ? -1.75 : k === 6 ? -0.72 : k === 4 ? -Math.PI / 2 : 0 } }, () => 1, 1); th.push(c.toDataURL()); }
   [C, R] = K; return (glow.gth = th);
 }
 function shapeThumbs() {
@@ -3890,8 +3953,11 @@ function glowBar(tool, group, dotIc, put) {
   const tn = tool('<i></i>', 'Colours', () => { setTone(1 - glow.tone); flashMsg(GLOW_TONES[glow.tone] + ' colours'); }, false, 'Swap between neon and pastel colours'); tn.querySelector('i').style.cssText = 'display:block;width:30px;height:20px;border-radius:6px;background:' + (glow.tone ? 'linear-gradient(90deg,#ffb3d1 0 34%,#fff3a6 34% 66%,#a9ecf5 66%)' : 'linear-gradient(90deg,#ff2d95 0 34%,#ffe600 34% 66%,#00f0ff 66%)');
   if (glow.grow && !glow.erasing) {
     group('own'); const th = growThumbs(), G = glow.gset, say = t => flashMsg(t);
-    [1, 2, 3].forEach(k => tool(`<img alt="" src="${th[k]}">`, GROW_KINDS[k], () => { glow.grow = glow.lastGrow = k; say(GROW_TIPS[k]); }, glow.grow === k).classList.add('big'));
-    tool(ICO(['<path d="M4 18C5 8 14 5 19 10"/>', '<path d="M4 19C4 8 15 4 18 10s-6 8-7 3"/>', '<path d="M4 20C2 9 13 3 18 8s1 11-5 10-5-8 0-8 4 5 1 5"/>'][G.tw]), 'Curl', () => { glow.tune({ tw: (G.tw + 1) % 3 }); say('Curl: ' + ['loose', 'medium', 'tight'][G.tw] + '. The last one you grew changes too.'); }, false, 'How tightly it curls');
+    const use = k => { glow.grow = glow.lastGrow = k; say(GROW_TIPS[k]); };
+    // phones get one button that opens the choices, so the menu leaves room to draw
+    if (Math.min(W, H) < 500) tool(`<img alt="" src="${th[glow.grow]}">`, GROW_KINDS[glow.grow], () => openPicker('Choose a pattern to grow', GROW_KINDS.slice(1), () => glow.grow - 1, i => { use(i + 1); buildGbar(); }, th.slice(1)), true, 'Choose a pattern to grow').classList.add('big');
+    else [1, 2, 3, 4, 5, 6].forEach(k => tool(`<img alt="" src="${th[k]}">`, GROW_KINDS[k], () => use(k), glow.grow === k).classList.add('big'));
+    const tk = GROW_TWEAK[glow.grow] || ['Curl', CURL_NAMES, CURL_PICS, 'How tightly it curls']; tool(ICO(tk[2][G.tw]), tk[0], () => { glow.tune({ tw: (G.tw + 1) % 3 }); say(tk[0] + ': ' + tk[1][G.tw] + '. The last one you grew changes too.'); }, false, tk[3]);
     tool(dots3(G.det + 1), 'Detail', () => { glow.tune({ det: (G.det + 1) % 3 }); say('Detail: ' + ['simple', 'medium', 'lots'][G.det] + '.'); }, false, 'How much detail');
     tool(ICO(G.wild ? '<path d="M3 13l3-7 2 11 3-13 3 15 3-9 4 4"/>' : '<path d="M3 12c3-7 6-7 9 0s6 7 9 0"/>'), G.wild ? 'Wild' : 'Neat', () => { glow.tune({ wild: 1 - G.wild }); say(G.wild ? 'Wild: a bit uneven, like the real thing.' : 'Neat: perfectly even.'); }, G.wild > 0, 'Neat or wild');
     tool(ICO('<path d="M12 3v18" stroke-dasharray="2 3.500"/><path d="M9 8c-6 0-6 8 0 8M15 8c6 0 6 8 0 8"/>'), 'Pairs', () => { glow.tune({ pair: 1 - G.pair }); say(G.pair ? 'Pairs on: with Mirror, copies face each other.' : 'Pairs off: with Mirror, copies all go the same way round.'); }, G.pair > 0, 'Reflect in pairs');
