@@ -111,7 +111,7 @@ nav{width:100%;max-width:900px;z-index:3}
 @media (min-aspect-ratio:6/5) and (max-height:560px){
   .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
   .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
-  .under{margin-top:7px;min-height:34px;flex-wrap:nowrap}.act{padding:0 12px;white-space:nowrap}
+  .under{margin-top:7px;min-height:34px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.act{flex:0 0 auto}.act{padding:0 12px;white-space:nowrap}
   #designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card{max-height:88vh}
 }
 </style>
@@ -2528,18 +2528,23 @@ const sand = {
 /* ================= MODE 10: MARBLES ================= */
 const now2 = () => performance.now();
 const BAR_NOTES = [['C', 523.25], ['D', 587.33], ['E', 659.25], ['F', 698.46], ['G', 783.99], ['A', 880], ['B', 987.77], ['C', 1046.5]], BAR_HUES = [0, 28, 50, 105, 165, 205, 265, 320];
-const PLAY_ADD = ['Xylophone bar', 'Pole', 'Hoop', 'Dropper on or off', 'Xylophone steps', 'Start again'];
+const PLAY_ADD = ['Xylophone bar', 'Pole', 'Hoop', 'Dropper on or off', 'Floor on or off', 'Xylophone steps', 'Start again'];
+const NOTE_NAMES = ['C (low)', 'D', 'E', 'F', 'G', 'A', 'B', 'C (high)'], PLAY_SPEEDS = [['Slow', 0.4], ['Medium', 0.7], ['Fast', 1]], BALL_COUNTS = [1, 2, 3, 4, 5, 6, 8, 10];
 const MARBLE_MODES = ['Free roll', 'Playground', 'Maze'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
 const marble = {
   id: 'marble', name: 'Marbles', col: '#34d399',
   hint: 'Drag to roll, or turn tilt on and tip the screen.',
-  play: 0, size: 1, poles: [], hoops: [], bars: [], drop: null, hold: new Map(), maze: null, won: 0, bits: [],
+  play: 0, size: 1, poles: [], hoops: [], bars: [], drop: null, hold: new Map(), maze: null, won: 0, bits: [], paused: false, pace: 1, floor: false, tick: 0, outAt: -999, ticket: 0, acc: 0, lastT: 0,
   balls: [], tx: 0, ty: 0.15, hasTilt: false, rip: [], pid: null, grab: null,
   buttons() {
     const m = this.kind(), add = { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } };
     const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
     const own = m === 0 ? [add, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
-      : m === 1 ? [add, { label: 'Add something  ›', fn: () => openPicker('Add to the playground', PLAY_ADD, () => -1, i => { this.addThing(i); setTimeout(closePicker, 0); }) }]
+      : m === 1 ? [{ label: this.paused ? '▶\uFE0E Play' : 'Ⅱ Pause', fn: () => { this.paused = !this.paused; if (this.paused) flashMsg('Paused. Build away, then press Play.'); buzz(8); } },
+          ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []),
+          { label: 'Add  ›', fn: () => openPicker('Add to the playground', PLAY_ADD, () => -1, i => { setTimeout(() => { closePicker(); if (i === 0) this.askNote(); }, 0); if (i) this.addThing(i); }) },
+          { label: 'Marbles: ' + this.balls.length + '  ›', fn: () => openPicker('How many marbles?', BALL_COUNTS.map(String), () => BALL_COUNTS.indexOf(this.balls.length), i => this.setCount(BALL_COUNTS[i])) },
+          { label: 'Speed: ' + PLAY_SPEEDS[this.pace][0] + '  ›', fn: () => openPicker('Marble speed', PLAY_SPEEDS.map(q => q[0]), () => this.pace, i => { this.pace = i; this.savePlay(); }) }]
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }];
     return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
@@ -2559,21 +2564,21 @@ const marble = {
   kind() { return shell.classList.contains('watch') ? 0 : this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
-    if (this.play === 1) { this.balls.forEach(b => { b.y = C; }); this.balls.forEach((b, i) => { this.refill(b); if (this.drop == null) b.y -= i * R * 0.2; }); }
+    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; if (this.play === 1) this.allBack();
     if (this.play === 2) this.newMaze();
     this.hint = this.say(); hintEl.textContent = this.hint;
   },
-  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag things to move them, or drag an end to angle it. Tap a xylophone bar to change its note.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
+  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag to move things, or drag an end to tilt. Tap a bar to change its note.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
   setPlay() {
     this.poles = [{ x: 0.3, y: 0.24, a: 0.32, hue: 340 }, { x: 0.7, y: 0.48, a: -0.32, hue: 45 }, { x: 0.3, y: 0.7, a: 0.32, hue: 200 }];
-    this.hoops = [{ x: 0.68, y: 0.3, glow: 0, hue: 45 }, { x: 0.68, y: 0.84, glow: 0, hue: 150 }];
+    this.hoops = [{ x: 0.76, y: 0.28, glow: 0, hue: 45 }, { x: 0.76, y: 0.84, glow: 0, hue: 150 }];
   },
   leave() { this.hold.clear(); },
-  savePlay() { try { localStorage.setItem('fs-playground', JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), drop: this.drop })); } catch (e) {} },
+  savePlay() { try { localStorage.setItem('fs-playground', JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), drop: this.drop, floor: this.floor, pace: this.pace })); } catch (e) {} },
   loadPlay() {
     try {
       const d = JSON.parse(localStorage.getItem('fs-playground') || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max);
-      if (d) { this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; return; }
+      if (d) { this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); return; }
     } catch (e) {}
     this.setPlay();
   },
@@ -2583,26 +2588,37 @@ const marble = {
     this.hoops.forEach(h => { const q = this.hoopAt(h); [-1, 0, 1].forEach(k => pts.push([q.x + k * q.w, q.y])); }); this.bars.forEach(p => { const q = this.barAt(p); pts.push([q.ax, q.ay], [q.bx, q.by]); });
     for (let k = 0; k < 80; k++) { const x = rand(0.14, 0.86), y = rand(0.18, 0.86), X = -OX + x * W, Y = -OY + y * H, d = Math.min(1e5, ...pts.map(q => Math.hypot(q[0] - X, (q[1] - Y) * 1.3))); if (d > bd) { bd = d; best = { x, y }; } } return best;
   },
-  addThing(i) {
+  // tap as many notes as you like; each one adds a bar
+  askNote() { openPicker('Which note? Tap to add a bar', NOTE_NAMES, () => -1, n => this.addThing(0, n)); },
+  setCount(n) { while (this.balls.length > n) this.balls.pop(); while (this.balls.length < n) { this.addBall(C, C); this.refill(this.balls[this.balls.length - 1]); } if (!this.balls.includes(this.grab)) this.grab = null; buzz(8); },
+  addThing(i, note) {
     const full = t => flashMsg('That is plenty of ' + t + '! Drag one to the bin to make room.'), at = this.gap();
-    if (i === 0) { if (this.bars.length >= 14) return full('bars'); const n = this.bars.length % 8; this.bars.push({ ...at, a: at.x < 0.5 ? 0.22 : -0.22, n, lit: 1 }); this.ding(n, 0.2); }
+    if (i === 0) { if (this.bars.length >= 14) return full('bars'); const n = note; this.bars.push({ ...at, a: at.x < 0.5 ? 0.22 : -0.22, n, lit: 1 }); this.ding(n, 0.2); }
     if (i === 1) { if (this.poles.length >= 7) return full('poles'); this.poles.push({ ...at, a: at.x < 0.5 ? 0.3 : -0.3, hue: rand(0, 360) }); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
     if (i === 2) { if (this.hoops.length >= 5) return full('hoops'); this.hoops.push({ ...at, glow: 0, hue: rand(0, 360) }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
     if (i === 3) { this.drop = this.drop == null ? 0.5 : null; flashMsg(this.drop == null ? 'Marbles fall anywhere again.' : 'Marbles now fall from the dropper. Slide it along the top.'); A.tone({ f: 400, to: 700, dur: 0.1, vol: 0.12 }); }
-    if (i === 4) { this.poles = []; this.hoops = []; this.bars = BAR_NOTES.map((_, n) => ({ x: 0.09 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.08; this.balls = this.balls.slice(0, 1); this.balls.forEach(b => this.refill(b)); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
-    if (i === 5) { this.bars = []; this.drop = null; this.setPlay(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); }
+    if (i === 4) { this.floor = !this.floor; if (!this.floor) this.balls.forEach(b => { b.idle = 0; }); flashMsg(this.floor ? 'Floor on. Marbles collect at the bottom until you press Drop again.' : 'Floor off. Marbles fall through and come round again.'); A.tone({ f: 260, to: 180, dur: 0.12, vol: 0.18 }); }
+    if (i === 5) { this.poles = []; this.floor = false; this.hoops = []; this.bars = BAR_NOTES.map((_, n) => ({ x: 0.09 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.08; this.balls = this.balls.slice(0, 1); this.balls.forEach(b => this.refill(b)); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
+    if (i === 6) { this.bars = []; this.drop = null; this.floor = false; this.setPlay(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); }
     this.savePlay(); buzz(10);
   },
   // a wooden xylophone note
   ding(n, v) { const f = BAR_NOTES[n][1]; A.tone({ f, dur: 0.55, vol: v }); A.tone({ f: f * 3.95, dur: 0.09, vol: v * 0.35 }); A.noise({ f: 2600, q: 2, dur: 0.012, vol: v * 0.5 }); },
   barAt(p) { const L = Math.min(W * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
   bin() { return { x: S + OX - R * 0.17, y: S + OY - R * 0.17, r: R * 0.13 }; },
-  // send a marble back to the top
-  refill(b) {
-    const r = R * b.k * 0.8; b.trail = []; b.idle = 0; b.vy = R * 0.004; b.vx = 0;
-    if (this.drop == null) { b.x = clamp(-OX + (0.15 + Math.random() * 0.7) * W, -OX + r, S + OX - r); b.y = -OY - r; return; }
-    // out of the dropper one at a time, always from the same spot, so a run repeats its tune
-    let y = -OY - r; this.balls.forEach(o => { if (o !== b && o.y < -OY + R * 0.3) y = Math.min(y, o.y - R * 0.45); }); b.x = -OX + this.drop * W; b.y = y;
+  // send a marble back to wait its turn at the top
+  refill(b) { b.trail = []; b.idle = 0; b.vx = b.vy = 0; b.wait = ++this.ticket; if (this.grab === b) this.grab = this.pid = null; },
+  allBack() { this.balls.forEach(b => this.refill(b)); this.outAt = -999; },
+  // let waiting marbles out one at a time, with a gap, so they never pile up or shove each other sideways
+  letOut() {
+    if (this.tick - this.outAt < (this.drop == null ? 30 : 80)) return; let b = null; this.balls.forEach(q => { if (q.wait && (!b || q.wait < b.wait)) b = q; }); if (!b) return;
+    const r = R * b.k * 0.8; this.outAt = this.tick; b.wait = 0; b.vx = 0; b.vy = R * 0.004; b.y = b.py = -OY - r; b.x = b.px = this.drop == null ? clamp(-OX + (0.15 + Math.random() * 0.7) * W, -OX + r, S + OX - r) : -OX + this.drop * W;
+  },
+  // move the playground on by real time, so it runs at the same speed on every screen
+  runPlay() {
+    const n = now2(), dt = Math.min(50, n - (this.lastT || n)); this.lastT = n; if (this.paused) return;
+    this.acc += dt * 0.06 * PLAY_SPEEDS[this.pace][1];
+    while (this.acc >= 1) { this.acc--; this.tick++; this.letOut(); const out = this.balls.filter(b => !b.wait); out.forEach(b => { b.px = b.x; b.py = b.y; }); this.stepPlay(out); this.clack(out.filter(b => !b.wait), 0.8, R * 0.0042); }
   },
   // where poles and hoops sit on this screen
   poleAt(p) { const L = Math.min(W * 0.23, S * 0.27), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
@@ -2673,8 +2689,8 @@ const marble = {
     this.paintBalls([b]); this.drawBits();
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
-  stepPlay() {
-    const bs = this.balls, P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
+  stepPlay(bs) {
+    const P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
     bs.forEach(b => {
       const r = R * b.k * 0.8;
       b.vx += (this.hasTilt ? this.tx * gr * 1.4 : 0) ; b.vy += gr + (this.hasTilt ? Math.max(-0.6, this.ty) * gr : 0); b.vx *= 0.997; b.vy *= 0.997;
@@ -2694,8 +2710,11 @@ const marble = {
         });
       }
       if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.6; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.6; }
+      const fl = S + OY - R * 0.045 - r;
+      if (this.floor && b.y > fl) { if (b.vy > R * 0.012) A.tone({ f: 170, to: 110, dur: 0.08, vol: clamp(b.vy / R * 3, 0.04, 0.16) }); b.y = fl; b.vy = b.vy < R * 0.008 ? 0 : -b.vy * 0.3; b.vx *= 0.97; }
       if (b.y > S + OY + r) this.refill(b);
       // resting on something flat? give it a nudge, and if it is truly wedged, send it round again
+      if (this.floor && b.y > S + OY - R * 0.6) { b.idle = 0; return; }
       b.idle = Math.hypot(b.vx, b.vy) < R * 0.003 && b.y > -OY ? (b.idle || 0) + 1 : Math.max(0, (b.idle || 0) - 2);
       if (b.idle > 420) this.refill(b); else if (b.idle > 90 && b.idle % 30 === 0) b.vx += (b.x < C ? 1 : -1) * R * 0.006;
     });
@@ -2748,8 +2767,9 @@ const marble = {
       if (best) { best.sx = P.x; best.sy = P.y; best.t = now2(); this.hold.set(P.id, best); buzz(8, false); return; }
     }
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
-    let best = this.balls[0], bd = Infinity; this.balls.forEach(b => { const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
-    this.grab = best;
+    let best = null, bd = Infinity; this.balls.forEach(b => { if (kd === 1 && b.wait) return; const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
+    if (!best || kd === 1 && bd > R * 0.4) { this.pid = null; return; }
+    this.grab = best; if (kd === 1 && this.paused) return;
     const dx = P.x - best.x, dy = P.y - best.y, d = Math.hypot(dx, dy) || 1;
     best.vx += dx / d * 4.5; best.vy += dy / d * 4.5; this.rip.push({ x: P.x, y: P.y, r: 4, a: 0.7, h: best.hue }); buzz(8, false);
   },
@@ -2762,7 +2782,8 @@ const marble = {
       else { o.x = clamp((P.x + h.dx + OX) / W, 0.05, 0.95); o.y = clamp((P.y + h.dy + OY) / H, 0.05, 0.95); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; }
       return;
     }
-    if (P.id !== this.pid || !this.grab) return; this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
+    if (P.id !== this.pid || !this.grab) return;
+    if (this.kind() === 1 && this.paused) { const b = this.grab; b.x = b.px = P.x; b.y = b.py = P.y; b.vx = b.vy = 0; b.trail = []; return; } this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
   up(P) {
     const h = this.hold.get(P.id);
     if (h) {
@@ -2781,7 +2802,7 @@ const marble = {
   draw() {
     const kd = this.kind(); if (kd === 2) return this.drawMaze();
     const bs = this.balls, sz = kd === 1 ? 0.8 : 1;
-    if (kd === 1) this.stepPlay();
+    if (kd === 1) this.runPlay();
     else bs.forEach(b => {
       const r = R * b.k;
       b.vx += this.tx * 0.45; b.vy += this.ty * 0.45; b.vx *= 0.988; b.vy *= 0.988; b.x += b.vx; b.y += b.vy;
@@ -2792,6 +2813,21 @@ const marble = {
       if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * 0.82; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.25, b.x, y0 - r); }
       else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * 0.82; hit(imp, (b.x - x0) / (x1 - x0 || 1) * 0.5 + 0.5, b.x, y1 + r); }
     });
+    if (kd !== 1) this.clack(bs, 1, 0.6);
+    radialBg('#0d1f2a', '#04080c');
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; rr(-OX + 4, -OY + 4, W - 8, H - 8, 16); g.stroke();
+    for (let i = this.rip.length - 1; i >= 0; i--) {
+      const p = this.rip[i]; p.r += 2.2; p.a -= 0.035;
+      if (p.a <= 0) { this.rip.splice(i, 1); continue; }
+      g.strokeStyle = `hsla(${p.h},90%,70%,${p.a})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke();
+    }
+    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.drawBars();
+      if (this.floor) { const h = R * 0.045, y = S + OY - h; g.fillStyle = '#64748b'; g.fillRect(-OX, y, W, h + 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-OX, y, W, h * 0.25); }
+      // draw between steps, so slow marbles still glide
+      const f = this.acc, out = bs.filter(b => !b.wait), at = out.map(b => [b.x, b.y]); if (!this.paused) out.forEach(b => { b.x = b.px + (b.x - b.px) * f; b.y = b.py + (b.y - b.py) * f; }); this.paintBalls(out, sz); out.forEach((b, i) => { [b.x, b.y] = at[i]; }); this.drawHoops(true); this.drawBits(); }
+    else this.paintBalls(bs);
+  },
+  clack(bs, sz, loud) {
     // marbles click off each other
     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
       const a = bs[i], b = bs[j], ra = R * a.k * sz, rb = R * b.k * sz, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
@@ -2801,24 +2837,15 @@ const marble = {
         const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (vr > 0) {
           a.vx -= vr * nx * 0.95; a.vy -= vr * ny * 0.95; b.vx += vr * nx * 0.95; b.vy += vr * ny * 0.95;
-          if (vr > 0.6) { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: Math.min(0.18, vr * 0.035) }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); if (vr > 2) buzz(8, false); }
+          if (vr > loud) { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: Math.min(0.18, vr * 0.035) }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); if (vr > 2) buzz(8, false); }
         }
       }
     }
-    radialBg('#0d1f2a', '#04080c');
-    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; rr(-OX + 4, -OY + 4, W - 8, H - 8, 16); g.stroke();
-    for (let i = this.rip.length - 1; i >= 0; i--) {
-      const p = this.rip[i]; p.r += 2.2; p.a -= 0.035;
-      if (p.a <= 0) { this.rip.splice(i, 1); continue; }
-      g.strokeStyle = `hsla(${p.h},90%,70%,${p.a})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke();
-    }
-    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.drawBars(); this.paintBalls(bs, sz); this.drawHoops(true); this.drawBits(); }
-    else this.paintBalls(bs);
   },
   paintBalls(bs, sz = 1) {
     g.globalCompositeOperation = 'lighter';
     bs.forEach(b => {
-      b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 18) b.trail.shift();
+      if (!(this.paused && this.kind() === 1)) b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 18) b.trail.shift();
       const r = R * b.k * sz;
       b.trail.forEach((p, i) => { const k = (i + 1) / b.trail.length; g.fillStyle = `hsla(${b.hue},90%,55%,${k * 0.18})`; g.beginPath(); g.arc(p.x, p.y, r * k * 0.9, 0, TAU); g.fill(); });
     });
