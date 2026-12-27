@@ -182,7 +182,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <li><b>Just start:</b> pick a fidget and touch it. You can't break anything.</li>
       <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
       <li><b>On iPhone or iPad:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
-      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. Hold it flat like a tray, or press <b>Level it here</b> to use the angle you like.</li>
+      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. Hold it flat like a tray, or press <b>Level it here</b> to use the angle you like. If the marbles roll uphill, tap <b>Tilt is backwards</b>.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
@@ -3048,7 +3048,7 @@ const marble = {
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }, kinds];
     return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
-    ].concat(tiltOn ? [{ label: tiltZero ? 'Back to real tilt' : 'Level it here', fn: () => { if (tiltZero) { tiltZero = null; flashMsg('Real tilt: flat like a tray is level again.'); } else { tiltZero = tiltNow.slice(); flashMsg('How you are holding it now is level.'); } buzz(8); } }] : []);
+    ].concat(tiltOn ? [{ label: tiltZero ? 'Back to real tilt' : 'Level it here', fn: () => { if (tiltZero) { tiltZero = null; flashMsg('Real tilt: flat like a tray is level again.'); } else { tiltZero = tiltNow.slice(); flashMsg('How you are holding it now is level.'); } buzz(8); } }, { label: 'Tilt is backwards', fn: flipTilt }] : []);
   },
   // the playground lives in the space the menu leaves free, so nothing hides behind it
   get X0() { return -OX + barSide; }, get Y0() { return -OY + barTop; }, get PW() { return W - barSide; }, get PH() { return H - barTop; },
@@ -3577,10 +3577,16 @@ function setMode(m) {
 
 // tilt
 // Works out where down really is from how the screen is being held, so lying flat means no pull at all and marbles always roll downhill.
-let tiltZero = null, tiltScore = 0, tiltFlip = {}, tiltNow = [0, 0];
-try { tiltFlip = JSON.parse(localStorage.getItem('fs-tiltflip') || '{}') || {}; } catch (e) {}
+// Some iPads report one way up backwards. That can't be told apart from someone tipping the far edge down, so it is never guessed: the "Tilt is backwards" button swaps it, for the way up the screen is now.
+let tiltZero = null, tiltFlip = {}, tiltNow = [0, 0];
+try { localStorage.removeItem('fs-tiltflip'); tiltFlip = JSON.parse(localStorage.getItem('fs-tiltback') || '{}') || {}; } catch (e) {} // fs-tiltflip held the old guesses, which could be wrong
+function flipTilt() {
+  const ang = screenAngle(); tiltFlip[ang] = !tiltFlip[ang]; tiltZero = null; tiltNow = [-tiltNow[0], -tiltNow[1]];
+  try { localStorage.setItem('fs-tiltback', JSON.stringify(tiltFlip)); } catch (e) {}
+  flashMsg('Tilt is turned round. Tap again to turn it back.'); buzz(8);
+}
 function screenAngle() { const a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0); return ((a % 360) + 360) % 360; }
-function levelTilt() { tiltZero = null; tiltScore = 0; }
+function levelTilt() { tiltZero = null; }
 addEventListener('orientationchange', levelTilt);
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', levelTilt);
 let tiltOn = false, tiltGranted = false;
@@ -3591,9 +3597,6 @@ function onOri(e) {
   const ang = screenAngle(), b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180, dx = Math.cos(b) * Math.sin(c), dy = Math.sin(b);
   let x = dx, y = dy; if (ang === 90) { x = dy; y = -dx; } else if (ang === 270) { x = -dy; y = dx; } else if (ang === 180) { x = -dx; y = -dy; }
   if (tiltFlip[ang]) { x = -x; y = -y; }
-  // some iPads report landscape the wrong way round. Nobody holds a screen upside down for long, so if down keeps coming out as up, turn it over
-  if (Math.abs(y) > 0.3) tiltScore = clamp(tiltScore + Math.sign(y), -60, 60);
-  if (tiltScore < -45) { tiltFlip[ang] = !tiltFlip[ang]; tiltScore = 20; tiltZero = null; x = -x; y = -y; try { localStorage.setItem('fs-tiltflip', JSON.stringify(tiltFlip)); } catch (err) {} }
   tiltNow = [x, y]; if (tiltZero) { x -= tiltZero[0]; y -= tiltZero[1]; }
   const f = v => Math.abs(v) < 0.02 ? 0 : clamp(v * 1.1, -0.8, 0.8); marble.tx += (f(x) - marble.tx) * 0.35; marble.ty += (f(y) - marble.ty) * 0.35;
 }
@@ -3701,7 +3704,7 @@ $('#bkFile').addEventListener('change', async () => {
     const art = (Array.isArray(d.art) ? d.art : []).map(o => ({ meta: o.meta, strokes: o.strokes.map(q => { const z = Object.assign({}, q); Object.keys(PARTS).forEach(k => { z[k] = un64(q[k], PARTS[k]); }); return z; }) })).filter(o => o.meta && typeof o.meta.id === 'string' && /^data:image\/jpeg;base64,/.test(o.meta.thumb));
     let nd = 0, nf = 0; for (const o of art) { const have = glow.metas.find(m => m.id === o.meta.id); if (have && have.up >= o.meta.up) continue; if (await STORE.put(o.meta, o.strokes)) { nd++; glow.metas = [o.meta, ...glow.metas.filter(m => m.id !== o.meta.id)].sort((a, b) => b.up - a.up); } }
     pip.save(); try { const fr = JSON.parse(d.keep['fs-friends'] || 'null'), have = new Set(pip.list.map(q => JSON.stringify(q))); (fr && fr.list || []).forEach(o => { const was = pip.look(); pip.wear(o); const c = pip.look(); pip.wear(was); if (!have.has(JSON.stringify(c)) && pip.list.length < 40) { pip.list.push(c); have.add(JSON.stringify(c)); nf++; } }); pip.save(); } catch (e) {}
-    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
+    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm', 'fs-tiltflip', 'fs-tiltback'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
     slime.load(); marble.loadPlay(); updateAct(); say('Done: added ' + nf + ' friends and ' + nd + ' drawings, and put back the marble layout and slime recipe.');
   } catch (e) { console.error(e); say("Sorry, that file couldn't be read, so nothing more was changed."); }
 });
