@@ -49,17 +49,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .shell.watch .side{display:block;right:-5px;top:58%;width:5px;height:34px;border-radius:3px;background:#2a2533}
 .under{margin-top:10px;display:flex;align-items:center;gap:10px;min-height:34px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:92vw}
 .hint{font-size:12.5px;color:#b9b0d0;text-align:center;line-height:1.3}
-#gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:16px;background:rgba(14,10,22,.84);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100% - 16px)}
+#gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:16px;background:rgba(14,10,22,.84);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none}
 #gbar[hidden],.mb[hidden]{display:none}
 #gbar .grp{display:flex;flex-wrap:wrap;gap:5px}
 #gbar .grp + .grp{border-top:1px solid rgba(255,255,255,.14);padding-top:7px}
 #gbar:not(.vert){flex-direction:row;flex-wrap:wrap;gap:5px}
 #gbar:not(.vert) .grp{display:contents}
+#gbar:not(.vert) .grp.own{display:flex;flex:1 0 100%;padding-top:6px}
 #gbar:not(.vert) .grp.cols{display:flex;flex:1 0 100%;border:0;padding-top:2px}
 #gbar.vert .grp{width:calc(var(--cols,1)*54px + (var(--cols,1) - 1)*5px)}
 #gbar .sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer;position:relative;background:#222;overflow:hidden}
 #gbar.vert .cols .sw{width:24.500px;height:28px;border-radius:9px}
-#gbar .tb{flex:0 0 auto;width:54px;height:46px;padding:3px 0 0;border-radius:11px;border:2px solid transparent;background:rgba(255,255,255,.07);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;touch-action:none}
+#gbar .tb{flex:0 0 auto;width:54px;height:46px;padding:3px 0 0;border-radius:11px;border:2px solid transparent;background:rgba(255,255,255,.07);color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
+#gbar .tb.drag{touch-action:none}
+#gbar .tb.big{height:62px}#gbar .tb.big .ic{height:41px}#gbar .tb.big img{height:41px;border-radius:9px}
+#petName{width:100%;min-width:0;height:36px;padding:0 9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:16px;font-weight:700;user-select:text;-webkit-user-select:text}
 #gbar .tb .ic{height:25px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
 #gbar .tb img{height:26px;width:auto;max-width:44px;pointer-events:none}
 #gbar .tb small{display:block;font-size:10px;font-weight:700;line-height:14px;color:#e4def3;white-space:nowrap}
@@ -68,7 +72,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #say{position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);max-width:min(420px,calc(100% - 24px));width:max-content;padding:9px 15px;border-radius:14px;background:rgba(20,14,32,.94);border:1px solid color-mix(in srgb,var(--acc) 65%,transparent);color:#fff;font-size:14px;font-weight:700;line-height:1.3;text-align:center;pointer-events:none;opacity:0;transition:opacity .18s}
 #say.show{opacity:1}
 #gbar input[type=color]{position:absolute;inset:-6px;width:46px;height:46px;opacity:0;cursor:pointer}
-@media (max-width:600px){#gbar{padding:6px;gap:6px}#gbar .grp{gap:4px}#gbar .tb{width:48px;height:43px}#gbar .tb small{font-size:9.500px;letter-spacing:-.2px}#gbar .sw{width:28px;height:28px}}
+@media (max-width:600px){#gbar{padding:6px;gap:6px}#gbar .grp{gap:4px}#gbar .tb{width:48px;height:43px}#gbar .tb.big{height:57px}#gbar .tb.big .ic{height:38px}#gbar .tb.big img{height:38px}#gbar .tb small{font-size:9.500px;letter-spacing:-.2px}#gbar .sw{width:28px;height:28px}}
 .act{height:34px;padding:0 15px;border-radius:17px;border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .act[hidden]{display:none}
 .act.dim{opacity:.6}
@@ -86,8 +90,8 @@ nav{width:100%;max-width:900px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
-#designer,#slimeMaker,#picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
-#designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+#slimeMaker,#picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
 #tray{background:none}
 #tray .sw,#tray .swc{width:48px;height:48px}
@@ -125,7 +129,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
   .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
   .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
   .under{margin-top:7px;min-height:34px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.act{flex:0 0 auto}.act{padding:0 12px;white-space:nowrap}
-  #designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
+  #slimeMaker .card,#picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
 }
 </style>
 </head>
@@ -235,19 +239,6 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
     <h2 id="frTitle">My friends</h2><p class="sub" id="frSub"></p>
     <div class="opts" id="frList"></div>
     <div class="drow" id="frRow"></div>
-  </div>
-</div>
-<div class="sheet" id="designer" hidden>
-  <div class="card" role="dialog" aria-label="Design your friend">
-    <h2>Design your friend</h2>
-    <div class="lbl">Creature</div><div class="opts" id="dSpecies"></div>
-    <div class="lbl">Colour</div><div class="opts" id="dColour"></div>
-    <div class="lbl">Eyes</div><div class="opts" id="dEyes"></div>
-    <div class="lbl">Hat</div><div class="opts" id="dHat"></div>
-    <div class="lbl">Voice</div><div class="opts" id="dVoice"></div>
-    <div class="lbl">Voice pitch</div><div class="opts" id="dPitch"></div>
-    <div class="lbl">Name</div><input id="dName" maxlength="14" placeholder="Give your friend a name">
-    <div class="drow"><button class="act" id="dBack">Undo changes</button><button class="act" id="dRandom">Surprise me</button><button class="act" id="dDone">Done</button></div>
   </div>
 </div>
 
@@ -990,11 +981,19 @@ const pip = {
   skin: 0, hat: 0, eye: 0, sx: 1, sy: 1, vsx: 0, vsy: 0, lx: 0, ly: 0, tlx: 0, tly: 0,
   blink: 0, bt: 120, mood: 'idle', mt: 0, hearts: [], zz: [], pid: null, holdT: 0, rub: 0, bob: 0, zt: 0,
   accent() { return this.colour; },
+  making: false, part: 'species', undos: [], zoom: 1, ox: 0, oy: 0,
   buttons() {
-    return [{ label: 'My friends (' + this.list.length + ')  ›', fn: () => openFriends() }, { label: 'Design', fn: () => openDesigner() },
+    if (this.making) return [{ label: 'Done designing', fn: () => shutDesigner() }];
+    return [{ label: 'My friends (' + this.list.length + ')  ›', fn: () => openFriends() }, ...(shell.classList.contains('watch') ? [] : [{ label: 'Design', fn: () => openDesigner() }]),
       { label: this.shelf ? 'Put snacks away' : 'Snacks', fn: () => { this.shelf = !this.shelf; this.food = null; if (this.mood === 'sleep') this.wake(); if (this.shelf) flashMsg('Drag a snack to ' + (this.fname || 'your friend') + '. Everyone has a favourite!'); buzz(8); } },
       { label: 'Play: ' + PLAYS[this.play] + '  ›', fn: () => openPicker('Play together', PLAYS, () => this.play, i => this.setPlay(i)) }];
   },
+  // one change to the design: keep the old look for Undo, then show it straight away with eyes open
+  alter(o) {
+    this.undos.push(this.look()); if (this.undos.length > 40) this.undos.shift(); Object.assign(this, o); this.save(); accent(); this.mood = 'idle'; this.mt = 0; this.blink = 0;
+    this.vsy -= 0.16; this.vsx += 0.1; if ('snd' in o || 'pitch' in o || 'species' in o) this.voice(); else A.tone({ f: PENTA[2], to: PENTA[4], dur: 0.12, vol: 0.12 }); buzz(10);
+  },
+  unalter() { const o = this.undos.pop(); if (!o) { flashMsg('Nothing to undo.'); return; } this.wear(o); this.save(); accent(); this.vsy -= 0.16; A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); },
   look() { const o = {}; LOOK.forEach(k => { o[k] = this[k]; }); return o; },
   wear(o) { this.species = SPECIES.some(q => q[0] === o.species) ? o.species : 'blob'; this.colour = /^#[0-9a-f]{6}$/i.test(o.colour) ? o.colour : '#8ee6a8'; this.eye = clamp(o.eye | 0, 0, 2); this.hat = clamp(o.hat | 0, 0, HATS.length - 1); this.fname = o.fname == null ? 'Pip' : String(o.fname).slice(0, 14); this.snd = VOICES.some(v => v[0] === o.snd) ? o.snd : 'own'; this.pitch = o.pitch == null ? 1 : clamp(o.pitch | 0, 0, 2); },
   // the friend you are looking at is always saved, so nothing is ever lost by making another
@@ -1095,25 +1094,25 @@ const pip = {
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   },
   // small portraits for the friends list
-  portrait(o) {
+  portrait(o, face) {
     const keep = {}; Object.keys(this).forEach(k => { if (typeof this[k] !== 'function') keep[k] = this[k]; });
     const G = { g, C, R, S, W, H, OX, OY }, c = document.createElement('canvas'); c.width = c.height = 152;
-    try { g = c.getContext('2d'); C = 76; R = 90; S = W = H = 152; OX = OY = 0; this.wear(o); Object.assign(this, { thumb: true, mood: 'idle', mt: 0, blink: 0, bt: 99, hop: 0, bob: 0, sx: 1, sy: 1, vsx: 0, vsy: 0, lx: 0, ly: 0, tlx: 0, tly: 0, pid: null, hearts: [], zz: [], sway: 0 }); this.draw(); } catch (e) { console.error(e); }
-    ({ g, C, R, S, W, H, OX, OY } = G); Object.assign(this, keep); this.thumb = false; return c.toDataURL();
+    try { g = c.getContext('2d'); C = 76; R = face === 'hat' ? 125 : face ? 190 : 90; if (face === 'hat') g.translate(0, o.species === 'frog' ? 14 : 40); else if (face && o.species === 'frog') g.translate(0, R * 0.2); S = W = H = 152; OX = OY = 0; this.wear(o); Object.assign(this, { thumb: true, mood: 'idle', mt: 0, blink: 0, bt: 99, hop: 0, bob: 0, sx: 1, sy: 1, vsx: 0, vsy: 0, lx: 0, ly: 0, tlx: 0, tly: 0, pid: null, hearts: [], zz: [], sway: 0 }); this.draw(); } catch (e) { console.error(e); }
+    ({ g, C, R, S, W, H, OX, OY } = G); Object.assign(this, keep); this.thumb = false; return c.toDataURL('image/jpeg', 0.85);
   },
   restyle() {
     this.vsy -= 0.25; this.vsx += 0.15; this.mood = 'happy'; this.mt = 40;
     [0, 4, 7].forEach((k, j) => A.tone({ f: PENTA[k % 8], dur: 0.25, vol: 0.12, at: j * 0.06 })); buzz(12);
   },
   init() {},
-  leave() { this.food = null; if (this.ball) this.ball.id = null; },
+  leave() { this.making = false; this.food = null; if (this.ball) this.ball.id = null; },
   down(P) {
-    if (this.grabThing(P)) return;
+    if (!this.making && this.grabThing(P)) return;
     if (this.pid !== null) return;
     this.pid = P.id; this.holdT = 0; this.rub = 0;
     if (this.mood === 'sleep') this.wake();
     else if (this.eat) { this.voice(); }
-    else { this.mood = 'poke'; this.mt = 22; this.voice(); if (this.species === 'frog' || this.species === 'bunny') this.hop = 1; }
+    else { this.mood = 'poke'; this.mt = this.making ? 10 : 22; this.voice(); if (this.species === 'frog' || this.species === 'bunny') this.hop = 1; }
     this.vsx += 0.12; this.vsy -= 0.18;
     this.tlx = (P.x - C) * 0.15; this.tly = (P.y - C) * 0.15;
     buzz(14);
@@ -1168,7 +1167,7 @@ const pip = {
       if (st === 'sparkle') { g.beginPath(); g.arc(ex + er * 0.45, ey + er * 0.35, er * 0.18, 0, TAU); g.fill(); }
     }
   },
-  drawHat(cy, br, sk, t) {
+  drawHat(cy, br, sk, t, inner) {
     const h = HATS[this.hat], wob = this.vsx * 4 + Math.sin(t * 2) * 0.05, topY = cy - br * 0.97;
     g.lineCap = 'round';
     if (h === 'sprout') {
@@ -1187,7 +1186,7 @@ const pip = {
       g.shadowColor = '#fde047'; g.shadowBlur = 14; g.fillStyle = '#fde047'; g.beginPath(); g.arc(tx, ty, br * 0.09, 0, TAU); g.fill(); g.shadowBlur = 0;
     } else if (h === 'horns') {
       g.fillStyle = '#fff7e0';
-      [-1, 1].forEach(s => { g.beginPath(); g.moveTo(s * br * 0.3, cy - br * 0.85); g.quadraticCurveTo(s * br * 0.5, cy - br * 1.25, s * br * 0.55, cy - br * 1.2); g.lineTo(s * br * 0.55, cy - br * 0.8); g.closePath(); g.fill(); });
+      [-1, 1].forEach(s => { g.beginPath(); if (inner) { g.moveTo(s * br * 0.05, cy - br * 0.94); g.quadraticCurveTo(s * br * 0.06, cy - br * 1.2, s * br * 0.23, cy - br * 1.36); g.quadraticCurveTo(s * br * 0.2, cy - br * 1.14, s * br * 0.27, cy - br * 0.92); } else { g.moveTo(s * br * 0.3, cy - br * 0.85); g.quadraticCurveTo(s * br * 0.5, cy - br * 1.25, s * br * 0.55, cy - br * 1.2); g.lineTo(s * br * 0.55, cy - br * 0.8); } g.closePath(); g.fill(); });
     } else if (h === 'crown') {
       g.save(); g.translate(0, topY + br * 0.04); g.rotate(wob * 0.4); g.fillStyle = '#facc15';
       const w = br * 0.32, hh = br * 0.22; g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -hh); g.lineTo(-w / 2, -hh * 0.45); g.lineTo(0, -hh * 1.15); g.lineTo(w / 2, -hh * 0.45); g.lineTo(w, -hh); g.lineTo(w, 0); g.closePath(); g.fill();
@@ -1202,16 +1201,21 @@ const pip = {
     if (this.mood === 'giggle') { this.sx += Math.sin(t * 40) * 0.01; }
     this.lx += (this.tlx - this.lx) * 0.15; this.ly += (this.tly - this.ly) * 0.15;
     if (this.mt > 0) { this.mt--; if (this.mt === 0 && this.mood !== 'sleep') this.mood = 'idle'; }
-    if (this.pid !== null) { this.holdT++; if (this.holdT > 100 && this.mood !== 'sleep' && !this.play && !this.eat) this.sleep(); }
-    else if (performance.now() - lastTouch > 15000 && this.mood !== 'sleep' && !this.play && !this.eat && !this.thumb) this.sleep();
-    if (--this.bt <= 0) { this.blink = 1; this.bt = (rand(120, 260)) | 0; }
+    if (this.pid !== null) { this.holdT++; if (this.holdT > 100 && !this.making && this.mood !== 'sleep' && !this.play && !this.eat) this.sleep(); }
+    else if (performance.now() - lastTouch > 15000 && !this.making && this.mood !== 'sleep' && !this.play && !this.eat && !this.thumb) this.sleep();
+    if (this.making && this.part === 'eye') this.bt = 60; if (--this.bt <= 0) { this.blink = 1; this.bt = (rand(120, 260)) | 0; }
     this.blink *= 0.75;
     this.bob += this.mood === 'sleep' ? 0.02 : 0.04;
     // background
     radialBg(sk.bg, '#0c0812', C * 0.7);
+    // while designing, stand in the space beside the menu, and come closer when it is time to choose eyes
+    let shift = false; if (!this.thumb) {
+      const mk = this.making, ft = mk ? barFull[1] : 0, fs = mk ? barFull[0] : 0, w = W - fs, h = H - ft, near = mk && this.part === 'eye', k = mk ? (near ? Math.min(1.9, h / (R * 0.85), w / (R * 0.95)) : Math.min(1.15, h / (R * 1.85), w / (R * 1.5))) : 1;
+      const tx = -OX + fs + w / 2 - C, ty = mk ? -OY + ft + h / 2 - C + (near ? 0.04 : 0.2) * R * k : 0; if (mk || Math.abs(this.zoom - 1) + Math.abs(this.ox) / R + Math.abs(this.oy) / R > 0.004) { const e = 0.16; this.zoom += (k - this.zoom) * e; this.ox += (tx - this.ox) * e; this.oy += (ty - this.oy) * e; shift = true; g.save(); g.translate(C + this.ox, C + this.oy); g.scale(this.zoom, this.zoom); g.translate(-C, -C); } else { this.zoom = 1; this.ox = this.oy = 0; }
+    }
     if (this.hop > 0) this.hop = Math.max(0, this.hop - 0.045);
     const jump = this.hop > 0 ? -Math.sin((1 - this.hop) * Math.PI) * R * 0.28 : 0;
-    const br = R * 0.5, baseY = C + R * 0.5 - (designer.hidden || this.thumb ? 0 : Math.min(OY + S * 0.28, S * 0.6)), bob = Math.sin(this.bob) * R * 0.02 + jump;
+    const br = R * 0.5, baseY = C + R * 0.5, bob = Math.sin(this.bob) * R * 0.02 + jump;
     if (this.fname && !this.thumb) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `800 ${Math.round(R * 0.11)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(this.fname, C, baseY - br * 2.55); g.textAlign = 'start'; }
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(C, baseY + R * 0.02, br * (sp === 'frog' ? 1.15 : 0.95) * this.sx * (1 + jump / R), br * 0.15, 0, 0, TAU); g.fill();
     g.save(); g.translate(C, baseY); g.rotate(this.sway); g.scale(this.sx, this.sy); g.translate(0, bob);
@@ -1240,8 +1244,7 @@ const pip = {
     // frog eye bumps sit on top of the head
     const eyeY = sp === 'frog' ? cy - br * 0.62 : cy - br * 0.06, eyeX = sp === 'frog' ? br * 0.5 : br * 0.34;
     if (sp === 'frog') [-1, 1].forEach(s => { g.fillStyle = fill(br * 0.3, br * 0.3, s * eyeX, eyeY); g.beginPath(); g.arc(s * eyeX, eyeY, br * 0.3, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(s * eyeX, eyeY, br * 0.2, 0, TAU); g.fill(); });
-    if (sp !== 'bunny' && sp !== 'cat') this.drawHat(sp === 'frog' ? cy - br * 0.1 : cy, br, sk, t);
-    else if (HATS[this.hat] !== 'horns' && HATS[this.hat] !== 'antenna') this.drawHat(cy, br, sk, t);
+    this.drawHat(sp === 'frog' ? cy - br * 0.1 : cy, br, sk, t, sp === 'cat' || sp === 'bunny' || sp === 'monster');
     // face
     const fx = this.lx * 0.6, fy = this.ly * 0.5, er = br * (sp === 'frog' ? 0.13 : 0.1);
     const ch = (this.mood === 'happy' || this.mood === 'giggle') ? 1.25 : 1;
@@ -1277,7 +1280,8 @@ const pip = {
     }
     g.restore();
     if (this.thumb) return;
-    if (designer.hidden) this.extras();
+    if (shift) g.restore(); if (this.making) return;
+    this.extras();
     // hearts
     for (let i = this.hearts.length - 1; i >= 0; i--) {
       const h = this.hearts[i]; h.y += h.vy; h.a -= 0.02;
@@ -3309,7 +3313,7 @@ const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble
 let cur = board;
 window.__fs = { spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
-const hasBar = m => m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
+const hasBar = m => m === pip && pip.making || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
 function showBar() { gbar.hidden = !hasBar(cur); if (!gbar.hidden) buildGbar(); }
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -3453,7 +3457,7 @@ bCalm.addEventListener('click', () => { A.unlock(); setCalm(!calm); flashMsg(cal
 setCalm(calm);
 const NOT_ON_WATCH = ['glow'];
 bWatch.addEventListener('click', () => {
-  const w = shell.classList.toggle('watch'); bWatch.textContent = w ? 'Back to full size' : 'Show watch preview'; $('#info').hidden = true; buzz(12);
+  shutDesigner(true); const w = shell.classList.toggle('watch'); bWatch.textContent = w ? 'Back to full size' : 'Show watch preview'; $('#info').hidden = true; buzz(12);
   dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
   if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
   showBar();
@@ -3463,29 +3467,17 @@ $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
 
 // creature designer
-const designer = $('#designer');
 const EYE_NAMES = ['Dots', 'Beans', 'Sparkle'], HAT_NAMES = ['Sprout', 'None', 'Bow', 'Antenna', 'Horns', 'Crown'];
 function optRow(el, items, isOn, pick, after) {
   el.innerHTML = '';
-  items.forEach((it, i) => { const b = document.createElement('button'); b.className = 'opt' + (isOn(it, i) ? ' on' : ''); b.textContent = Array.isArray(it) ? it[1] : it; b.addEventListener('click', () => { pick(it, i); (after || refreshDesigner)(); }); el.appendChild(b); });
+  items.forEach((it, i) => { const b = document.createElement('button'); b.className = 'opt' + (isOn(it, i) ? ' on' : ''); b.textContent = Array.isArray(it) ? it[1] : it; b.addEventListener('click', () => { pick(it, i); after && after(); }); el.appendChild(b); });
 }
-function refreshDesigner() {
-  optRow($('#dSpecies'), SPECIES, it => it[0] === pip.species, it => { pip.species = it[0]; if (it[0] === 'frog' && pip.colour === '#8ee6a8') pip.colour = '#7ed957'; pip.voice(); pip.restyle(); });
-  const cEl = $('#dColour'); cEl.innerHTML = '';
-  SWATCHES.forEach(c => { const b = document.createElement('button'); b.className = 'sw' + (c === pip.colour ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c); b.addEventListener('click', () => { pip.colour = c; pip.restyle(); refreshDesigner(); }); cEl.appendChild(b); });
-  const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Any colour';
-  const ci = document.createElement('input'); ci.type = 'color'; ci.value = pip.colour; ci.setAttribute('aria-label', 'Pick any colour'); ci.style.cssText = 'width:60px;height:60px;margin:-8px;border:0;padding:0;background:none';
-  ci.addEventListener('input', () => { pip.colour = ci.value; accent(); pip.save(); });
-  cl.appendChild(ci); cEl.appendChild(cl);
-  optRow($('#dEyes'), EYE_NAMES, (it, i) => i === pip.eye, (it, i) => { pip.eye = i; pip.restyle(); });
-  optRow($('#dHat'), HAT_NAMES, (it, i) => i === pip.hat, (it, i) => { pip.hat = i; pip.restyle(); });
-  optRow($('#dVoice'), VOICES, it => it[0] === pip.snd, it => { pip.snd = it[0]; pip.voice(); });
-  optRow($('#dPitch'), ['Low', 'Middle', 'High'], (it, i) => i === pip.pitch, (it, i) => { pip.pitch = i; pip.voice(); });
-  accent(); pip.save();
+// designing happens in the side menu, so your friend stays in full view
+function openDesigner() {
+  if (cur !== pip) return; pip.making = true; pip.part = 'species'; pip.undos = []; pip.shelf = false; pip.food = null; pip.eat = null; pip.pid = null; pip.mood = 'idle'; pip.mt = 0; pip.zz = []; gbarMin = false;
+  hintEl.textContent = 'Pick a part, then tap what you like.'; updateAct(); showBar();
 }
-let dWas = null;
-function openDesigner() { dWas = pip.look(); $('#dName').value = pip.fname; refreshDesigner(); designer.hidden = false; }
-$('#dBack').addEventListener('click', () => { if (dWas) { pip.wear(dWas); $('#dName').value = pip.fname; pip.restyle(); refreshDesigner(); } });
+function shutDesigner(quiet) { if (!pip.making) return; pip.making = false; pip.save(); hintEl.textContent = cur.hint; updateAct(); accent(); showBar(); if (!quiet) { pip.restyle(); pip.hop = 1; pip.voice(); flashMsg((pip.fname || 'Your friend') + ' is ready to play!'); } }
 // ---- the drawings gallery
 const drawings = $('#drawings'); let dwOut = false, dwAsk = null;
 async function openDrawings() { await glow.keepNow(); dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
@@ -3564,13 +3556,6 @@ function drawFriends() {
   btn('Done', shutFriends);
 }
 friends.addEventListener('click', e => { if (e.target === friends) shutFriends(); });
-$('#dName').addEventListener('input', e => { pip.fname = e.target.value.slice(0, 14); pip.save(); });
-$('#dDone').addEventListener('click', () => { designer.hidden = true; pip.restyle(); updateAct(); });
-$('#dRandom').addEventListener('click', () => {
-  pip.wear(Object.assign(pip.random(), { fname: pip.fname }));
-  pip.voice(); pip.restyle(); refreshDesigner();
-});
-designer.addEventListener('click', e => { if (e.target === designer) { designer.hidden = true; } });
 pip.load();
 
 // generic picker sheet (spinners, popper layouts)
@@ -3689,7 +3674,7 @@ const ICON = {
   funnel: ICO('<path d="M3 4l6.500 9v7M21 4l-6.500 9v7" stroke="#2dd4bf" stroke-width="3"/>'), zoom: ICO('<path d="M4 5l6 7-6 7M11 5l6 7-6 7" stroke="#facc15" stroke-width="3"/>'),
   dropper: ICO('<path d="M4 3h16l-4 7H8z"/><circle cx="12" cy="17" r="3" fill="#34d399" stroke="none"/>'), floor: ICO('<path d="M2 20h20" stroke-width="4"/><circle cx="12" cy="13" r="4" fill="#34d399" stroke="none"/>')
 };
-let barTop = 0, barSide = 0;
+let barTop = 0, barSide = 0, barFull = [0, 0];
 function buildGbar() {
   gbar.innerHTML = ''; let grp = null;
   const group = cls => { grp = document.createElement('div'); grp.className = 'grp' + (cls ? ' ' + cls : ''); gbar.appendChild(grp); };
@@ -3697,7 +3682,7 @@ function buildGbar() {
   const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
   const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
   group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
-  if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else glowBar(tool, group, dotIc, put);
+  if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === pip) petBar(tool, group, put); else glowBar(tool, group, dotIc, put);
   placeGbar();
 }
 function sandBar(tool, group, dotIc) {
@@ -3725,12 +3710,36 @@ function glowBar(tool, group, dotIc, put) {
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
   ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; col(); pk.style.background = ci.value; }); ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
 }
+const VOICE_PICS = { own: '✨', ribbit: '🐸', meow: '🐱', squeak: '🐭', growl: '👹', bloop: '💧', quack: '🦆', woof: '🐶', tweet: '🐦', robot: '🤖' };
+function petBar(tool, group, put) {
+  const now = pip.look(), pic = (o, face) => `<img alt="" src="${pip.portrait(Object.assign({}, now, o), face)}">`, big = b => { b.classList.add('big'); return b; };
+  const part = (k, icon, nm) => tool(icon, nm, () => { pip.part = k; }, pip.part === k, 'Choose: ' + nm);
+  part('species', ICO('<circle cx="12" cy="14" r="7"/><path d="M7 9L6 3l4 4M17 9l1-6-4 4M9.500 13h.01M14.500 13h.01M10.500 16.500q1.500 1 3 0"/>'), 'Creature'); part('colour', '<i style="display:block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:' + pip.colour + '"></i>', 'Colour');
+  part('eye', ICO('<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'), 'Eyes'); part('hat', ICO('<path d="M3 18l1.500-10 4.500 4 3-7 3 7 4.500-4L21 18z"/>'), 'Hat');
+  part('voice', ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/>'), 'Voice'); part('name', ICO('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 20h7"/>'), 'Name');
+  tool(ICO('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="3"/>'), 'Surprise', () => pip.alter(Object.assign(pip.random(), { fname: pip.fname })), false, 'Surprise me'); tool(ICON.undo, 'Undo', () => pip.unalter());
+  if (pip.part === 'species') { group('own'); SPECIES.forEach(q => big(tool(pic({ species: q[0] }), q[1], () => pip.alter(q[0] === 'frog' && pip.colour === '#8ee6a8' ? { species: q[0], colour: '#7ed957' } : { species: q[0] }), q[0] === pip.species))); }
+  if (pip.part === 'eye') { group('own'); EYE_NAMES.forEach((nm, i) => big(tool(pic({ eye: i }, true), nm, () => pip.alter({ eye: i }), i === pip.eye))); }
+  if (pip.part === 'hat') { group('own'); HAT_NAMES.forEach((nm, i) => big(tool(pic({ hat: i }, 'hat'), nm, () => pip.alter({ hat: i }), i === pip.hat))); }
+  if (pip.part === 'colour') {
+    group('cols'); SWATCHES.forEach(c => { put('sw', '', () => pip.alter({ colour: c }), c === pip.colour, 'Colour').style.background = c; });
+    const pk = put('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:24px">+</span>', null, !SWATCHES.includes(pip.colour), 'Pick any colour'), ci = document.createElement('input'); pk.style.background = SWATCHES.includes(pip.colour) ? 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)' : pip.colour;
+    ci.type = 'color'; ci.value = pip.colour; ci.setAttribute('aria-label', 'Pick any colour'); let first = true; ci.addEventListener('input', () => { if (first) { first = false; pip.undos.push(pip.look()); } pip.colour = ci.value; pk.style.background = ci.value; accent(); pip.save(); }); ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
+  }
+  if (pip.part === 'voice') { group('own'); VOICES.forEach(v => tool(VOICE_PICS[v[0]] || '♪', v[1], () => pip.alter({ snd: v[0] }), v[0] === pip.snd)); group('own'); ['Low', 'Middle', 'High'].forEach((nm, i) => tool(['▼', '●', '▲'][i], nm, () => pip.alter({ pitch: i }), i === pip.pitch)); }
+  if (pip.part === 'name') {
+    group('cols'); const n = document.createElement('input'); n.id = 'petName'; n.maxLength = 14; n.placeholder = 'Name'; n.value = pip.fname; n.setAttribute('aria-label', 'Name'); n.autocomplete = 'off'; let first = true;
+    n.addEventListener('input', () => { if (first) { first = false; pip.undos.push(pip.look()); } pip.fname = n.value.slice(0, 14); pip.save(); }); n.addEventListener('keydown', e => { if (e.key === 'Enter') n.blur(); }); gbar.lastChild.appendChild(n);
+    group('own'); tool('🎲', 'Pick one', () => pip.alter({ fname: pip.newName() }), false, 'Pick a name for me');
+  }
+}
 function playBar(tool, group) {
   // tap to add one, or drag it off the menu to exactly where you want it
   PLAY_KINDS.forEach(([k, nm]) => { const b = tool(ICON[k], nm, () => { if (k === 'bar') marble.askNote(); else marble.addThing(k); }, false, 'Add: ' + nm); dragOut(b, k); }); group();
   tool(ICON.dropper, 'Dropper', () => marble.toggle('drop'), marble.drop != null); tool(ICON.floor, 'Floor', () => marble.toggle('floor'), marble.floor); tool(ICON.undo, 'Undo', () => marble.undo());
 }
 function dragOut(b, k) {
+  b.classList.add('drag');
   let from = null, out = false, id = null;
   b.addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; out = false; id = e.pointerId; try { b.setPointerCapture(id); } catch (_) {} });
   b.addEventListener('pointermove', e => { if (!from || e.pointerId !== id) return; if (!out) { if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 12) return; A.unlock(); out = marble.carry(k, id, pos(e)); if (!out) from = null; } if (out) { const p = pos(e); marble.move({ id, x: p.x, y: p.y }); } });
@@ -3739,7 +3748,8 @@ function dragOut(b, k) {
 }
 function placeGbar() {
   const v = W > H * 1.1; gbar.classList.toggle('vert', v); gbar.classList.toggle('min', gbarMin);
-  if (v) for (let c = 1; c <= 5; c++) { gbar.style.setProperty('--cols', gbarMin ? 1 : c); if (gbarMin || gbar.offsetHeight <= H - 16) break; }
+  if (v) for (let c = cur === pip && pip.part === 'name' ? 3 : 1; c <= 5; c++) { gbar.style.setProperty('--cols', gbarMin ? 1 : c); if (gbarMin || gbar.scrollHeight <= H - 16) break; }
+  barFull = gbar.hidden ? [0, 0] : v ? [gbar.offsetWidth + 12, 0] : [0, gbarMin ? 0 : gbar.offsetHeight + 12];
   // on a very small screen the open menu sits over the board instead of squashing it
   barTop = !v && gbar.offsetHeight < H * 0.45 && !gbarMin && !gbar.hidden ? gbar.offsetHeight + 12 : 0; barSide = v && gbar.offsetWidth < W * 0.45 && !gbarMin && !gbar.hidden ? gbar.offsetWidth + 12 : 0;
 }
