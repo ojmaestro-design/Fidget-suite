@@ -1717,7 +1717,7 @@ const glow = {
   leave() { this.spinOff(); },
   artCtx() { const x = this.art.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); return x; },
   wipe(cv2) { const x = cv2.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv2.width, cv2.height); },
-  rebake() { if (!this.art) return; this.wipe(this.art); if (!this.fade) { const a = this.artCtx(); this.history.forEach(s => { if (!this.strokes.includes(s)) this.paintStroke(a, s, () => 1); }); } },
+  rebake() { if (!this.art) return; this.liveReset(); this.wipe(this.art); if (!this.fade) { const a = this.artCtx(); this.history.forEach(s => { if (!this.strokes.includes(s)) this.paintStroke(a, s, () => 1); }); } },
   undo() {
     const s = this.history.pop(); if (!s) { flashMsg('Nothing to undo.'); return; }
     this.strokes = this.strokes.filter(q => q !== s); this.replay = null; this.rebake();
@@ -1814,7 +1814,11 @@ const glow = {
     this.hue = (this.hue + 2.5) % 360;
     // with smoothing on, the pen glides after your finger instead of copying every wobble
     const lp = P.stroke.pts[P.stroke.pts.length - 1], fo = lp ? [1, 0.55, 0.32][this.smooth] : 1, nx = lp ? lp.x + (P.x - lp.x) * fo : P.x, ny = lp ? lp.y + (P.y - lp.y) * fo : P.y;
-    P.stroke.pts.push({ x: nx, y: ny, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
+if (this.smooth && lp) {
+      // evenly spaced as you go, the same as the finished line, so dots, sparkles and strands don't shift when you let go
+      const gp = R * (this.style === 1 ? 0.045 : 0.02), dd = Math.hypot(nx - lp.x, ny - lp.y), m = Math.floor(dd / gp), v = Math.hypot(P.vx, P.vy), t = performance.now();
+      for (let i = 1; i <= m; i++) { const u = i * gp / dd; P.stroke.pts.push({ x: lp.x + (nx - lp.x) * u, y: lp.y + (ny - lp.y) * u, t: lp.t + (t - lp.t) * u, c: this.colour(this.hue - 2.5 * (1 - u)), v: lp.v + (v - lp.v) * Math.min(1, u) }); }
+    } else P.stroke.pts.push({ x: nx, y: ny, t: performance.now(), c: this.colour(this.hue), v: Math.hypot(P.vx, P.vy) }); this.note(P.y);
   },
   up(P) {
     if (this.spin) { const q = this.spin; if (q.id === P.id) { q.id = null; if (performance.now() - q.mt > 90) q.v = 0; if (Math.abs(q.v) > 0.01) q.cruise = Math.sign(q.v) * 0.0055; } return; }
@@ -1825,7 +1829,7 @@ const glow = {
     else if (sk && this.smooth && sk.pts.length) { const l = sk.pts[sk.pts.length - 1]; if (Math.hypot(P.x - l.x, P.y - l.y) > 1) sk.pts.push({ x: P.x, y: P.y, t: performance.now(), c: l.c, v: l.v }); this.tidy(sk); }
     if (P.stroke && !this.fade && this.art) { this.paintStroke(this.artCtx(), P.stroke, () => 1); this.strokes = this.strokes.filter(s => s !== P.stroke); }
     // clear the held picture, and let any other finger still drawing start its own again
-    if (this.liveOn) { this.wipe(this.live); this.strokes.forEach(q => { q.done = 0; }); }
+    this.liveReset();
     P.stroke = null;
   },
   strip(ctx, X, Y, nx, ny, N, wide, colour, step) {
@@ -1853,7 +1857,22 @@ const glow = {
     }
     ctx.restore();
   },
-  paintStroke(ctx, s, alphaOf, upto) {
+  // Lines are painted in short lengths, each one laid over whatever is already there, so crossings weave instead of
+  // adding up to white. Drawing, letting go, undo, replay and spin all use this, so a line never changes when you let go.
+  weaves(s) { return !this.fade && !s.shape && s.style !== 'erase' && s.style !== 2 && s.pts.length > 1; },
+  nextCut(p, i) { let l = 0, j = i; while (j < p.length - 1) { j++; l += Math.hypot(p[j].x - p[j - 1].x, p[j].y - p[j - 1].y); if (l >= R * 0.2) break; } return j; },
+  // one length, from point i to point j. all: how many points the whole line has
+  length(ctx, s, i, j, all, alphaOf) {
+    const p = s.pts, from = s.style === 1 && i ? i + 1 : i; if (from > j) return;
+    this.paintOnce(ctx, { pts: p.slice(from, j + 1), style: s.style, sym: s.sym, sz: s.sz, flow: s.flow, ring: s.ring, off: from, n: all, pre: p[from - 1] || (s.ring ? p[p.length - 2] : null), post: p[j + 1] || (s.ring && j === p.length - 1 ? p[1] : null) }, alphaOf);
+  },
+  paintStroke(ctx, s, alphaOf) {
+    if (!this.weaves(s)) { this.paintOnce(ctx, s, alphaOf); return; }
+    const n = s.pts.length; for (let i = 0; i < n - 1;) { const j = this.nextCut(s.pts, i); this.length(ctx, s, i, j, n, alphaOf); i = j; }
+  },
+  // while a finger is down we draw on a copy of the picture; throw it away when the picture itself changes
+  liveReset() { this.liveOn = false; this.strokes.forEach(q => { q.done = 0; }); },
+  paintOnce(ctx, s, alphaOf, upto) {
     if (s.style !== 'erase' && s.pts.length) this.paintUnder(ctx, s, alphaOf, upto);
     if (s.fill && s.pts.length) this.paintFill(ctx, s, alphaOf);
     const p = s.pts, N = upto == null ? p.length : upto, sym = s.sym, st = s.style, z = s.sz || 1;
@@ -1889,7 +1908,7 @@ const glow = {
           const [x, y] = T(p[i]), a = alphaOf(p[i]); if (a <= 0) continue;
           const r = R * (0.012 + Math.min(0.03, p[i].v * 0.0012)) * z;
           ctx.fillStyle = hsla(p[i].c, 0.25 * a); ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill();
-          ctx.fillStyle = hsla(p[i].c, a, 15); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+          ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = hsla(p[i].c, a, 10); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter';
         }
         continue;
       }
@@ -1905,8 +1924,8 @@ const glow = {
       const thin = st === 4, off = s.off || 0, all = s.n || N + off;
       if (N > 1 && (st > 4 || s.flow && st !== 1)) {
         const X = new Array(N), Y = new Array(N), nx = new Array(N), ny = new Array(N); for (let i = 0; i < N; i++) { const q = T(p[i]); X[i] = q[0]; Y[i] = q[1]; }
-        const ring = s.flow === 2 && s.ring && N === all;
-        for (let i = 0; i < N; i++) { const a = i ? i - 1 : ring ? N - 2 : 0, b = i < N - 1 ? i + 1 : ring ? 1 : N - 1, dx = X[b] - X[a], dy = Y[b] - Y[a], l = Math.hypot(dx, dy) || 1; nx[i] = -dy / l; ny[i] = dx / l; if (p[i].k) { /* reach right into a sharp corner */ const e1 = Math.hypot(X[i] - X[a], Y[i] - Y[a]) || 1, e2 = Math.hypot(X[b] - X[i], Y[b] - Y[i]) || 1, co = ((X[i] - X[a]) * (X[b] - X[i]) + (Y[i] - Y[a]) * (Y[b] - Y[i])) / e1 / e2, m = Math.min(1.6, 1 / Math.sqrt(Math.max(0.1, (1 + co) / 2))); nx[i] *= m; ny[i] *= m; } }
+        const ring = s.flow === 2 && s.ring && N === all, P0 = s.pre && T(s.pre), P1 = s.post && T(s.post);
+        for (let i = 0; i < N; i++) { const a = i ? i - 1 : ring ? N - 2 : 0, b = i < N - 1 ? i + 1 : ring ? 1 : N - 1, dx = (i === N - 1 && P1 ? P1[0] : X[b]) - (!i && P0 ? P0[0] : X[a]), dy = (i === N - 1 && P1 ? P1[1] : Y[b]) - (!i && P0 ? P0[1] : Y[a]), l = Math.hypot(dx, dy) || 1; nx[i] = -dy / l; ny[i] = dx / l; if (p[i].k) { /* reach right into a sharp corner */ const e1 = Math.hypot(X[i] - X[a], Y[i] - Y[a]) || 1, e2 = Math.hypot(X[b] - X[i], Y[b] - Y[i]) || 1, co = ((X[i] - X[a]) * (X[b] - X[i]) + (Y[i] - Y[a]) * (Y[b] - Y[i])) / e1 / e2, m = Math.min(1.6, 1 / Math.sqrt(Math.max(0.1, (1 + co) / 2))); nx[i] *= m; ny[i] *= m; } }
         const col = (al, dl, dh) => i => { const a = alphaOf(p[i]); if (a <= 0) return null; const c = p[i].c; return hsla(dh ? [(c[0] + dh + 360) % 360, c[1], c[2]] : c, al * a, dl); };
         const caps = (w, al, dl) => { if (s.ring) return; [[0, 1, off === 0], [N - 1, N - 2, off + N >= all]].forEach(([e, f, on]) => { if (!on) return; const cc = col(al, dl)(e); if (!cc) return; const d = Math.atan2(Y[f] - Y[e], X[f] - X[e]) + Math.PI / 2; ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X[e], Y[e], w, d, d + Math.PI); ctx.fill(); }); };
         const line = (w, al, dl, step) => { const r = R * w * z / 2; this.strip(ctx, X, Y, nx, ny, N, () => r, col(al, dl), step || 2); caps(r, al, dl); };
@@ -1961,30 +1980,36 @@ const glow = {
     if (this.replay) {
       const el = now - this.replay.begin;
       const rx = this.rc.getContext('2d'); rx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+      const tails = [];
       this.replay.list.forEach(r => {
         if (el < r.start) return; let n = 0; while (n < r.rel.length && r.start + r.rel[n] <= el) n++; n = r.s.fill ? r.rel.length : Math.max(1, n);
+        if (this.weaves(r.s)) {
+          const p = r.s.pts; for (;;) { const j = this.nextCut(p, r.d); if (j <= r.d || j > n - 1) break; this.length(rx, r.s, r.d, j, p.length, () => 1); r.d = j; }
+          if (r.d < n - 1) tails.push([r.s, r.d, n - 1]); return;
+        }
         if (n <= r.d) return;
         const dots = r.s.style === 1 || r.s.style === 2 || r.s.style === 'erase' && r.d === 0, from = dots || r.d === 0 ? r.d : r.d - 1;
-        this.paintStroke(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow, ring: r.s.ring, n: r.s.pts.length, fill: r.s.fill }, () => 1); r.d = n;
+        this.paintOnce(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow, ring: r.s.ring, n: r.s.pts.length, fill: r.s.fill }, () => 1); r.d = n;
       });
-      g.drawImage(this.rc, -OX, -OY, W, H);
+      g.drawImage(this.rc, -OX, -OY, W, H); tails.forEach(([q, i, j]) => this.length(g, q, i, j, q.pts.length, () => 1));
       if (el > this.replay.total + 1200) { this.replay = null; updateAct(); }
       return;
     }
     if (this.fade) { this.strokes.forEach(s => { while (s.pts.length && now - s.pts[0].t > life) s.pts.shift(); }); this.strokes = this.strokes.filter(s => s.pts.length); }
-    if (this.art) g.drawImage(this.art, -OX, -OY, W, H);
     const aOf = this.fade ? (q => 1 - (now - q.t) / life) : (() => 1);
-    // while you are still drawing, the older part of a long line is kept as a picture, so only the newest bit is redrawn each frame
-    const busy = !this.fade && this.strokes.some(q => q.done || q.pts.length > 70 && !q.shape && q.style !== 2);
-    if (!busy) { if (this.liveOn) { this.liveOn = false; this.wipe(this.live); } this.strokes.forEach(q => this.paintStroke(g, q, aOf)); }
-    else {
+    if (this.art && this.strokes.some(q => this.weaves(q))) {
       if (!this.live) this.live = document.createElement('canvas');
-      if (this.live.width !== this.art.width || this.live.height !== this.art.height) { this.live.width = this.art.width; this.live.height = this.art.height; this.strokes.forEach(q => { q.done = 0; }); }
-      this.liveOn = true; const lx = this.live.getContext('2d'); lx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
-      const part = (cx2, q, i, j, n) => { const from = q.style === 1 || !i ? i : i - 1; this.paintStroke(cx2, { pts: q.pts.slice(from, j), style: q.style, sym: q.sym, sz: q.sz, flow: q.flow, off: from, n }, aOf); };
-      this.strokes.forEach(q => { const n = q.pts.length; if (!q.shape && q.style !== 2 && n - (q.done || 0) > 70) { part(lx, q, q.done || 0, n - 30, 1e6); q.done = n - 30; } });
+      const lx = this.live.getContext('2d');
+      if (!this.liveOn || this.live.width !== this.art.width || this.live.height !== this.art.height) {
+        this.live.width = this.art.width; this.live.height = this.art.height; this.strokes.forEach(q => { q.done = 0; }); this.liveOn = true; lx.drawImage(this.art, 0, 0);
+      }
+      lx.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr);
+      // finished lengths go onto the copy once; only the newest end is redrawn each frame
+      this.strokes.forEach(q => { if (!this.weaves(q)) return; const n = q.pts.length; for (;;) { const i = q.done || 0, j = this.nextCut(q.pts, i); if (j <= i || j > n - 13) break; this.length(lx, q, i, j, 1e6, aOf); q.done = j; } });
       g.drawImage(this.live, -OX, -OY, W, H);
-      this.strokes.forEach(q => { if (q.done) part(g, q, q.done, q.pts.length, q.pts.length); else this.paintStroke(g, q, aOf); });
+      this.strokes.forEach(q => { if (!this.weaves(q)) { this.paintStroke(g, q, aOf); return; } const n = q.pts.length; for (let i = q.done || 0; i < n - 1;) { const j = this.nextCut(q.pts, i); this.length(g, q, i, j, n, aOf); i = j; } });
+    } else {
+      this.liveOn = false; if (this.art) g.drawImage(this.art, -OX, -OY, W, H); this.strokes.forEach(q => this.paintStroke(g, q, aOf));
     }
     if (this.eraseAt) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); g.arc(this.eraseAt.x, this.eraseAt.y, R * 0.06 * this.size, 0, TAU); g.stroke(); g.setLineDash([]); }
     if (!this.history.length) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = `700 ${Math.round(R * 0.09)}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('Draw anywhere', C, C); g.textAlign = 'start'; }
