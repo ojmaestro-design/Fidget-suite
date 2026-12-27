@@ -94,6 +94,23 @@ nav{width:100%;max-width:900px;z-index:3}
 .thumb img{width:76px;height:76px;border-radius:12px}
 .thumb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .drow{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+/* turned sideways: tools down the left, fidgets down the right, so the toy gets the height */
+@media (min-aspect-ratio:6/5){
+  body{flex-direction:row;align-items:stretch;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  header{width:auto;flex:0 0 auto;flex-direction:column;justify-content:flex-start;gap:14px}
+  .brand{flex-direction:column;gap:6px}.brand h1{font-size:13px;width:52px;text-align:center;line-height:1.15}.brand p{display:none}
+  .tools{flex-direction:column;gap:8px}.tbtn{width:44px;height:44px;padding:0;border-radius:22px}.tbtn span{display:none!important}
+  main{width:auto;min-width:0;margin:0}
+  nav{width:auto;flex:0 0 auto;display:flex;align-items:center}
+  .dock{flex-direction:column;flex-wrap:nowrap;max-height:100%;overflow-y:auto;justify-content:flex-start}
+  .mb{height:44px}
+}
+@media (min-aspect-ratio:6/5) and (max-height:560px){
+  .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
+  .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
+  .under{margin-top:7px;min-height:34px;flex-wrap:nowrap}.act{padding:0 12px;white-space:nowrap}
+  #designer .card,#slimeMaker .card,#picker .card,#glowSet .card,#tray .card{max-height:88vh}
+}
 </style>
 </head>
 <body>
@@ -128,11 +145,11 @@ nav{width:100%;max-width:900px;z-index:3}
 <div class="sheet" id="info" hidden>
   <div class="card">
     <h2>Fidget Suite</h2>
-    <p class="sub">Ten fidgets in your pocket · prototype by OJ Maestro</p>
+    <p class="sub">Eleven fidgets in your pocket · prototype by OJ Maestro</p>
     <ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror and replay. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror and replay. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles and hoops, and mazes.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat and name. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
       <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
@@ -325,26 +342,34 @@ const PACKS = [
     btn(i) { A.noise({ f: 2400 + i * 350, q: 2.5, dur: 0.03, vol: 0.3 }); A.tone({ type: 'triangle', f: 380 + i * 70, to: 110, dur: 0.045, vol: 0.22 }); },
     up(i) { A.noise({ f: 3400 + i * 200, q: 3, dur: 0.02, vol: 0.15 }); },
     big() { A.tone({ f: 170, to: 55, dur: 0.18, vol: 0.55 }); A.noise({ ft: 'lowpass', f: 900, dur: 0.06, vol: 0.35 }); A.noise({ f: 3000, q: 2, dur: 0.02, vol: 0.25, at: 0.005 }); },
-    slide() { A.noise({ f: 4200, q: 4, dur: 0.012, vol: 0.14 }); } },
+    slide() { A.noise({ f: 4200, q: 4, dur: 0.012, vol: 0.14 }); },
+    cog() { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.16 }); A.tone({ type: 'triangle', f: 900, to: 400, dur: 0.02, vol: 0.05 }); },
+    twang(m) { A.tone({ f: 150, to: 128, dur: 0.5 + m, vol: 0.32 * m, vib: [17, 45] }); A.tone({ type: 'triangle', f: 420, to: 380, dur: 0.3 + m * 0.6, vol: 0.08 * m, vib: [17, 60] }); } },
   { name: 'Toy piano', col: '#facc15',
     note(f, at = 0, v = 0.22) { A.tone({ f, dur: 0.7, vol: v, at }); A.tone({ f: f * 4.02, dur: 0.12, vol: v * 0.25, at }); A.tone({ type: 'triangle', f: f * 2, dur: 0.25, vol: v * 0.2, at }); },
     toggle(on, i) { const b = PENTA[i * 2]; if (on) { this.note(b); this.note(b * 1.5, 0.08); } else { this.note(b * 1.5); this.note(b, 0.08); } },
     btn(i) { this.note(PENTA[(i + 2) % PENTA.length]); },
     up() {},
     big() { [0, 2, 4, 5, 7].forEach((k, j) => this.note(PENTA[k], j * 0.07, 0.18)); },
-    slide(v) { this.note(PENTA[Math.round(v * 7)] * 0.5, 0, 0.16); } },
+    slide(v) { this.note(PENTA[Math.round(v * 7)] * 0.5, 0, 0.16); },
+    cog(k) { const f = PENTA[k < 8 ? k : 15 - k] * 2; A.tone({ f, dur: 0.3, vol: 0.07 }); A.tone({ f: f * 3, dur: 0.06, vol: 0.02 }); },
+    twang(m) { [7, 5, 4, 2, 0].forEach((k, j) => this.note(PENTA[k], j * 0.045, 0.06 + 0.12 * m)); } },
   { name: 'Space', col: '#38bdf8',
     toggle(on) { const a = on ? [880, 1320] : [1320, 660]; A.tone({ type: 'square', f: a[0], dur: 0.07, vol: 0.09, lp: 3000 }); A.tone({ type: 'square', f: a[1], dur: 0.1, vol: 0.09, lp: 3000, at: 0.07 }); },
     btn(i) { const k = [[1800, 180], [2400, 300], [900, 2400], [1200, 90], [600, 1800]][i % 5]; A.tone({ type: 'sawtooth', f: k[0], to: k[1], dur: 0.22, vol: 0.13, lp: 4000 }); },
     up() {},
     big() { A.tone({ type: 'sawtooth', f: 70, to: 1600, dur: 0.7, vol: 0.15, lp: 2500, vib: [9, 40] }); A.noise({ ft: 'lowpass', f: 400, to: 4000, dur: 0.7, vol: 0.12 }); },
-    slide(v) { A.tone({ f: 300 + v * 1400, dur: 0.12, vol: 0.14, vib: [7, 15] }); } },
+    slide(v) { A.tone({ f: 300 + v * 1400, dur: 0.12, vol: 0.14, vib: [7, 15] }); },
+    cog(k) { A.tone({ type: 'square', f: 500 + (k % 4) * 180, dur: 0.03, vol: 0.05, lp: 3000 }); },
+    twang(m) { A.tone({ type: 'sawtooth', f: 900, to: 120, dur: 0.5 + m * 0.6, vol: 0.05 + 0.11 * m, lp: 2600, vib: [22, 120] }); } },
   { name: 'Boing', col: '#4ade80',
     toggle(on) { A.tone({ f: on ? 180 : 420, to: on ? 520 : 140, dur: 0.3, vol: 0.28, vib: [16, on ? 30 : 20] }); },
     btn(i) { const f = [140, 200, 260, 330, 400][i % 5]; A.tone({ f, to: f * 2.2, glide: 0.12, dur: 0.4, vol: 0.28, vib: [18, f * 0.25] }); },
     up() {},
     big() { A.tone({ f: 80, to: 240, glide: 0.25, dur: 0.8, vol: 0.4, vib: [14, 40] }); A.tone({ type: 'triangle', f: 160, to: 480, glide: 0.25, dur: 0.6, vol: 0.12, vib: [14, 60] }); },
-    slide(v) { A.tone({ f: 350 + v * 1300, dur: 0.1, vol: 0.16 }); } },
+    slide(v) { A.tone({ f: 350 + v * 1300, dur: 0.1, vol: 0.16 }); },
+    cog(k) { const f = 240 + (k % 4) * 45; A.tone({ f, to: f * 1.7, glide: 0.04, dur: 0.06, vol: 0.11 }); },
+    twang(m) { A.tone({ f: 110, to: 330, glide: 0.2, dur: 0.7 + m * 0.5, vol: 0.12 + 0.26 * m, vib: [12, 55] }); } },
   { name: 'Drums', col: '#fb923c',
     kick(at = 0) { A.tone({ f: 150, to: 45, glide: 0.12, dur: 0.3, vol: 0.7, at }); },
     snare(at = 0) { A.noise({ f: 1800, q: 0.8, dur: 0.16, vol: 0.4, at }); A.tone({ type: 'triangle', f: 220, to: 160, dur: 0.1, vol: 0.2, at }); },
@@ -355,7 +380,9 @@ const PACKS = [
     btn(i) { [() => this.kick(), () => this.snare(), () => this.clap(), () => this.tom(180), () => this.tom(120)][i % 5](); },
     up() {},
     big() { this.kick(); this.snare(); A.noise({ ft: 'highpass', f: 5000, dur: 1.1, vol: 0.2 }); },
-    slide(v) { this.tom(90 + v * 220); } },
+    slide(v) { this.tom(90 + v * 220); },
+    cog(k) { A.noise({ ft: 'highpass', f: k % 4 ? 8500 : 6500, dur: 0.03, vol: k % 4 ? 0.08 : 0.16 }); },
+    twang(m) { A.tone({ f: 95, to: 62, glide: 0.25, dur: 0.5 + m * 0.5, vol: 0.2 + 0.4 * m }); A.noise({ ft: 'highpass', f: 4500, dur: 0.3 + m * 0.7, vol: 0.05 + 0.12 * m }); } },
   { name: 'Critters', col: '#a78bfa',
     chirp(f, at = 0) { A.tone({ f, to: f * 1.5, glide: 0.05, dur: 0.07, vol: 0.16, at }); },
     toggle(on) { if (on) { this.chirp(2000); this.chirp(2600, 0.08); } else { this.chirp(2600); A.tone({ f: 2400, to: 1500, dur: 0.1, vol: 0.15, at: 0.08 }); } },
@@ -369,7 +396,9 @@ const PACKS = [
     },
     up() {},
     big() { for (let k = 0; k < 7; k++) this.chirp(rand(1600, 3200), k * 0.06 + rand(0, 0.02)); A.tone({ type: 'sawtooth', f: 300, to: 230, dur: 0.16, vol: 0.18, bp: 1100, q: 4, at: 0.45 }); },
-    slide(v) { A.tone({ f: 1200 + v * 1800, to: 1400 + v * 2000, dur: 0.06, vol: 0.12 }); } }
+    slide(v) { A.tone({ f: 1200 + v * 1800, to: 1400 + v * 2000, dur: 0.06, vol: 0.12 }); },
+    cog(k) { A.tone({ f: k % 2 ? 4300 : 4000, dur: 0.025, vol: 0.06, vib: [60, 300] }); },
+    twang(m) { [0, 0.09, 0.18, 0.3].forEach((a, i) => A.tone({ type: 'sawtooth', f: 125 + i * 12, to: 85, dur: 0.08, vol: 0.12 + 0.2 * m, bp: 520, q: 3, at: a })); } }
 ];
 
 /* ================= HAPTICS ================= */
@@ -420,15 +449,19 @@ const board = {
     let bx = -OX, by = -OY, bw = W, bh = H;
     this.compact = shell.classList.contains('watch');
     if (this.compact) { this.initWatch(); return; }
-    const port = bh > bw * 1.05, u = this.u = port ? Math.min(bw, bh * 0.62) : Math.min(bh, bw * 0.62);
+    const port = bh > bw * 1.05, u = this.u = port ? Math.min(bw, bh * 0.62) : Math.min(bh * 0.86, bw * 0.56);
     const X = f => bx + f * bw, Y = f => by + f * bh;
-    const L = port ? {
+    let L, gk = 1;
+    if (port) L = {
       tg: [0.13, 0.87, 0.11], big: [0.5, 0.335], side: [0.16, 0.84], sm: [[0.3, 0.535], [0.5, 0.535], [0.7, 0.535]],
-      gear: [0.24, 0.735], dial: [0.6, 0.735], spring: [0.865, 0.81], sl: [0.1, 0.9, 0.92]
-    } : {
-      tg: [0.07, 0.5, 0.14], big: [0.285, 0.45], side: [0.095, 0.475], sm: [[0.185, 0.73], [0.285, 0.73], [0.385, 0.73]],
-      gear: [0.66, 0.4], dial: [0.875, 0.27], spring: [0.885, 0.79], sl: [0.07, 0.93, 0.915]
+      gear: [0.24, 0.735], dial: [0.79, 0.69], spring: [0.77, 0.815], sl: [0.1, 0.9, 0.92]
     };
+    else {
+      // sideways: buttons on the left half, cogs, dial and spring on the right, slider along the bottom
+      gk = 1.3; const ux = u / bw, uy = u / bh, ty = 0.175 * uy + 6 / bh, sy = 1 - 0.09 * uy - 7 / bh, a = ty + 0.17 * uy, b = sy - 0.1 * uy, bg = a + (b - a) * 0.42, sm = Math.min(b - 0.085 * uy, bg + 0.36 * uy), lc = 0.275, gap = Math.min(0.17, 0.3 * ux);
+      L = { tg: [lc - 0.2, lc + 0.2, ty], big: [lc, bg], side: [lc - 0.185, lc + 0.185], sm: [[lc - gap, sm], [lc, sm + 0.01 * uy], [lc + gap, sm]],
+        gear: [0.53 + 0.2 * ux, 0.44 * b], dial: [1 - 0.17 * ux, 0.25 * b], spring: [1 - 0.2 * ux, 0.8 * b], sl: [0.07, 0.93, sy] };
+    }
     const old = this.toggles, cols = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#a78bfa'];
     this.toggles = cols.map((col, i) => ({ i, x: X(L.tg[0] + (L.tg[1] - L.tg[0]) * i / 4), y: Y(L.tg[2]), w: u * 0.1, h: u * 0.17, on: old[i] ? old[i].on : false, a: old[i] ? old[i].a : 0, col }));
     this.big = { i: 0, x: X(L.big[0]), y: Y(L.big[1]), r: u * 0.13, d: 0, press: false, glow: 0 };
@@ -437,7 +470,7 @@ const board = {
     const v = this.slider ? this.slider.v : 0.5;
     this.slider = { x0: X(L.sl[0]), x1: X(L.sl[1]), y: Y(L.sl[2]), v, step: Math.round(v * 11), h: u * 0.06 };
     // three meshing cogs
-    const m = 2 * u * 0.125 / 16, g1 = { n: 16, rp: 8 * m, x: X(L.gear[0]), y: Y(L.gear[1]), col: '#f59e0b' };
+    const m = 2 * u * 0.125 * gk / 16, g1 = { n: 16, rp: 8 * m, x: X(L.gear[0]), y: Y(L.gear[1]), col: '#f59e0b' };
     const th2 = port ? 0.55 : 0.75, g2 = { n: 10, rp: 5 * m, col: '#38bdf8' };
     g2.x = g1.x + Math.cos(th2) * (g1.rp + g2.rp); g2.y = g1.y + Math.sin(th2) * (g1.rp + g2.rp); g2.th = th2;
     const th3 = port ? -1.0 : -0.9, g3 = { n: 8, rp: 4 * m, col: '#f472b6' };
@@ -445,7 +478,7 @@ const board = {
     this.gears = [g1, g2, g3]; this.gm = m;
     const dv = this.dial ? this.dial.v : 3;
     this.dial = { x: X(L.dial[0]), y: Y(L.dial[1]), r: u * 0.085, v: dv, a: -2.36 + dv / 11 * 4.71 };
-    this.spring = { x: X(L.spring[0]), y: Y(L.spring[1]), len: u * 0.22, ox: 0, oy: 0, vx: 0, vy: 0, held: false };
+    this.spring = { x: X(L.spring[0]), y: Y(L.spring[1]), half: u * 0.15, ox: 0, oy: 0, vx: 0, vy: 0, held: false };
   },
   initWatch() {
     // the original small round layout: 3 switches, big button, 5 buttons, short slider
@@ -464,7 +497,7 @@ const board = {
     const a3 = -a2 * g2.n / g3.n + g3.th * (1 + g2.n / g3.n) + Math.PI / g3.n;
     return [a1, a2, a3];
   },
-  tip() { const s = this.spring; return { x: s.x + s.ox, y: s.y - s.len + s.oy }; },
+  tip() { const s = this.spring; return { x: s.x + s.ox, y: s.y + s.oy }; },
   hit(P) {
     for (const t of this.toggles) if (Math.abs(P.x - t.x) < t.w * 0.85 && Math.abs(P.y - t.y) < t.h * 0.75) return { k: 't', o: t };
     if (Math.hypot(P.x - this.big.x, P.y - this.big.y) < this.big.r * 1.08) return { k: 'big', o: this.big };
@@ -497,7 +530,7 @@ const board = {
     } else if (h.k === 's') this.slideTo(P.x);
     else if (h.k === 'spr') {
       const s = this.spring, lim = this.u * 0.16;
-      s.ox = clamp(P.x - s.x, -lim, lim); s.oy = clamp(P.y - (s.y - s.len), -lim * 0.5, lim * 0.4); s.vx = s.vy = 0;
+      s.ox = clamp(P.x - s.x, -lim * 0.6, lim * 0.6); s.oy = clamp(P.y - s.y, -lim, lim * 0.55); s.vx = s.vy = 0;
     } else if (h.k === 'dial') {
       const d = this.dial, a = Math.atan2(P.y - d.y, P.x - d.x); let da = a - h.last; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; h.last = a;
       d.a = clamp(d.a + da, -2.36, 2.36);
@@ -511,8 +544,8 @@ const board = {
     } else if (h.k === 'free' && !this.compact) {
       // swiping through the spring twangs it
       const tp = this.tip();
-      if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.07 && Math.abs(P.vx) > 2 && performance.now() - (this.lastTw || 0) > 200) {
-        this.lastTw = performance.now(); this.spring.vx += clamp(P.vx, -25, 25) * 0.9; this.twang(Math.min(1, Math.abs(P.vx) / 25));
+      if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.07 && Math.hypot(P.vx, P.vy) > 2 && performance.now() - (this.lastTw || 0) > 200) {
+        this.lastTw = performance.now(); this.spring.vx += clamp(P.vx, -25, 25) * 0.4; this.spring.vy += clamp(P.vy, -25, 25) * 0.9; this.twang(Math.min(1, Math.hypot(P.vx, P.vy) / 25));
       }
     }
   },
@@ -526,8 +559,7 @@ const board = {
   leave() { this.held.clear(); if (this.spring) this.spring.held = false; this.side.concat(this.small, [this.big]).forEach(b => { if (b) b.press = false; }); },
   twang(m) {
     if (m < 0.08) return;
-    A.tone({ f: 150, to: 128, dur: 0.5 + m, vol: 0.32 * m, vib: [17, 45] });
-    A.tone({ type: 'triangle', f: 420, to: 380, dur: 0.3 + m * 0.6, vol: 0.08 * m, vib: [17, 60] });
+    PACKS[this.pack].twang(m);
     buzz(20);
   },
   flip(t) {
@@ -627,7 +659,7 @@ const board = {
     const gHeld = [...this.held.values()].some(h => h.k === 'gear');
     if (!gHeld) { this.ga += this.gv; this.gv *= 0.975; if (Math.abs(this.gv) < 0.0004) this.gv = 0; }
     const tooth = Math.floor(this.ga * this.gears[0].n / TAU);
-    if (tooth !== this.gTooth) { this.gTooth = tooth; const n2 = performance.now(); if (n2 - this.lastTick > 28) { this.lastTick = n2; A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.16 }); A.tone({ type: 'triangle', f: 900, to: 400, dur: 0.02, vol: 0.05 }); buzz(4, false); } }
+    if (tooth !== this.gTooth) { this.gTooth = tooth; const n2 = performance.now(); if (n2 - this.lastTick > 28) { this.lastTick = n2; PACKS[this.pack].cog(((tooth % 16) + 16) % 16); buzz(4, false); } }
     const ang = this.gearAngles();
     this.gears.forEach((q, i) => this.drawGear(q, ang[i]));
     // dial
@@ -645,21 +677,25 @@ const board = {
     g.fillStyle = dg; g.fill();
     g.fillStyle = PACKS[this.pack].col; rr(-d.r * 0.07, -d.r * 0.85, d.r * 0.14, d.r * 0.45, d.r * 0.07); g.fill();
     g.restore();
-    // spring (door-stop twanger)
+    // spring
     const s = this.spring;
     if (!s.held) { s.vx += -s.ox * 0.16; s.vy += -s.oy * 0.16; s.vx *= 0.955; s.vy *= 0.955; s.ox += s.vx; s.oy += s.vy; }
-    g.beginPath(); g.ellipse(s.x, s.y + u * 0.01, u * 0.05, u * 0.018, 0, 0, TAU); g.fillStyle = '#0b0811'; g.fill();
-    const tp = this.tip(), N = 36, cw = u * 0.022;
-    g.lineWidth = Math.max(1.5, u * 0.008); g.strokeStyle = '#d4cfe0'; g.lineCap = 'round'; g.beginPath();
-    for (let k = 0; k <= N; k++) {
-      const t = k / N, bend = t * t, x = s.x + (tp.x - s.x) * bend, y = s.y + (tp.y - s.y) * t;
-      const dxdt = 2 * t * (tp.x - s.x), dydt = tp.y - s.y, dl = Math.hypot(dxdt, dydt) || 1, nx = -dydt / dl, ny = dxdt / dl;
-      const off = (k % 2 ? 1 : -1) * cw * (k === 0 || k === N ? 0 : 1);
-      g.lineTo(x + nx * off, y + ny * off);
-    }
-    g.stroke();
-    g.beginPath(); g.arc(tp.x, tp.y, u * 0.035, 0, TAU); g.fillStyle = PACKS[this.pack].col; g.fill();
-    g.beginPath(); g.arc(tp.x - u * 0.01, tp.y - u * 0.012, u * 0.011, 0, TAU); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill();
+    // a coil strung between two bolts, with a star to grab in the middle
+    const tp = this.tip(), cw = u * 0.024, N = 22;
+    [-1, 1].forEach(sd => {
+      const ex = s.x + sd * s.half;
+      g.lineWidth = Math.max(2, u * 0.0095); g.strokeStyle = '#d4cfe0'; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(ex, s.y);
+      const ddx = tp.x - ex, ddy = tp.y - s.y, dl = Math.hypot(ddx, ddy) || 1, nx = -ddy / dl, ny = ddx / dl;
+      for (let k = 1; k < N; k++) { const t = 0.08 + 0.84 * k / N, off = (k % 2 ? 1 : -1) * cw; g.lineTo(ex + ddx * t + nx * off, s.y + ddy * t + ny * off); }
+      g.lineTo(tp.x, tp.y); g.stroke();
+      g.beginPath(); g.arc(ex, s.y + 2, u * 0.03, 0, TAU); g.fillStyle = 'rgba(0,0,0,.5)'; g.fill();
+      g.beginPath(); g.arc(ex, s.y, u * 0.027, 0, TAU); g.fillStyle = '#8b84a0'; g.fill();
+      g.strokeStyle = '#3a3249'; g.lineWidth = Math.max(1.5, u * 0.007); g.beginPath(); g.moveTo(ex - u * 0.014, s.y - u * 0.009); g.lineTo(ex + u * 0.014, s.y + u * 0.009); g.stroke();
+    });
+    g.save(); g.translate(tp.x, tp.y); g.rotate((s.ox - s.oy) / u * 1.5); g.lineJoin = 'round'; g.beginPath();
+    for (let k = 0; k < 10; k++) { const q = u * (k % 2 ? 0.032 : 0.058), a = k / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath();
+    g.strokeStyle = '#facc15'; g.lineWidth = u * 0.016; g.stroke(); g.fillStyle = '#facc15'; g.fill();
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(-u * 0.012, -u * 0.016, u * 0.01, 0, TAU); g.fill(); g.restore();
     }
     // slider (long)
     const kx = sl.x0 + (sl.x1 - sl.x0) * sl.v, pc = PACKS[this.pack].col;
@@ -1187,14 +1223,21 @@ const pop = {
 };
 
 /* ================= MODE 5: STRUM ================= */
-const NOTES = [293.66, 329.63, 369.99, 440, 493.88, 587.33];
+const STRUM_SETS = [
+  ['Sunny', 293.66, [0, 2, 4, 7, 9, 12]], ['Celtic', 293.66, [0, 2, 3, 5, 7, 10]], ['Kurd', 220, [0, 7, 8, 10, 12, 15]],
+  ['Hijaz', 293.66, [0, 1, 4, 5, 7, 8]], ['Pygmy', 261.63, [0, 2, 3, 7, 10, 12]], ['Blues', 220, [0, 3, 5, 6, 7, 10]],
+  ['Guitar', 82.41, [0, 5, 10, 15, 19, 24]]
+];
 const strum = {
   id: 'strum', name: 'Strum', col: '#38bdf8',
   hint: 'Swipe across the strings, fast or slow',
-  s: [],
+  s: [], set: 0,
+  buttons() { return [{ label: 'Notes: ' + STRUM_SETS[this.set][0] + '  ›', fn: () => openPicker('Choose your notes', STRUM_SETS.map(x => x[0]), () => this.set, i => { this.set = i; this.init(); this.demo(); try { localStorage.setItem('fs-strum', i); } catch (e) {} }) }]; },
+  demo() { this.s.forEach((s, i) => setTimeout(() => { if (cur === this && this.s[i]) { const q = this.s[i]; q.v += 14; q.glow = 1; A.pluck(q.f, 0.45); } }, i * 90)); },
   init() {
-    const n = NOTES.length;
-    this.s = NOTES.map((f, i) => {
+    if (!this.read) { this.read = true; try { const k = +localStorage.getItem('fs-strum'); if (STRUM_SETS[k]) this.set = k; } catch (e) {} }
+    const [, root, semis] = STRUM_SETS[this.set], notes = semis.map(k => root * Math.pow(2, k / 12)), n = notes.length;
+    this.s = notes.map((f, i) => {
       const x = C + ((i - (n - 1) / 2) / ((n - 1) / 2)) * Math.min((S / 2 + OX) * 0.78, R * 1.5);
       return { x, top: -OY + S * 0.07, bot: S + OY - S * 0.07, d: 0, v: 0, py: C, glow: 0, f, hue: 190 + i * 28 };
     });
@@ -1785,12 +1828,12 @@ const MIXINS = [['beads', 'Beads'], ['glitter', 'Glitter'], ['sprinkles', 'Sprin
 const TEXTURES = [['glossy', 'Glossy'], ['fluffy', 'Fluffy'], ['clear', 'Clear'], ['metallic', 'Shimmer']];
 const slime = {
   id: 'slime', name: 'Slime', col: '#e879f9',
-  hint: 'Push, swirl and poke. Make your own slime below.',
+  hint: 'Push, swirl and pull. Use as many fingers as you like.',
   colour: '#e879f9', texture: 'glossy', thick: 1, still: 0, mix: { glitter: true, beads: true, sprinkles: true },
   nx: 0, ny: 0, cell: 30, gx0: 0, gy0: 0, back: 0.003, parts: [], pid: null, lastSq: 0,
   accent() { return this.colour; },
   buttons() { return [{ label: 'Make your slime', fn: () => openSlimeMaker() }, { label: 'Pour in a colour  ›', fn: () => openPour() }, { label: 'Stretch: ' + (this.stretchy ? 'on' : 'off'), fn: () => { this.stretchy = !this.stretchy; } }]; },
-  stretchy: true, strand: null, pull: [], pourCol: '#ef4444',
+  stretchy: true, touch: new Map(), pull: [], pourCol: '#ef4444',
   // Fine layer: how thick the slime is at every spot, plus streaks and poured colour. Everything you see is lit from this one surface.
   makeFine() {
     const cf = this.cf = Math.max(W, H) / (this.fineN || 230), n = this.fw = Math.ceil(W / cf) + 1, m = this.fh = Math.ceil(H / cf) + 1, N = n * m, F = () => new Float32Array(N);
@@ -1809,7 +1852,7 @@ const slime = {
     this.ci = new Int16Array(n); this.cfx = new Float32Array(n); this.cj = new Int16Array(m); this.cfy = new Float32Array(m);
     for (let i = 0; i < n; i++) { const u = clamp((-OX + (i + 0.5) * cf - this.gx0) / this.cell, 0, this.nx - 1.001); this.ci[i] = u | 0; this.cfx[i] = u - (u | 0); }
     for (let j = 0; j < m; j++) { const u = clamp((-OY + (j + 0.5) * cf - this.gy0) / this.cell, 0, this.ny - 1.001); this.cj[j] = u | 0; this.cfy[j] = u - (u | 0); }
-    this.strand = null; this.pull = []; this.lastF = null;
+    this.touch.forEach(t => { t.strand = null; }); this.pull = [];
   },
   fields() { return [this.H, this.N, this.E, this.cr, this.cg, this.cb, this.ca]; },
   pour(hex) {
@@ -1881,13 +1924,13 @@ const slime = {
   },
   raise() {
     this.S.fill(0);
-    const st = this.strand;
-    if (st && st.on) {
+    this.touch.forEach(({ strand: st }) => {
+      if (!st || !st.on) return;
       st.mx += ((st.ax + st.x) / 2 - st.mx) * 0.22; st.my += ((st.ay + st.y) / 2 - st.my) * 0.22;
       const L = Math.hypot(st.x - st.ax, st.y - st.ay), f = clamp(L / st.max, 0, 1);
       this.band(st.ax, st.ay, st.mx, st.my, st.x, st.y, R * (0.2 - f * 0.05), R * (0.1 - f * 0.068), R * (0.12 - f * 0.03), 0.95 - f * 0.25);
       st.webs.forEach(w => { if (f < w.brk) { const g2 = f / w.brk; this.band(st.ax + w.x, st.ay + w.y, (st.ax + w.x + st.x) / 2 * 0.6 + st.mx * 0.4, (st.ay + w.y + st.y) / 2 * 0.6 + st.my * 0.4, st.x, st.y, R * 0.11, R * (0.045 - g2 * 0.026), R * 0.07, 0.6 - g2 * 0.2); } });
-    }
+    });
     // torn ends spring back and sink into the slime
     this.pull = this.pull.filter(p => (p.t -= p.sp) > 0);
     this.pull.forEach(p => { const e = p.t * p.t * (1 + 0.25 * Math.sin(p.t * 14)), x = p.ax + (p.x - p.ax) * e, y = p.ay + (p.y - p.ay) * e; this.band(p.ax, p.ay, (p.ax + x) / 2, (p.ay + y) / 2, x, y, p.w * 2.4, p.w * (1.3 - p.t * 0.6), p.w * 0.6, 0.6 * Math.min(1, p.t * 1.3)); });
@@ -1952,14 +1995,13 @@ const slime = {
     return m;
   },
   down(P) {
-    if (this.pid !== null) return; this.pid = P.id; this.still = 0;
+    this.still = 0;
     const F = this.feel();
     this.forNear(P.x, P.y, R * 0.35, (k, ddx, ddy, d, w) => { const f = w * w * R * 0.05 / (d || 1) * (0.5 + F.flow * 1.3); this.vx[k] += ddx * f; this.vy[k] += ddy * f; });
     this.squish(rand(220, 340) - this.thick * 50); buzz(10);
-    this.lastF = { x: P.x, y: P.y, tx: P.x, ty: P.y };
-    this.strand = this.stretchy ? this.grab(P) : null;
+    this.touch.set(P.id, { x: P.x, y: P.y, tx: P.x, ty: P.y, sp: 0, strand: this.stretchy ? this.stick(P) : null });
   },
-  grab(P) {
+  stick(P) {
     // each pull has a main band and a few thin webs that let go one by one
     const a0 = rand(0, TAU);
     return { ax: P.x, ay: P.y, mx: P.x, my: P.y, x: P.x, y: P.y, on: true, max: R * (0.55 + this.thick * 0.2) * rand(0.9, 1.15), webs: [0, 1, 2, 3].map(i => { const a = a0 + i * TAU / 4 + rand(-0.5, 0.5), r = R * rand(0.13, 0.24); return { x: Math.cos(a) * r, y: Math.sin(a) * r, brk: rand(0.45, 0.95), gone: false }; }) };
@@ -1974,26 +2016,26 @@ const slime = {
     const f = rand(500, 700) - this.thick * 80; A.tone({ f, to: f * 0.4, dur: 0.12, vol: broke ? 0.14 : 0.08 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.06, vol: broke ? 0.12 : 0.06 }); if (broke) buzz(12);
   },
   move(P) {
-    if (P.id !== this.pid) return;
+    const tc = this.touch.get(P.id); if (!tc) return;
     const F = this.feel(); this.still = 0;
     this.forNear(P.x, P.y, R * 0.42, (k, ddx, ddy, d, w) => { w *= w; this.vx[k] += P.vx * w * F.flow * 0.6; this.vy[k] += P.vy * w * F.flow * 0.6; this.dx[k] += P.vx * w * F.grab; this.dy[k] += P.vy * w * F.grab; });
-    if (this.lastF) { this.lastF.tx = P.x; this.lastF.ty = P.y; }
-    const st = this.strand;
+    tc.tx = P.x; tc.ty = P.y;
+    const st = tc.strand;
     if (st && st.on) {
       st.x = P.x; st.y = P.y; const L = Math.hypot(st.x - st.ax, st.y - st.ay);
       st.webs.forEach(w => { if (!w.gone && L / st.max >= w.brk) { w.gone = true; this.pull.push({ ax: st.ax + w.x, ay: st.ay + w.y, x: st.ax + w.x * 0.5 + (P.x - st.ax) * 0.45, y: st.ay + w.y * 0.5 + (P.y - st.ay) * 0.45, t: 1, sp: 0.09, w: R * 0.04 }); const f = rand(420, 760); A.tone({ f, to: f * 1.5, glide: 0.03, dur: 0.05, vol: 0.05 }); } });
-      if (L > st.max) { this.snap(st, true); this.strand = this.grab(P); }
+      if (L > st.max) { this.snap(st, true); tc.strand = this.stick(P); }
     }
-    const sp = Math.hypot(P.vx, P.vy);
-    A.slime(sp, this.thick);
+    const sp = tc.sp = Math.hypot(P.vx, P.vy); let loud = 0; this.touch.forEach(t => { loud = Math.max(loud, t.sp); });
+    A.slime(loud, this.thick);
     // the odd bubble pop, at random moments rather than a steady beat
     if (sp > 4 && Math.random() < 0.012 + sp * 0.0015) { const f = rand(160, 300) - this.thick * 30; A.tone({ f, to: f * rand(2, 3.2), glide: 0.05, dur: 0.09, vol: 0.07 }); if (Math.random() < 0.5) buzz(4, false); }
   },
-  up(P) { if (P.id !== this.pid) return; this.pid = null; this.lastF = null; A.slimeStop(); const st = this.strand; if (st && st.on && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.06) this.snap(st, false); this.strand = null; if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
-  leave() { A.slimeStop(); this.lastF = null; this.strand = null; this.pull = []; },
+  up(P) { const tc = this.touch.get(P.id); if (!tc) return; this.touch.delete(P.id); if (!this.touch.size) A.slimeStop(); const st = tc.strand; if (st && st.on && Math.hypot(st.x - st.ax, st.y - st.ay) > R * 0.06) this.snap(st, false); if (Math.random() < 0.6) { const f = rand(300, 440) - this.thick * 60; A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.08, dur: 0.16, vol: 0.12 }); } },
+  leave() { A.slimeStop(); this.touch.clear(); this.pull = []; },
   step() {
     const n = this.nx, dx = this.dx, dy = this.dy, vx = this.vx, vy = this.vy, F = this.feel(), b = F.back, vm = this.visc();
-    if (this.pid !== null && ++this.still > 4) A.slime(0, this.thick);
+    if (this.touch.size && ++this.still > 4) A.slime(0, this.thick);
     for (let j = 1; j < this.ny - 1; j++) for (let i = 1; i < n - 1; i++) {
       const k = j * n + i, dm = clamp(F.damp - vm[k] * 0.07, 0.6, 0.95);
       const lx = (dx[k - 1] + dx[k + 1] + dx[k - n] + dx[k + n]) * 0.25 - dx[k], ly = (dy[k - 1] + dy[k + 1] + dy[k - n] + dy[k + n]) * 0.25 - dy[k];
@@ -2001,7 +2043,7 @@ const slime = {
     }
     for (let k = 0; k < dx.length; k++) { dx[k] += vx[k]; dy[k] += vy[k]; }
     this.carry();
-    const lf = this.lastF; if (lf) { this.sweep(lf.x, lf.y, lf.tx, lf.ty); lf.x = lf.tx; lf.y = lf.ty; }
+    this.touch.forEach(t => { this.sweep(t.x, t.y, t.tx, t.ty); t.x = t.tx; t.y = t.ty; });
     // slowly level out and heal: runny quickly, thick slowly
     const H2 = this.H, N = this.N, N0 = this.N0, E = this.E, rel = [0.03, 0.013, 0.007][this.thick], ed = [0.95, 0.975, 0.984][this.thick], w = this.fw, len = H2.length;
     for (let k = 0; k < len; k++) { const a = k > 0 ? H2[k - 1] : 1, b = k < len - 1 ? H2[k + 1] : 1, c = k >= w ? H2[k - w] : H2[k], d = k < len - w ? H2[k + w] : H2[k]; H2[k] += ((a + b + c + d) * 0.25 - H2[k]) * 0.12 + (1 - H2[k]) * rel; N[k] += (N0[k] - N[k]) * 0.012; E[k] *= ed; }
@@ -2064,7 +2106,7 @@ const slime = {
     if (tex !== 'fluffy') { const gl = g.createRadialGradient(C - R * 0.6, C - R * 0.8, 0, C - R * 0.6, C - R * 0.8, R * 1.2); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(-OX, -OY, W, H); }
     const t = performance.now() / 1000, home = [0.96, 0.98, 0.988][this.thick];
     this.parts.forEach(p => {
-      const d = this.disp(p.gx, p.gy); p.sx = this.gx0 + p.gx * c + d[0]; p.sy = this.gy0 + p.gy * c + d[1]; if (this.pid === null) { p.ox *= home; p.oy *= home; } const x = p.sx + p.ox, y = p.sy + p.oy, z = R * p.s;
+      const d = this.disp(p.gx, p.gy); p.sx = this.gx0 + p.gx * c + d[0]; p.sy = this.gy0 + p.gy * c + d[1]; if (!this.touch.size) { p.ox *= home; p.oy *= home; } const x = p.sx + p.ox, y = p.sy + p.oy, z = R * p.s;
       if (p.kind === 'beads') {
         const r = z * 0.035, bg2 = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
         bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.3, `hsl(${p.h},85%,65%)`); bg2.addColorStop(1, `hsl(${p.h},80%,30%)`);
@@ -2198,14 +2240,21 @@ const sand = {
 };
 
 /* ================= MODE 10: MARBLES ================= */
+const now2 = () => performance.now();
+const MARBLE_MODES = ['Free roll', 'Playground', 'Maze'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
 const marble = {
   id: 'marble', name: 'Marbles', col: '#34d399',
   hint: 'Drag to roll, or turn tilt on and tip the screen.',
+  play: 0, size: 1, poles: [], hoops: [], hold: new Map(), maze: null, won: 0, bits: [],
   balls: [], tx: 0, ty: 0.15, hasTilt: false, rip: [], pid: null, grab: null,
   buttons() {
-    return [
-      { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } },
-      { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } },
+    const m = this.kind(), add = { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } };
+    const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
+    const own = m === 0 ? [add, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
+      : m === 1 ? [add, { label: this.poles.length >= 7 ? 'Back to three poles' : 'Add a pole', fn: () => { if (this.poles.length >= 7) this.poles.length = 3; else this.poles.push({ x: rand(0.3, 0.7), y: rand(0.3, 0.75), a: rand(-0.5, 0.5), hue: rand(0, 360) }); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); buzz(8); } },
+          { label: this.hoops.length >= 5 ? 'Back to two hoops' : 'Add a hoop', fn: () => { if (this.hoops.length >= 5) this.hoops.length = 2; else this.hoops.push({ x: rand(0.25, 0.75), y: rand(0.3, 0.8), glow: 0, hue: rand(0, 360) }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); buzz(8); } }]
+      : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }];
+    return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
     ].concat(tiltOn ? [{ label: 'Level tilt', fn: () => { levelTilt(); flashMsg('Tilt levelled to how you are holding it.'); buzz(8); } }] : []);
   },
@@ -2216,25 +2265,164 @@ const marble = {
   },
   init() {
     if (!this.balls.length) this.addBall(C, C);
+    if (!this.poles.length) this.setPlay();
+    this.layMaze();
     this.balls.forEach(b => { const r = R * b.k; b.x = clamp(b.x, -OX + r, S + OX - r); b.y = clamp(b.y, -OY + r, S + OY - r); });
   },
+  kind() { return shell.classList.contains('watch') ? 0 : this.play; },
+  start() {
+    this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
+    if (this.play === 1) this.balls.forEach((b, i) => { b.x = C + rand(-0.3, 0.3) * W; b.y = -OY - i * R * 0.2; b.vx = b.vy = 0; });
+    if (this.play === 2) this.newMaze();
+    this.hint = this.say(); hintEl.textContent = this.hint;
+  },
+  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag the end of a pole to angle it. Drag the middle, or a hoop, to move it.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
+  setPlay() {
+    this.poles = [{ x: 0.3, y: 0.24, a: 0.32, hue: 340 }, { x: 0.7, y: 0.48, a: -0.32, hue: 45 }, { x: 0.3, y: 0.7, a: 0.32, hue: 200 }];
+    this.hoops = [{ x: 0.68, y: 0.3, glow: 0, hue: 45 }, { x: 0.68, y: 0.84, glow: 0, hue: 150 }];
+  },
+  leave() { this.hold.clear(); },
+  // where poles and hoops sit on this screen
+  poleAt(p) { const L = Math.min(W * 0.23, S * 0.27), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
+  hoopAt(h) { return { x: -OX + h.x * W, y: -OY + h.y * H, w: R * 0.2 }; },
+  // bounce a marble off a straight bar; gives back how hard it hit
+  bar(b, r, ax, ay, bx, by, half, rest) {
+    const dx = bx - ax, dy = by - ay, u = clamp(((b.x - ax) * dx + (b.y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), nx = b.x - ax - dx * u, ny = b.y - ay - dy * u, d = Math.hypot(nx, ny), m = r + half;
+    if (d >= m || d === 0) return 0;
+    const X = nx / d, Y = ny / d, v = b.vx * X + b.vy * Y; b.x += X * (m - d); b.y += Y * (m - d);
+    if (v < 0) { const e = v < -1.2 ? rest : 0; b.vx -= v * (1 + e) * X; b.vy -= v * (1 + e) * Y; return -v; }
+    return 0;
+  },
+  newMaze() {
+    const n = MAZE_SIZES[this.size][1], land = W > H, k = Math.max(W, H) / Math.min(W, H), lng = Math.max(n, Math.round(n * Math.min(k, 2))), cols = land ? lng : n, rows = land ? n : lng;
+    const seen = new Uint8Array(cols * rows), right = new Uint8Array(cols * rows).fill(1), below = new Uint8Array(cols * rows).fill(1), stack = [0]; seen[0] = 1;
+    while (stack.length) {
+      const c = stack[stack.length - 1], x = c % cols, y = (c / cols) | 0, o = [];
+      if (x > 0 && !seen[c - 1]) o.push(0); if (x < cols - 1 && !seen[c + 1]) o.push(1); if (y > 0 && !seen[c - cols]) o.push(2); if (y < rows - 1 && !seen[c + cols]) o.push(3);
+      if (!o.length) { stack.pop(); continue; }
+      const d = o[Math.floor(Math.random() * o.length)], t = [c - 1, c + 1, c - cols, c + cols][d];
+      if (d === 0) right[t] = 0; else if (d === 1) right[c] = 0; else if (d === 2) below[t] = 0; else below[c] = 0;
+      seen[t] = 1; stack.push(t);
+    }
+    // join neighbouring bits of wall into long smooth ones so the marble never catches on a seam
+    const walls = [[0, 0, cols, 0], [0, rows, cols, rows], [0, 0, 0, rows], [cols, 0, cols, rows]];
+    for (let y = 0; y < rows - 1; y++) for (let x = 0, a = -1; x <= cols; x++) { const w = x < cols && below[y * cols + x]; if (w && a < 0) a = x; if (!w && a >= 0) { walls.push([a, y + 1, x, y + 1]); a = -1; } }
+    for (let x = 0; x < cols - 1; x++) for (let y = 0, a = -1; y <= rows; y++) { const w = y < rows && right[y * cols + x]; if (w && a < 0) a = y; if (!w && a >= 0) { walls.push([x + 1, a, x + 1, y]); a = -1; } }
+    this.maze = { cols, rows, walls, hue: rand(0, 360), ball: { u: 0.5, v: 0.5, x: 0, y: 0, vx: 0, vy: 0, k: 0.1, hue: rand(0, 360), trail: [] }, path: [] };
+    this.won = 0; this.layMaze(true);
+  },
+  // fit the maze to the screen, keeping the marble where it was
+  layMaze(fresh) {
+    const M = this.maze; if (!M) return;
+    if (!fresh && (M.cols > M.rows) !== (W > H) && M.cols !== M.rows) { this.newMaze(); return; }
+    if (!fresh && M.c) { M.ball.u = (M.ball.x - M.x) / M.c; M.ball.v = (M.ball.y - M.y) / M.c; }
+    M.c = Math.min((W - 16) / M.cols, (H - 16) / M.rows); M.x = C - M.cols * M.c / 2; M.y = C - M.rows * M.c / 2; M.r = M.c * 0.27; M.t = M.c * 0.055;
+    M.ball.x = M.x + M.ball.u * M.c; M.ball.y = M.y + M.ball.v * M.c; M.ball.vx = M.ball.vy = 0; M.ball.trail = []; M.ball.k = M.r / R;
+  },
+  tada(x, y) {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { A.tone({ f, dur: 0.6, vol: 0.16, at: i * 0.08 }); A.tone({ f: f * 2, dur: 0.3, vol: 0.05, at: i * 0.08 }); }); buzz(35);
+    this.sparks(x, y, 46, 1.6);
+  },
+  sparks(x, y, n, k) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(1, 5) * k * R / 160; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: rand(0, 360), l: 1, s: rand(2, 4.5) * R / 170 }); } },
+  drawBits() { this.bits = this.bits.filter(b => (b.l -= 0.018) > 0); this.bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.97; b.vy = b.vy * 0.97 + 0.04; g.globalAlpha = b.l; g.fillStyle = `hsl(${b.h | 0},95%,68%)`; g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); }); g.globalAlpha = 1; },
+  star(x, y, r, col) { g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? r * 0.48 : r, a = k / 10 * TAU - Math.PI / 2; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = col; g.fill(); },
+  drawMaze() {
+    if (!this.maze) this.newMaze();
+    const M = this.maze, b = M.ball, r = M.r, now = performance.now(), gx = M.x + (M.cols - 0.5) * M.c, gy = M.y + (M.rows - 0.5) * M.c;
+    if (!this.won) {
+      let ax = this.hasTilt ? this.tx * M.c * 0.011 : 0, ay = this.hasTilt ? this.ty * M.c * 0.011 : 0;
+      const P = this.pid !== null && ptrs.get(this.pid);
+      if (P) { const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / (M.c * 0.8)) * M.c * 0.012; ax += dx / d * f; ay += dy / d * f; }
+      b.vx = (b.vx + ax) * 0.95; b.vy = (b.vy + ay) * 0.95;
+      const sp = Math.hypot(b.vx, b.vy), cap = r * 1.6; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      let imp = 0; for (let s = 0; s < 4; s++) { b.x += b.vx / 4; b.y += b.vy / 4; M.walls.forEach(w => { imp = Math.max(imp, this.bar(b, r, M.x + w[0] * M.c, M.y + w[1] * M.c, M.x + w[2] * M.c, M.y + w[3] * M.c, M.t, 0.35)); }); }
+      if (imp > M.c * 0.02) { const v = clamp(imp / M.c * 1.6, 0.05, 0.2); A.tone({ type: 'triangle', f: rand(300, 380), to: 180, dur: 0.06, vol: v }); A.noise({ f: 2200, q: 2, dur: 0.012, vol: v * 0.7 }); buzz(6, false); }
+      const L = M.path[M.path.length - 1]; if (!L || Math.hypot(L[0] * M.c + M.x - b.x, L[1] * M.c + M.y - b.y) > M.c * 0.12) { M.path.push([(b.x - M.x) / M.c, (b.y - M.y) / M.c]); if (M.path.length > 900) M.path.shift(); }
+      if (Math.hypot(b.x - gx, b.y - gy) < M.c * 0.3) { this.won = now; this.tada(gx, gy); hintEl.textContent = 'You did it! Here comes another one.'; }
+    } else { b.x += (gx - b.x) * 0.2; b.y += (gy - b.y) * 0.2; if (now - this.won > 1900) { hintEl.textContent = this.hint; this.newMaze(); return this.drawMaze(); } }
+    radialBg(`hsl(${M.hue},38%,17%)`, `hsl(${M.hue},45%,6%)`);
+    // a soft glowing trail shows where you have already been
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = `hsla(${b.hue},90%,65%,.22)`; g.lineWidth = r * 0.8; g.beginPath(); M.path.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](M.x + p[0] * M.c, M.y + p[1] * M.c)); g.stroke();
+    const pu = 1 + Math.sin(now / 300) * 0.09; g.shadowColor = '#facc15'; g.shadowBlur = 20; this.star(gx, gy, M.c * 0.3 * pu, '#facc15'); g.shadowBlur = 0;
+    const path = () => { g.beginPath(); M.walls.forEach(w => { g.moveTo(M.x + w[0] * M.c, M.y + w[1] * M.c); g.lineTo(M.x + w[2] * M.c, M.y + w[3] * M.c); }); };
+    g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = M.t * 2; g.save(); g.translate(0, M.t * 0.9); path(); g.stroke(); g.restore();
+    g.strokeStyle = `hsl(${M.hue},70%,66%)`; path(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = M.t * 0.5; g.save(); g.translate(0, -M.t * 0.4); path(); g.stroke(); g.restore();
+    this.paintBalls([b]); this.drawBits();
+  },
+  // playground: marbles fall, roll down the poles, go through the hoops and come round again
+  stepPlay() {
+    const bs = this.balls, P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
+    bs.forEach(b => {
+      const r = R * b.k * 0.8;
+      b.vx += (this.hasTilt ? this.tx * gr * 1.4 : 0) ; b.vy += gr + (this.hasTilt ? Math.max(-0.6, this.ty) * gr : 0); b.vx *= 0.997; b.vy *= 0.997;
+      const sp = Math.hypot(b.vx, b.vy), cap = r * 1.8; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      for (let s = 0; s < 4; s++) {
+        const oy = b.y; b.x += b.vx / 4; b.y += b.vy / 4;
+        P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, 0.35); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
+        Q.forEach((q, i) => {
+          [-1, 1].forEach(sd => { if (this.bar(b, r, q.x + sd * q.w, q.y, q.x + sd * q.w + 0.01, q.y, R * 0.02, 0.4) > R * 0.007) A.tone({ f: 1500, dur: 0.05, vol: 0.06 }); });
+          if (Math.abs(b.x - q.x) < q.w && (oy - q.y) * (b.y - q.y) <= 0 && oy !== b.y && now2() - (b.last || 0) > 220) {
+            b.last = now2(); const h = this.hoops[i]; h.glow = 1; const f = [659.25, 783.99, 987.77, 1174.66, 1318.5][i % 5]; A.tone({ f, dur: 0.7, vol: 0.16 }); A.tone({ f: f * 1.5, dur: 0.7, vol: 0.12, at: 0.08 }); buzz(16); this.sparks(q.x, q.y, 10, 0.8);
+          }
+        });
+      }
+      if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.6; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.6; }
+      if (b.y > S + OY + r) { b.y = -OY - r; b.vy = R * 0.004; b.vx *= 0.3; b.x = clamp(-OX + (0.15 + Math.random() * 0.7) * W, x0 + r, x1 - r); b.trail = []; }
+    });
+  },
+  drawPoles() {
+    this.poles.forEach(p => {
+      const q = this.poleAt(p), w = R * 0.07; p.lit = Math.max(0, (p.lit || 0) - 0.04); g.lineCap = 'round';
+      g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = w; g.beginPath(); g.moveTo(q.ax, q.ay + w * 0.35); g.lineTo(q.bx, q.by + w * 0.35); g.stroke();
+      g.strokeStyle = `hsl(${p.hue},80%,${58 + p.lit * 20}%)`; g.shadowColor = g.strokeStyle; g.shadowBlur = p.lit * 20; g.beginPath(); g.moveTo(q.ax, q.ay); g.lineTo(q.bx, q.by); g.stroke(); g.shadowBlur = 0;
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = w * 0.2; g.beginPath(); g.moveTo(q.ax, q.ay - w * 0.22); g.lineTo(q.bx, q.by - w * 0.22); g.stroke();
+      [[q.ax, q.ay], [q.bx, q.by]].forEach(e => { g.beginPath(); g.arc(e[0], e[1], w * 0.62, 0, TAU); g.fillStyle = '#f5f3ff'; g.fill(); g.beginPath(); g.arc(e[0], e[1], w * 0.28, 0, TAU); g.fillStyle = `hsl(${p.hue},70%,45%)`; g.fill(); });
+    });
+  },
+  drawHoops(front) {
+    this.hoops.forEach(h => {
+      const q = this.hoopAt(h), a = front ? 0 : Math.PI; if (front) h.glow = Math.max(0, h.glow - 0.025);
+      g.lineCap = 'butt'; g.shadowColor = `hsl(${h.hue},95%,65%)`; g.shadowBlur = h.glow * 26; g.strokeStyle = `hsl(${h.hue},90%,${(front ? 62 : 40) + h.glow * 20}%)`; g.lineWidth = R * 0.036; g.beginPath(); g.ellipse(q.x, q.y, q.w, q.w * 0.32, 0, a, a + Math.PI); g.stroke(); g.shadowBlur = 0;
+      if (front) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = R * 0.009; g.beginPath(); g.ellipse(q.x, q.y - R * 0.008, q.w, q.w * 0.32, 0, 0.3, 1.7); g.stroke(); }
+    });
+  },
   down(P) {
+    const kd = this.kind();
+    if (kd === 2) { if (this.pid === null) this.pid = P.id; return; }
+    if (kd === 1) {
+      const tol = Math.max(26, R * 0.12); let best = null, bd = tol;
+      this.poles.forEach(p => { const q = this.poleAt(p); [[q.ax, q.ay, Math.PI], [q.bx, q.by, 0]].forEach(e => { const d = Math.hypot(P.x - e[0], P.y - e[1]); if (d < bd) { bd = d; best = { o: p, turn: true, off: e[2] }; } }); });
+      this.hoops.forEach(h => { const q = this.hoopAt(h), d = Math.hypot(Math.max(0, Math.abs(P.x - q.x) - q.w), P.y - q.y); if (d < bd) { bd = d; best = { o: h, dx: q.x - P.x, dy: q.y - P.y }; } });
+      if (!best) this.poles.forEach(p => { const q = this.poleAt(p), t = clamp(((P.x - q.ax) * (q.bx - q.ax) + (P.y - q.ay) * (q.by - q.ay)) / (4 * q.L * q.L), 0, 1), d = Math.hypot(P.x - q.ax - (q.bx - q.ax) * t, P.y - q.ay - (q.by - q.ay) * t); if (d < bd) { bd = d; best = { o: p, dx: q.x - P.x, dy: q.y - P.y }; } });
+      if (best) { this.hold.set(P.id, best); buzz(8, false); return; }
+    }
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
     let best = this.balls[0], bd = Infinity; this.balls.forEach(b => { const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
     this.grab = best;
     const dx = P.x - best.x, dy = P.y - best.y, d = Math.hypot(dx, dy) || 1;
     best.vx += dx / d * 4.5; best.vy += dy / d * 4.5; this.rip.push({ x: P.x, y: P.y, r: 4, a: 0.7, h: best.hue }); buzz(8, false);
   },
-  move(P) { if (P.id !== this.pid || !this.grab) return; this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
-  up(P) { if (P.id === this.pid) { this.pid = null; this.grab = null; } },
+  move(P) {
+    const h = this.hold.get(P.id);
+    if (h) {
+      const o = h.o;
+      if (h.turn) { const q = this.poleAt(o), was = Math.round(o.a * 8); o.a = Math.atan2(P.y - q.y, P.x - q.x) + h.off; if (Math.round(o.a * 8) !== was) { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.12 }); buzz(4, false); } }
+      else { o.x = clamp((P.x + h.dx + OX) / W, 0.05, 0.95); o.y = clamp((P.y + h.dy + OY) / H, 0.05, 0.95); }
+      return;
+    }
+    if (P.id !== this.pid || !this.grab) return; this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
+  up(P) { this.hold.delete(P.id); if (P.id === this.pid) { this.pid = null; this.grab = null; } },
   chime(imp, frac) {
     const sc = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
     const f = sc[Math.abs(Math.floor(frac * sc.length)) % sc.length], v = clamp(imp / 22, 0.04, 0.26);
     A.tone({ f, dur: 0.45, vol: v }); A.tone({ f: f * 3.98, dur: 0.08, vol: v * 0.3 });
   },
   draw() {
-    const bs = this.balls;
-    bs.forEach(b => {
+    const kd = this.kind(); if (kd === 2) return this.drawMaze();
+    const bs = this.balls, sz = kd === 1 ? 0.8 : 1;
+    if (kd === 1) this.stepPlay();
+    else bs.forEach(b => {
       const r = R * b.k;
       b.vx += this.tx * 0.45; b.vy += this.ty * 0.45; b.vx *= 0.988; b.vy *= 0.988; b.x += b.vx; b.y += b.vy;
       const x0 = -OX + r, x1 = S + OX - r, y0 = -OY + r, y1 = S + OY - r;
@@ -2246,7 +2434,7 @@ const marble = {
     });
     // marbles click off each other
     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
-      const a = bs[i], b = bs[j], ra = R * a.k, rb = R * b.k, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      const a = bs[i], b = bs[j], ra = R * a.k * sz, rb = R * b.k * sz, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < ra + rb) {
         const nx = dx / d, ny = dy / d, ov = (ra + rb - d) / 2;
         a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
@@ -2264,15 +2452,19 @@ const marble = {
       if (p.a <= 0) { this.rip.splice(i, 1); continue; }
       g.strokeStyle = `hsla(${p.h},90%,70%,${p.a})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke();
     }
+    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.paintBalls(bs, sz); this.drawHoops(true); this.drawBits(); }
+    else this.paintBalls(bs);
+  },
+  paintBalls(bs, sz = 1) {
     g.globalCompositeOperation = 'lighter';
     bs.forEach(b => {
       b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 18) b.trail.shift();
-      const r = R * b.k;
+      const r = R * b.k * sz;
       b.trail.forEach((p, i) => { const k = (i + 1) / b.trail.length; g.fillStyle = `hsla(${b.hue},90%,55%,${k * 0.18})`; g.beginPath(); g.arc(p.x, p.y, r * k * 0.9, 0, TAU); g.fill(); });
     });
     g.globalCompositeOperation = 'source-over';
     bs.forEach(b => {
-      const r = R * b.k;
+      const r = R * b.k * sz;
       g.shadowColor = `hsl(${b.hue},90%,60%)`; g.shadowBlur = 16;
       const gr = g.createRadialGradient(b.x - r * 0.35, b.y - r * 0.35, 2, b.x, b.y, r);
       gr.addColorStop(0, `hsl(${b.hue},90%,92%)`); gr.addColorStop(0.45, `hsl(${b.hue},80%,58%)`); gr.addColorStop(1, `hsl(${b.hue},80%,24%)`);
@@ -2285,7 +2477,7 @@ const marble = {
 /* ================= WIRING ================= */
 const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble];
 let cur = board;
-window.__fs = { board, glow, slime, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { board, glow, slime, marble, strum, get OX() { return OX; }, get OY() { return OY; } };
 
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -2347,7 +2539,7 @@ function setMode(m) {
   cur.leave && cur.leave();
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
   ptrs.clear(); A.sandStop(); A.slimeStop();
-  cur = m; hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
+  cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
   gbar.hidden = m !== glow; if (m === glow) { buildGbar(); placeGbar(); }
   if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
@@ -2403,7 +2595,7 @@ bWatch.addEventListener('click', () => {
   dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
   if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
   gbar.hidden = cur !== glow;
-  board.init();
+  board.init(); updateAct();
 });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
