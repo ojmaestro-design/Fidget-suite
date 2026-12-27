@@ -84,6 +84,7 @@ nav{width:100%;max-width:900px;z-index:3}
 #tray{background:none}
 #tray .sw,#tray .swc{width:48px;height:48px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts[hidden]{display:none}
 .opt{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f5f3ff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent)}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
@@ -3031,7 +3032,7 @@ pip.load();
 // generic picker sheet (spinners, popper layouts)
 const picker = $('#picker');
 function openPicker(title, names, current, onPick, thumbs) {
-  $('#pkTitle').textContent = title; $('#pkMore').hidden = title !== 'Drop in a shape';
+  $('#pkTitle').textContent = title; $('#pkMore').innerHTML = ''; $('#pkMore').hidden = cur !== glow || title !== 'Drop in a shape';
   if (!$('#pkMore').hidden) optRow($('#pkMore'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, () => openPicker(title, names, current, onPick, thumbs));
   const el = $('#pkOpts');
   if (thumbs) {
