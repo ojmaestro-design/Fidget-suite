@@ -15,7 +15,7 @@
 
 <style>
 :root{--acc:#fb7185;--bg:#100c17}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+*{touch-action:manipulation;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:var(--bg);color:#f5f3ff;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3}
@@ -151,7 +151,7 @@ nav{width:100%;max-width:900px;z-index:3}
     <ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror, replay, shapes to drop in, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles and hoops, and mazes.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs. <b>Glow</b> draws with light: quick colours, five line styles, eraser, undo, mirror, replay, shapes to drop in, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Slime</b> lets you make your own and pull it with several fingers. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground with poles, hoops and xylophone bars you can tune, and mazes.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
       <li><b>On iPhone:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. <b>Level tilt</b> resets it to how you are holding it.</li>
@@ -2448,18 +2448,19 @@ const sand = {
 
 /* ================= MODE 10: MARBLES ================= */
 const now2 = () => performance.now();
+const BAR_NOTES = [['C', 523.25], ['D', 587.33], ['E', 659.25], ['F', 698.46], ['G', 783.99], ['A', 880], ['B', 987.77], ['C', 1046.5]], BAR_HUES = [0, 28, 50, 105, 165, 205, 265, 320];
+const PLAY_ADD = ['Xylophone bar', 'Pole', 'Hoop', 'Dropper on or off', 'Xylophone steps', 'Start again'];
 const MARBLE_MODES = ['Free roll', 'Playground', 'Maze'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
 const marble = {
   id: 'marble', name: 'Marbles', col: '#34d399',
   hint: 'Drag to roll, or turn tilt on and tip the screen.',
-  play: 0, size: 1, poles: [], hoops: [], hold: new Map(), maze: null, won: 0, bits: [],
+  play: 0, size: 1, poles: [], hoops: [], bars: [], drop: null, hold: new Map(), maze: null, won: 0, bits: [],
   balls: [], tx: 0, ty: 0.15, hasTilt: false, rip: [], pid: null, grab: null,
   buttons() {
     const m = this.kind(), add = { label: this.balls.length >= 10 ? 'Back to one marble' : 'Add a marble (' + this.balls.length + ')', fn: () => { if (this.balls.length >= 10) this.balls = this.balls.slice(0, 1); else this.addBall(); buzz(10); } };
     const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
     const own = m === 0 ? [add, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
-      : m === 1 ? [add, { label: this.poles.length >= 7 ? 'Back to three poles' : 'Add a pole', fn: () => { if (this.poles.length >= 7) this.poles.length = 3; else this.poles.push({ x: rand(0.3, 0.7), y: rand(0.3, 0.75), a: rand(-0.5, 0.5), hue: rand(0, 360) }); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); buzz(8); } },
-          { label: this.hoops.length >= 5 ? 'Back to two hoops' : 'Add a hoop', fn: () => { if (this.hoops.length >= 5) this.hoops.length = 2; else this.hoops.push({ x: rand(0.25, 0.75), y: rand(0.3, 0.8), glow: 0, hue: rand(0, 360) }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); buzz(8); } }]
+      : m === 1 ? [add, { label: 'Add something  ›', fn: () => openPicker('Add to the playground', PLAY_ADD, () => -1, i => { this.addThing(i); setTimeout(closePicker, 0); }) }]
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }];
     return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
@@ -2472,23 +2473,58 @@ const marble = {
   },
   init() {
     if (!this.balls.length) this.addBall(C, C);
-    if (!this.poles.length) this.setPlay();
+    if (!this.laid) { this.laid = true; this.loadPlay(); }
     this.layMaze();
     this.balls.forEach(b => { const r = R * b.k; b.x = clamp(b.x, -OX + r, S + OX - r); b.y = clamp(b.y, -OY + r, S + OY - r); });
   },
   kind() { return shell.classList.contains('watch') ? 0 : this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
-    if (this.play === 1) this.balls.forEach((b, i) => { b.x = C + rand(-0.3, 0.3) * W; b.y = -OY - i * R * 0.2; b.vx = b.vy = 0; });
+    if (this.play === 1) { this.balls.forEach(b => { b.y = C; }); this.balls.forEach((b, i) => { this.refill(b); if (this.drop == null) b.y -= i * R * 0.2; }); }
     if (this.play === 2) this.newMaze();
     this.hint = this.say(); hintEl.textContent = this.hint;
   },
-  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag the end of a pole to angle it. Drag the middle, or a hoop, to move it.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
+  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Drag things to move them, or drag an end to angle it. Tap a xylophone bar to change its note.', 'Drag anywhere to pull the marble along, or use tilt. Reach the star.'][this.play]; },
   setPlay() {
     this.poles = [{ x: 0.3, y: 0.24, a: 0.32, hue: 340 }, { x: 0.7, y: 0.48, a: -0.32, hue: 45 }, { x: 0.3, y: 0.7, a: 0.32, hue: 200 }];
     this.hoops = [{ x: 0.68, y: 0.3, glow: 0, hue: 45 }, { x: 0.68, y: 0.84, glow: 0, hue: 150 }];
   },
   leave() { this.hold.clear(); },
+  savePlay() { try { localStorage.setItem('fs-playground', JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), drop: this.drop })); } catch (e) {} },
+  loadPlay() {
+    try {
+      const d = JSON.parse(localStorage.getItem('fs-playground') || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max);
+      if (d) { this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; return; }
+    } catch (e) {}
+    this.setPlay();
+  },
+  // find a roomy spot for something new
+  gap() {
+    let best = null, bd = -1; const pts = []; this.poles.forEach(p => { const q = this.poleAt(p); for (let k = 0; k <= 4; k++) pts.push([q.ax + (q.bx - q.ax) * k / 4, q.ay + (q.by - q.ay) * k / 4]); });
+    this.hoops.forEach(h => { const q = this.hoopAt(h); [-1, 0, 1].forEach(k => pts.push([q.x + k * q.w, q.y])); }); this.bars.forEach(p => { const q = this.barAt(p); pts.push([q.ax, q.ay], [q.bx, q.by]); });
+    for (let k = 0; k < 80; k++) { const x = rand(0.14, 0.86), y = rand(0.18, 0.86), X = -OX + x * W, Y = -OY + y * H, d = Math.min(1e5, ...pts.map(q => Math.hypot(q[0] - X, (q[1] - Y) * 1.3))); if (d > bd) { bd = d; best = { x, y }; } } return best;
+  },
+  addThing(i) {
+    const full = t => flashMsg('That is plenty of ' + t + '! Drag one to the bin to make room.'), at = this.gap();
+    if (i === 0) { if (this.bars.length >= 14) return full('bars'); const n = this.bars.length % 8; this.bars.push({ ...at, a: at.x < 0.5 ? 0.22 : -0.22, n, lit: 1 }); this.ding(n, 0.2); }
+    if (i === 1) { if (this.poles.length >= 7) return full('poles'); this.poles.push({ ...at, a: at.x < 0.5 ? 0.3 : -0.3, hue: rand(0, 360) }); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
+    if (i === 2) { if (this.hoops.length >= 5) return full('hoops'); this.hoops.push({ ...at, glow: 0, hue: rand(0, 360) }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
+    if (i === 3) { this.drop = this.drop == null ? 0.5 : null; flashMsg(this.drop == null ? 'Marbles fall anywhere again.' : 'Marbles now fall from the dropper. Slide it along the top.'); A.tone({ f: 400, to: 700, dur: 0.1, vol: 0.12 }); }
+    if (i === 4) { this.poles = []; this.hoops = []; this.bars = BAR_NOTES.map((_, n) => ({ x: 0.09 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.08; this.balls = this.balls.slice(0, 1); this.balls.forEach(b => this.refill(b)); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
+    if (i === 5) { this.bars = []; this.drop = null; this.setPlay(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); }
+    this.savePlay(); buzz(10);
+  },
+  // a wooden xylophone note
+  ding(n, v) { const f = BAR_NOTES[n][1]; A.tone({ f, dur: 0.55, vol: v }); A.tone({ f: f * 3.95, dur: 0.09, vol: v * 0.35 }); A.noise({ f: 2600, q: 2, dur: 0.012, vol: v * 0.5 }); },
+  barAt(p) { const L = Math.min(W * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
+  bin() { return { x: S + OX - R * 0.17, y: S + OY - R * 0.17, r: R * 0.13 }; },
+  // send a marble back to the top
+  refill(b) {
+    const r = R * b.k * 0.8; b.trail = []; b.idle = 0; b.vy = R * 0.004; b.vx = 0;
+    if (this.drop == null) { b.x = clamp(-OX + (0.15 + Math.random() * 0.7) * W, -OX + r, S + OX - r); b.y = -OY - r; return; }
+    // out of the dropper one at a time, always from the same spot, so a run repeats its tune
+    let y = -OY - r; this.balls.forEach(o => { if (o !== b && o.y < -OY + R * 0.3) y = Math.min(y, o.y - R * 0.45); }); b.x = -OX + this.drop * W; b.y = y;
+  },
   // where poles and hoops sit on this screen
   poleAt(p) { const L = Math.min(W * 0.23, S * 0.27), x = -OX + p.x * W, y = -OY + p.y * H, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
   hoopAt(h) { return { x: -OX + h.x * W, y: -OY + h.y * H, w: R * 0.2 }; },
@@ -2559,7 +2595,7 @@ const marble = {
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
   stepPlay() {
-    const bs = this.balls, P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
+    const bs = this.balls, P = this.poles.map(p => this.poleAt(p)), Q = this.hoops.map(h => this.hoopAt(h)), B = this.bars.map(p => this.barAt(p)), half = R * 0.035, gr = R * 0.0011, x0 = -OX, x1 = S + OX;
     bs.forEach(b => {
       const r = R * b.k * 0.8;
       b.vx += (this.hasTilt ? this.tx * gr * 1.4 : 0) ; b.vy += gr + (this.hasTilt ? Math.max(-0.6, this.ty) * gr : 0); b.vx *= 0.997; b.vy *= 0.997;
@@ -2567,6 +2603,10 @@ const marble = {
       for (let s = 0; s < 4; s++) {
         const oy = b.y; b.x += b.vx / 4; b.y += b.vy / 4;
         P.forEach((p, i) => { const imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, half, 0.35); if (imp > R * 0.007) { this.chime(imp * 160 / R * 1.4, (i * 0.31) % 1); buzz(6, false); this.poles[i].lit = 1; } });
+        B.forEach((p, i) => {
+          const o = this.bars[i], imp = this.bar(b, r, p.ax, p.ay, p.bx, p.by, R * 0.034, 0.1);
+          if (imp > R * 0.0045 && now2() - (o.at || 0) > 280) { o.at = now2(); o.lit = 1; this.ding(o.n, clamp(imp / R * 9, 0.08, 0.3)); buzz(6, false); }
+        });
         Q.forEach((q, i) => {
           [-1, 1].forEach(sd => { if (this.bar(b, r, q.x + sd * q.w, q.y, q.x + sd * q.w + 0.01, q.y, R * 0.02, 0.4) > R * 0.007) A.tone({ f: 1500, dur: 0.05, vol: 0.06 }); });
           if (Math.abs(b.x - q.x) < q.w && (oy - q.y) * (b.y - q.y) <= 0 && oy !== b.y && now2() - (b.last || 0) > 220) {
@@ -2575,7 +2615,10 @@ const marble = {
         });
       }
       if (b.x < x0 + r) { b.x = x0 + r; b.vx = Math.abs(b.vx) * 0.6; } else if (b.x > x1 - r) { b.x = x1 - r; b.vx = -Math.abs(b.vx) * 0.6; }
-      if (b.y > S + OY + r) { b.y = -OY - r; b.vy = R * 0.004; b.vx *= 0.3; b.x = clamp(-OX + (0.15 + Math.random() * 0.7) * W, x0 + r, x1 - r); b.trail = []; }
+      if (b.y > S + OY + r) this.refill(b);
+      // resting on something flat? give it a nudge, and if it is truly wedged, send it round again
+      b.idle = Math.hypot(b.vx, b.vy) < R * 0.003 && b.y > -OY ? (b.idle || 0) + 1 : Math.max(0, (b.idle || 0) - 2);
+      if (b.idle > 420) this.refill(b); else if (b.idle > 90 && b.idle % 30 === 0) b.vx += (b.x < C ? 1 : -1) * R * 0.006;
     });
   },
   drawPoles() {
@@ -2586,6 +2629,24 @@ const marble = {
       g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = w * 0.2; g.beginPath(); g.moveTo(q.ax, q.ay - w * 0.22); g.lineTo(q.bx, q.by - w * 0.22); g.stroke();
       [[q.ax, q.ay], [q.bx, q.by]].forEach(e => { g.beginPath(); g.arc(e[0], e[1], w * 0.62, 0, TAU); g.fillStyle = '#f5f3ff'; g.fill(); g.beginPath(); g.arc(e[0], e[1], w * 0.28, 0, TAU); g.fillStyle = `hsl(${p.hue},70%,45%)`; g.fill(); });
     });
+  },
+  drawBars() {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    this.bars.forEach(o => {
+      const q = this.barAt(o), w = R * 0.085, h = BAR_HUES[o.n]; o.lit = Math.max(0, (o.lit || 0) - 0.035);
+      g.save(); g.translate(q.x, q.y); g.rotate(o.a); const L = q.L + w * 0.3;
+      rr(-L, -w / 2 + w * 0.3, L * 2, w, w * 0.28); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill();
+      g.shadowColor = `hsl(${h},95%,62%)`; g.shadowBlur = o.lit * 28; rr(-L, -w / 2, L * 2, w, w * 0.28); g.fillStyle = `hsl(${h},82%,${52 + o.lit * 25}%)`; g.fill(); g.shadowBlur = 0;
+      rr(-L + w * 0.12, -w * 0.42, L * 2 - w * 0.24, w * 0.24, w * 0.12); g.fillStyle = 'rgba(255,255,255,.4)'; g.fill();
+      g.fillStyle = 'rgba(20,10,30,.85)'; g.font = `800 ${Math.round(w * 0.85)}px ui-rounded, system-ui, sans-serif`; g.fillText(BAR_NOTES[o.n][0], 0, w * 0.07); g.restore();
+    });
+    if (this.drop != null) {
+      const x = -OX + this.drop * W, y = -OY, w = R * 0.15; g.beginPath(); g.moveTo(x - w * 1.25, y); g.lineTo(x - w * 0.8, y + w * 0.75); g.lineTo(x + w * 0.8, y + w * 0.75); g.lineTo(x + w * 1.25, y); g.closePath();
+      g.fillStyle = 'rgba(203,213,225,.28)'; g.fill(); g.strokeStyle = '#cbd5e1'; g.lineWidth = R * 0.014; g.stroke(); g.fillStyle = '#e2e8f0'; g.font = `800 ${Math.round(w * 0.6)}px system-ui,sans-serif`; g.fillText('↔', x, y + w * 0.4);
+    }
+    const mv = [...this.hold.values()].find(h => !h.turn && !h.drop && h.moved);
+    if (mv) { const n = this.bin(), hot = mv.bin; g.beginPath(); g.arc(n.x, n.y, n.r * (hot ? 1.2 : 1), 0, TAU); g.fillStyle = hot ? '#f43f5e' : 'rgba(244,63,94,.35)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = R * 0.013; g.lineCap = 'round'; const k = n.r * 0.42; g.beginPath(); g.moveTo(n.x - k, n.y - k * 0.7); g.lineTo(n.x + k, n.y - k * 0.7); g.moveTo(n.x - k * 0.75, n.y - k * 0.7); g.lineTo(n.x - k * 0.6, n.y + k); g.lineTo(n.x + k * 0.6, n.y + k); g.lineTo(n.x + k * 0.75, n.y - k * 0.7); g.moveTo(n.x - k * 0.3, n.y - k); g.lineTo(n.x + k * 0.3, n.y - k); g.stroke(); }
+    g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   },
   drawHoops(front) {
     this.hoops.forEach(h => {
@@ -2599,10 +2660,13 @@ const marble = {
     if (kd === 2) { if (this.pid === null) this.pid = P.id; return; }
     if (kd === 1) {
       const tol = Math.max(26, R * 0.12); let best = null, bd = tol;
+      if (this.drop != null && P.y < -OY + Math.max(40, R * 0.18) && Math.abs(P.x + OX - this.drop * W) < Math.max(34, R * 0.22)) { this.hold.set(P.id, { drop: true }); buzz(8, false); return; }
+      // bars are short, so only their very ends turn them
+      this.bars.forEach(p => { const q = this.barAt(p), t = clamp(((P.x - q.x) * Math.cos(p.a) + (P.y - q.y) * Math.sin(p.a)) / q.L, -1.6, 1.6), e = clamp(t, -1, 1), d = Math.hypot(P.x - q.x - Math.cos(p.a) * q.L * e, P.y - q.y - Math.sin(p.a) * q.L * e); if (d < bd) { bd = d; best = Math.abs(t) > 0.72 ? { o: p, turn: true, off: t > 0 ? 0 : Math.PI, bar: true } : { o: p, dx: q.x - P.x, dy: q.y - P.y, bar: true }; } });
       this.poles.forEach(p => { const q = this.poleAt(p); [[q.ax, q.ay, Math.PI], [q.bx, q.by, 0]].forEach(e => { const d = Math.hypot(P.x - e[0], P.y - e[1]); if (d < bd) { bd = d; best = { o: p, turn: true, off: e[2] }; } }); });
       this.hoops.forEach(h => { const q = this.hoopAt(h), d = Math.hypot(Math.max(0, Math.abs(P.x - q.x) - q.w), P.y - q.y); if (d < bd) { bd = d; best = { o: h, dx: q.x - P.x, dy: q.y - P.y }; } });
       if (!best) this.poles.forEach(p => { const q = this.poleAt(p), t = clamp(((P.x - q.ax) * (q.bx - q.ax) + (P.y - q.ay) * (q.by - q.ay)) / (4 * q.L * q.L), 0, 1), d = Math.hypot(P.x - q.ax - (q.bx - q.ax) * t, P.y - q.ay - (q.by - q.ay) * t); if (d < bd) { bd = d; best = { o: p, dx: q.x - P.x, dy: q.y - P.y }; } });
-      if (best) { this.hold.set(P.id, best); buzz(8, false); return; }
+      if (best) { best.sx = P.x; best.sy = P.y; best.t = now2(); this.hold.set(P.id, best); buzz(8, false); return; }
     }
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
     let best = this.balls[0], bd = Infinity; this.balls.forEach(b => { const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
@@ -2613,13 +2677,23 @@ const marble = {
   move(P) {
     const h = this.hold.get(P.id);
     if (h) {
-      const o = h.o;
-      if (h.turn) { const q = this.poleAt(o), was = Math.round(o.a * 8); o.a = Math.atan2(P.y - q.y, P.x - q.x) + h.off; if (Math.round(o.a * 8) !== was) { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.12 }); buzz(4, false); } }
-      else { o.x = clamp((P.x + h.dx + OX) / W, 0.05, 0.95); o.y = clamp((P.y + h.dy + OY) / H, 0.05, 0.95); }
+      if (h.drop) { this.drop = clamp((P.x + OX) / W, 0.05, 0.95); return; }
+      const o = h.o; if (!h.moved && Math.hypot(P.x - h.sx, P.y - h.sy) < 7) return; h.moved = true;
+      if (h.turn) { const q = h.bar ? this.barAt(o) : this.poleAt(o), was = Math.round(o.a * 8); o.a = Math.atan2(P.y - q.y, P.x - q.x) + h.off; if (Math.round(o.a * 8) !== was) { A.noise({ f: 2600, q: 4, dur: 0.012, vol: 0.12 }); buzz(4, false); } }
+      else { o.x = clamp((P.x + h.dx + OX) / W, 0.05, 0.95); o.y = clamp((P.y + h.dy + OY) / H, 0.05, 0.95); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; }
       return;
     }
     if (P.id !== this.pid || !this.grab) return; this.grab.vx += (P.x - this.grab.x) * 0.035; this.grab.vy += (P.y - this.grab.y) * 0.035; },
-  up(P) { this.hold.delete(P.id); if (P.id === this.pid) { this.pid = null; this.grab = null; } },
+  up(P) {
+    const h = this.hold.get(P.id);
+    if (h) {
+      this.hold.delete(P.id);
+      if (h.bin) { [this.poles, this.hoops, this.bars].forEach(l => { const i = l.indexOf(h.o); if (i >= 0) l.splice(i, 1); }); A.tone({ f: 500, to: 160, dur: 0.18, vol: 0.16 }); A.noise({ ft: 'lowpass', f: 900, dur: 0.1, vol: 0.14 }); }
+      else if (h.bar && !h.moved && now2() - h.t < 450) { h.o.n = (h.o.n + 1) % 8; h.o.lit = 1; this.ding(h.o.n, 0.22); buzz(8); }
+      this.savePlay(); return;
+    }
+    if (P.id === this.pid) { this.pid = null; this.grab = null; }
+  },
   chime(imp, frac) {
     const sc = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
     const f = sc[Math.abs(Math.floor(frac * sc.length)) % sc.length], v = clamp(imp / 22, 0.04, 0.26);
@@ -2659,7 +2733,7 @@ const marble = {
       if (p.a <= 0) { this.rip.splice(i, 1); continue; }
       g.strokeStyle = `hsla(${p.h},90%,70%,${p.a})`; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.stroke();
     }
-    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.paintBalls(bs, sz); this.drawHoops(true); this.drawBits(); }
+    if (kd === 1) { this.drawHoops(false); this.drawPoles(); this.drawBars(); this.paintBalls(bs, sz); this.drawHoops(true); this.drawBits(); }
     else this.paintBalls(bs);
   },
   paintBalls(bs, sz = 1) {
@@ -2710,6 +2784,17 @@ cv.addEventListener('pointermove', e => {
   const p = pos(e); P.px = P.x; P.py = P.y; P.x = p.x; P.y = p.y; P.vx = P.x - P.px; P.vy = P.y - P.py;
   cur.move && cur.move(P);
 });
+// iPad: no double-tap zoom, no pinch zoom, and keep Safari's own pinch away from the toy
+['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.target === cv) e.preventDefault(); }, { passive: false });
+cv.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let tapAt = 0, tapX = 0, tapY = 0;
+document.addEventListener('touchend', e => {
+  A.unlock(); const q = e.changedTouches[0], n = performance.now(); if (!q) return;
+  // a quick second tap on empty space is what makes Safari zoom, so swallow it (buttons still get every tap)
+  if (n - tapAt < 350 && Math.hypot(q.clientX - tapX, q.clientY - tapY) < 40 && !(e.target.closest && e.target.closest('button,input,label,a'))) e.preventDefault();
+  tapAt = n; tapX = q.clientX; tapY = q.clientY;
+}, { passive: false });
 const end = e => { const P = ptrs.get(e.pointerId); if (!P) return; ptrs.delete(e.pointerId); cur.up && cur.up(P); };
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, end));
 document.addEventListener('visibilitychange', () => { if (document.hidden) { A.sandStop(); A.slimeStop(); } });
