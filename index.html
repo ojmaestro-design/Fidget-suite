@@ -187,11 +187,11 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
-    <p class="sub">Your friends, drawings and marble layouts are saved on this device only. A backup file lets you put them back, or copy them to another iPad.</p>
+    <p class="sub">Your friends, drawings and marble playgrounds are saved on this device only. A backup file lets you put them back, or copy them to another iPad.</p>
     <div class="drow" style="justify-content:flex-start"><button class="act" id="bkSave">Make a backup</button><button class="act" id="bkLoad">Load a backup</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></div>
     <p class="sub" id="bkMsg" role="status"></p>
     <div class="drow"><button class="act" id="bWatch">Show watch preview</button></div>
@@ -3153,6 +3153,7 @@ const marble = {
       : m === 1 ? [{ label: this.paused ? '▶\uFE0E Play' : 'Ⅱ Pause', fn: () => { this.paused = !this.paused; if (this.paused) flashMsg('Paused. Build away, then press Play.'); buzz(8); } },
           ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []), kinds,
           { label: 'Speed: ' + PLAY_SPEEDS[this.pace][0] + '  ›', fn: () => openPicker('Marble speed', PLAY_SPEEDS.map(q => q[0]), () => this.pace, i => { this.pace = i; this.savePlay(); }) },
+          { label: 'My playgrounds (' + this.mine.length + ')  ›', fn: () => openPlays() },
           { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made playground', PLAY_SETS, () => -1, i => { setTimeout(closePicker, 0); this.readyMade(i); }) }]
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }, kinds];
     return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
@@ -3189,13 +3190,36 @@ const marble = {
     this.hoops = [{ x: 0.76, y: 0.28, glow: 0, hue: 45 }, { x: 0.76, y: 0.84, glow: 0, hue: 150 }];
   },
   leave() { this.hold.clear(); },
-  dump() { return JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), things: this.things.map(({ k, x, y, a, dir }) => ({ k, x, y, a: k === 'mill' || k === 'saw' ? 0 : a, dir })), drop: this.drop, floor: this.floor, pace: this.pace, type: this.type }); },
+  dump() { return JSON.stringify({ poles: this.poles.map(({ x, y, a, hue }) => ({ x, y, a, hue })), hoops: this.hoops.map(({ x, y, hue }) => ({ x, y, hue, glow: 0 })), bars: this.bars.map(({ x, y, a, n }) => ({ x, y, a, n })), things: this.things.map(({ k, x, y, a, dir }) => ({ k, x, y, a: k === 'mill' || k === 'saw' ? 0 : a, dir })), drop: this.drop, floor: this.floor, pace: this.pace, type: this.type, from: this.from || undefined }); },
+  // ---- playgrounds you have saved. "from" is the saved one this layout came from, and it travels with the layout so Undo gets it right too
+  from: null, mine: [],
+  same(a, b) { const f = t => { const d = JSON.parse(t); delete d.from; return JSON.stringify(d); }; try { return f(a) === f(b); } catch (e) { return false; } },
+  goodMine(l) { return (Array.isArray(l) ? l : []).filter(m => m && typeof m.id === 'string' && typeof m.t === 'string' && isFinite(m.made) && isFinite(m.up) && /^data:image\/jpeg;base64,/.test(m.thumb)); },
+  loadMine() { try { this.mine = this.goodMine(JSON.parse(localStorage.getItem('fs-playgrounds') || '[]')); } catch (e) {} },
+  putMine(l) { try { localStorage.setItem('fs-playgrounds', JSON.stringify(l)); this.mine = l; return true; } catch (e) { flashMsg("Sorry, there wasn't room to save that."); return false; } },
+  // a small picture of the playground as it is now
+  snap() {
+    const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), w = this.PW * dpr, h = this.PH * dpr, k = 160 / Math.max(w, h); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 160, 160); x.imageSmoothingQuality = 'high';
+    x.drawImage(cv, barSide * dpr, barTop * dpr, w, h, 80 - w * k / 2, 80 - h * k / 2, w * k, h * k); return c.toDataURL('image/jpeg', 0.82);
+  },
+  // id: save over that one. Without it, a new one is made
+  keepMine(id) {
+    if (!this.poles.length && !this.hoops.length && !this.bars.length && !this.things.length) { flashMsg('This playground is empty. Add something first.'); return false; }
+    const was = this.mine.find(m => m.id === id); if (!was && this.mine.length >= 60) { flashMsg('My playgrounds is full. Take one out to make room.'); return false; }
+    const now = Date.now(), m = { id: was ? id : 'p' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36), made: was ? was.made : now, up: now, n: this.balls.length, thumb: this.snap() }, keep = this.from; this.from = null; m.t = this.dump(); this.from = keep;
+    if (!this.putMine([m, ...this.mine.filter(q => q !== was)])) return false;
+    this.from = m.id; this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 660, to: 990, dur: 0.14, vol: 0.1 }); buzz(10); return true;
+  },
+  openMine(m) {
+    this.savePlay(); this.hold.clear(); let ok = false; try { ok = this.read(m.t); } catch (e) {} if (!ok) { flashMsg("Sorry, that playground wouldn't open."); return; }
+    this.from = m.id; if (BALL_COUNTS.includes(m.n)) this.setCount(m.n); this.paused = false; this.allBack(); this.savePlay(); A.tone({ f: 500, to: 800, dur: 0.12, vol: 0.12 }); buzz(10); if (!gbar.hidden) buildGbar(); flashMsg('Press Undo if you want the last one back.');
+  },
   savePlay() { const t = this.dump(); if (this.saved && t !== this.saved) { this.hist.push(this.saved); if (this.hist.length > 30) this.hist.shift(); } this.saved = t; try { localStorage.setItem('fs-playground', t); } catch (e) {} },
   undo() { const t = this.hist.pop(); if (!t) { flashMsg('Nothing to undo.'); return; } this.hold.clear(); this.read(t); this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); updateAct(); },
   read(t) {
     const d = JSON.parse(t || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max); if (!d) return false;
     this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.things = ok(d.things, 12).filter(o => ['tramp', 'bump', 'mill', 'saw', 'funnel', 'zoom'].includes(o.k)).map(o => ({ k: o.k, x: +o.x, y: +o.y, a: +o.a || 0, dir: o.dir === -1 ? -1 : 1 }));
-    this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); this.type = clamp(d.type | 0, 0, 5); return true;
+    this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); this.type = clamp(d.type | 0, 0, 5); this.from = typeof d.from === 'string' ? d.from : null; return true;
   },
   loadPlay() { let ok = false; try { ok = this.read(localStorage.getItem('fs-playground')); } catch (e) {} if (!ok) this.setPlay(); this.saved = this.dump(); this.hist = []; },
   // find a roomy spot for something new
@@ -3224,7 +3248,7 @@ const marble = {
     this.savePlay(); buzz(10);
   },
   readyMade(i) {
-    this.savePlay(); this.hold.clear(); this.bars = []; this.things = []; this.poles = []; this.hoops = []; this.drop = null; this.floor = false;
+    this.savePlay(); this.from = null; this.hold.clear(); this.bars = []; this.things = []; this.poles = []; this.hoops = []; this.drop = null; this.floor = false;
     if (i === 0) this.setPlay();
     if (i === 1) { this.bars = BAR_NOTES.map((_, n) => ({ x: 0.12 + n * 0.1, y: 0.26 + n * 0.075, a: 0.045, n, lit: 0 })); this.drop = 0.11; this.balls = this.balls.slice(0, 1); flashMsg('One marble plays the steps. Move the bars or tap them to make your own tune.'); }
     if (i === 2) { this.things = [{ k: 'funnel', x: 0.5, y: 0.34, a: 0 }, { k: 'mill', x: 0.5, y: 0.56, a: 0, dir: 1 }, { k: 'bump', x: 0.3, y: 0.62, a: 0 }, { k: 'bump', x: 0.7, y: 0.62, a: 0 }, { k: 'tramp', x: 0.28, y: 0.9, a: 0.14 }, { k: 'tramp', x: 0.72, y: 0.9, a: -0.14 }, { k: 'saw', x: 0.5, y: 0.8, a: 0 }].map(o => ({ dir: 1, lit: 1, ...o })); this.drop = 0.5; }
@@ -3766,7 +3790,7 @@ function openDesigner() {
 function shutDesigner(quiet) { if (!pip.making) return; pip.making = false; pip.save(); hintEl.textContent = cur.hint; updateAct(); accent(); showBar(); if (!quiet) { pip.restyle(); pip.hop = 1; pip.voice(); flashMsg((pip.fname || 'Your friend') + ' is ready to play!'); } }
 // ---- the drawings gallery
 const drawings = $('#drawings'); let dwOut = false, dwAsk = null;
-async function openDrawings() { await glow.keepNow(); dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
+async function openDrawings() { await glow.keepNow(); $('#dwTitle').textContent = 'My drawings'; dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
 function shutDrawings() { drawings.hidden = true; updateAct(); }
 function drawDrawings() {
   const el = $('#dwList'), row = $('#dwRow'), list = glow.metas; el.innerHTML = ''; row.innerHTML = '';
@@ -3785,7 +3809,26 @@ function drawDrawings() {
   if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawDrawings(); });
   btn('Done', shutDrawings);
 }
+// saved marble playgrounds, in the same sheet
+function openPlays() { $('#dwTitle').textContent = 'My playgrounds'; dwOut = false; dwAsk = null; drawPlays(); drawings.hidden = false; }
+function drawPlays() {
+  const el = $('#dwList'), row = $('#dwRow'), list = marble.mine, on = list.find(m => m.id === marble.from), changed = on && !marble.same(on.t, marble.dump()); el.innerHTML = ''; row.innerHTML = '';
+  const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'act'; b.textContent = t; b.addEventListener('click', () => { A.unlock(); fn(); }); row.appendChild(b); };
+  const card = (m, tag) => { const b = document.createElement(tag); b.className = 'thumb'; const im = document.createElement('img'); im.alt = 'Playground'; im.src = m.thumb; const sp = document.createElement('span'); sp.textContent = new Date(m.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); b.append(im, sp); el.appendChild(b); return b; };
+  if (dwAsk) {
+    $('#dwSub').textContent = "Take this one out? It can't be brought back."; card(dwAsk, 'div'); const id = dwAsk.id;
+    btn('Keep it', () => { dwAsk = null; dwOut = false; drawPlays(); });
+    btn('Take it out', () => { marble.putMine(marble.mine.filter(m => m.id !== id)); dwAsk = null; dwOut = false; drawPlays(); }); return;
+  }
+  $('#dwSub').textContent = dwOut ? 'Tap the playground you want to take out.' : changed ? 'You have changed this one since you saved it.' : list.length ? 'Tap one to play it.' : 'Build a playground, then tap Save this one to keep it.';
+  if (!dwOut && (!on || changed)) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>' + (changed ? 'Save as new' : 'Save this one') + '</span>'; b.addEventListener('click', () => { A.unlock(); if (marble.keepMine()) { flashMsg('Saved in My playgrounds.'); drawPlays(); } else shutDrawings(); }); el.appendChild(b); }
+  list.forEach(m => { const b = card(m, 'button'); if (m === on && !dwOut) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', () => { A.unlock(); if (dwOut) { dwAsk = m; drawPlays(); return; } shutDrawings(); if (m !== on || changed) { marble.openMine(m); updateAct(); } }); });
+  if (!dwOut && changed) btn('Save my changes', () => { if (marble.keepMine(on.id)) flashMsg('Changes saved.'); shutDrawings(); });
+  if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawPlays(); });
+  btn('Done', shutDrawings);
+}
 drawings.addEventListener('click', e => { if (e.target === drawings) shutDrawings(); });
+marble.loadMine();
 STORE.all().then(async l => { glow.metas = l.concat(glow.metas.filter(m => !l.some(q => q.id === m.id))); let id = null; try { id = localStorage.getItem('fs-drawing'); } catch (e) {} if (id && l.some(m => m.id === id) && !glow.did) await glow.openOne(id, true); if (cur === glow) updateAct(); });
 
 // ---- backups: one file with everything in it
@@ -3801,7 +3844,7 @@ $('#bkSave').addEventListener('click', async () => {
     const link = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Fidget Suite backup' }); } catch (e) { if (e && e.name === 'AbortError') { say('Backup cancelled.'); return; } link(); } } else link();
-    say('Backup made: ' + pip.list.length + ' friends and ' + art.length + ' drawings. Keep the file somewhere safe, like Files or iCloud.');
+    say('Backup made: ' + pip.list.length + ' friends, ' + art.length + ' drawings and ' + marble.mine.length + ' playgrounds. Keep the file somewhere safe, like Files or iCloud.');
   } catch (e) { console.error(e); say("Sorry, the backup didn't work this time."); }
 });
 $('#bkLoad').addEventListener('click', () => $('#bkFile').click());
@@ -3813,8 +3856,9 @@ $('#bkFile').addEventListener('change', async () => {
     const art = (Array.isArray(d.art) ? d.art : []).map(o => ({ meta: o.meta, strokes: o.strokes.map(q => { const z = Object.assign({}, q); Object.keys(PARTS).forEach(k => { z[k] = un64(q[k], PARTS[k]); }); return z; }) })).filter(o => o.meta && typeof o.meta.id === 'string' && /^data:image\/jpeg;base64,/.test(o.meta.thumb));
     let nd = 0, nf = 0; for (const o of art) { const have = glow.metas.find(m => m.id === o.meta.id); if (have && have.up >= o.meta.up) continue; if (await STORE.put(o.meta, o.strokes)) { nd++; glow.metas = [o.meta, ...glow.metas.filter(m => m.id !== o.meta.id)].sort((a, b) => b.up - a.up); } }
     pip.save(); try { const fr = JSON.parse(d.keep['fs-friends'] || 'null'), have = new Set(pip.list.map(q => JSON.stringify(q))); (fr && fr.list || []).forEach(o => { const was = pip.look(); pip.wear(o); const c = pip.look(); pip.wear(was); if (!have.has(JSON.stringify(c)) && pip.list.length < 40) { pip.list.push(c); have.add(JSON.stringify(c)); nf++; } }); pip.save(); } catch (e) {}
-    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm', 'fs-tiltflip', 'fs-tiltback'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
-    slime.load(); marble.loadPlay(); updateAct(); say('Done: added ' + nf + ' friends and ' + nd + ' drawings, and put back the marble layout and slime recipe.');
+    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm', 'fs-tiltflip', 'fs-tiltback', 'fs-playgrounds'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
+    let np = 0; try { const got = marble.goodMine(JSON.parse(d.keep['fs-playgrounds'] || '[]')).filter(o => { const h = marble.mine.find(m => m.id === o.id); return !h || h.up < o.up; }); if (got.length && marble.putMine([...got, ...marble.mine.filter(m => !got.some(o => o.id === m.id))].sort((a, b) => b.up - a.up))) np = got.length; } catch (e) {}
+    slime.load(); marble.loadPlay(); updateAct(); say('Done: added ' + nf + ' friends, ' + nd + ' drawings and ' + np + ' playgrounds, and put back the marble layout and slime recipe.');
   } catch (e) { console.error(e); say("Sorry, that file couldn't be read, so nothing more was changed."); }
 });
 // the friends you have made
