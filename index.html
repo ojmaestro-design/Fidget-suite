@@ -187,7 +187,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Turn on <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: neon or pastel colours, eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
+      <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
@@ -207,7 +207,6 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <div class="lbl">Shapes (press to drop one, drag to size and turn it)</div><div class="opts" id="gShape"></div>
     <div class="lbl">Shapes are</div><div class="opts" id="gFill"></div>
     <div class="lbl">Pen size</div><div class="opts" id="gSize"></div>
-    <div class="lbl">Neon or pastel</div><div class="opts" id="gTone"></div>
     <div class="lbl">Colours</div><div class="opts" id="gPal"></div>
     <div class="lbl">Mirror</div><div class="opts" id="gSym"></div>
     <div class="lbl">Picture</div><div class="opts" id="gFade"></div>
@@ -1497,15 +1496,27 @@ try { const n = localStorage.getItem('fs-spinsound'); if (n !== null) spinSnd.ki
 // colours that drift over a spinning drawing. The faster it goes the stronger they get, and it settles back to its own colours as it slows.
 // They always drift slowly, so nothing flashes, and Calm makes them gentler still
 const spinHue = {
-  on: false, k: 0, a: 0, t: 0, tint: null, wash: null,
-  btn() { return { label: 'Colour shift: ' + (this.on ? 'on' : 'off'), fn: () => { this.on = !this.on; try { localStorage.setItem('fs-spinhue', this.on ? '1' : '0'); } catch (e) {} flashMsg(this.on ? 'Colour shift is on. Flick it: faster means more colour.' : 'Colour shift is off.'); buzz(8); } }; },
+  on: false, look: 0, k: 0, a: 0, t: 0, tint: null, wash: null, made: '',
+  // look -1 follows whichever palette is chosen in Glow
+  name() { return !this.on ? 'off' : this.look < 0 ? 'Matching' : this.look ? LOOKS[this.look].nm : 'Rainbow'; },
+  btn() {
+    return { label: 'Colour shift: ' + this.name() + '  ›', fn: () => {
+      const off = document.createElement('canvas'); off.width = off.height = 120; const x = off.getContext('2d'); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 120, 120); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(60, 60, 34, 0, TAU); x.moveTo(36, 84); x.lineTo(84, 36); x.stroke();
+      openPicker('Choose a colour shift', ['Off', 'Matching', 'Rainbow', ...LOOKS.slice(1).map(q => q.nm)], () => this.on ? this.look + 2 : 0, i => { this.on = i > 0; if (i) this.look = i - 2; try { localStorage.setItem('fs-spinhue', this.on ? 'p' + this.look : '0'); } catch (e) {} if (i) flashMsg(i === 1 ? 'Matches the palette you have chosen in Glow. Flick it: faster means more colour.' : 'Flick it: faster means more colour.'); }, [off.toDataURL(), lookThumb(glow.look, true), ...LOOKS.map((q, n) => lookThumb(n, true))]);
+    } };
+  },
   // true black takes no colour, so the background stays black
   under(rad) { if (this.k < 0.01) return; g.save(); g.globalAlpha = Math.min(1, this.k * 3); g.fillStyle = '#000'; g.beginPath(); g.arc(C, C, rad, 0, TAU); g.fill(); g.restore(); },
   // rad: how far out to colour, from the middle
   paint(sp, rad) {
     const now = performance.now(), dt = Math.min(0.1, (now - this.t) / 1000); this.t = now; const want = this.on ? Math.min(1, Math.sqrt(sp / 0.12)) * (calm ? 0.5 : 1) : 0;
     this.k += (want - this.k) * (1 - Math.exp(-dt * 2.2)); if (this.k < 0.01) return; if (!g.createConicGradient) return;
-    if (!this.tint) { const mk = (sat, l) => { const q = g.createConicGradient(0, 0, 0); for (let i = 0; i <= 24; i++) q.addColorStop(i / 24, `hsl(${i * 30 % 360},${sat}%,${l}%)`); return q; }; this.tint = mk(90, 60); this.wash = mk(100, 82); }
+    const n = this.look < 0 ? glow.look : this.look, id = n + (n === 8 ? mySets[8].join() : '');
+    if (this.made !== id) {
+      // twice round, so opposite sides match. The wash is a paler copy, and for greys it goes light and dark like moonlight
+      const mk = wash => { const q = g.createConicGradient(0, 0, 0); for (let i = 0; i <= 48; i++) { const c = glow.lookAt(n, i * 15 % 360).slice(); if (wash && c[1] > 14) c[2] = Math.max(82, c[2]); q.addColorStop(i / 48, hslCss(c)); } return q; };
+      this.tint = mk(false); this.wash = mk(true); this.made = id;
+    }
     this.a = (this.a + dt * (0.12 + this.k * 0.75) * (calm ? 0.5 : 1)) % TAU;
     g.save(); g.translate(C, C); g.beginPath(); g.arc(0, 0, rad, 0, TAU); g.clip(); g.rotate(-this.a);
     // first swap the colours, then wash the white parts, which have no colour to swap
@@ -1513,7 +1524,7 @@ const spinHue = {
     g.globalAlpha = this.k * 0.8; g.globalCompositeOperation = 'multiply'; g.fillStyle = this.wash; g.fillRect(-rad, -rad, rad * 2, rad * 2); g.restore();
   }
 };
-try { spinHue.on = localStorage.getItem('fs-spinhue') === '1'; } catch (e) {}
+try { const v = localStorage.getItem('fs-spinhue'), n = /^p(-?\d)$/.exec(v || ''); spinHue.on = v === '1' || !!n; if (n && n[1] >= -1 && n[1] < 9) spinHue.look = +n[1]; } catch (e) {}
 const spin = {
   id: 'spin', name: 'Spinner', col: '#fbbf24',
   hint: 'Flick to spin. Swap spinners below.',
@@ -1786,9 +1797,24 @@ const spin = {
 
 /* ================= MODE: GLOW (draw with light) ================= */
 const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal'], GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
-const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'], GLOW_TONES = ['Neon', 'Pastel'];
+const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'];
 const GROW_KINDS = ['Off', 'Sunflower', 'Shell', 'Curls', 'Snowflake', 'Dandelion', 'Feather'];
-const GLOW_PALETTES = ['Rainbow', 'Fire', 'Ocean', 'Candy', 'Forest', 'One colour'];
+// The palettes. Everything in Glow uses these: the colour spots, the blend, shapes, Grow and Colour shift.
+// pal is the number saved inside drawings for that blend, so never renumber them. 5 means one plain colour.
+const LOOKS = [
+  { nm: 'Neon', pal: 0, key: 'fs-glowcols', cols: ['#ff2d95', '#ff8a00', '#ffe600', '#39ff14', '#00f0ff', '#2f7bff', '#b026ff', '#ffffff'] },
+  { nm: 'Pastel', pal: 0, tone: 1, key: 'fs-glowcols-pastel', cols: ['#ffb3d1', '#ffcba4', '#fff3a6', '#b9f6c5', '#a9ecf5', '#b3cdff', '#d9b8ff', '#ffffff'] },
+  { nm: 'Candy', pal: 3, key: 'fs-glowcols-candy', cols: ['#ff5fa8', '#ff8fd0', '#ff6b6b', '#ffb38a', '#ffe08a', '#c58bff', '#8fd6ff', '#ffffff'] },
+  { nm: 'Fire', pal: 1, key: 'fs-glowcols-fire', cols: ['#d81b60', '#ff1f1f', '#ff4d00', '#ff7a00', '#ffa200', '#ffc800', '#ffe45c', '#fff3c4'] },
+  { nm: 'Ocean', pal: 2, key: 'fs-glowcols-ocean', cols: ['#00ffd5', '#00e5ff', '#19b5ff', '#2f7bff', '#4a55ff', '#7be0ff', '#b8f4ff', '#ffffff'] },
+  { nm: 'Forest', pal: 4, key: 'fs-glowcols-forest', cols: ['#c6ff4d', '#8ee03a', '#4fc92e', '#1fae4b', '#12a07a', '#e0c25a', '#b5793c', '#f4ffd6'] },
+  { nm: 'Frost', pal: 6, key: 'fs-glowcols-frost', cols: ['#ffffff', '#e6f7ff', '#c4ecff', '#9bdcff', '#7cc4ff', '#a9b8ff', '#cfc6ff', '#b5fff2'] },
+  { nm: 'Silver', pal: 7, key: 'fs-glowcols-silver', cols: ['#ffffff', '#e4e6ea', '#c9ccd2', '#aeb2ba', '#9298a2', '#7b818c', '#d8d2c8', '#f3e6cc'] },
+  { nm: 'My own', pal: 8, key: 'fs-glowcols-mine', cols: ['#ff2d95', '#ffb3d1', '#ffa200', '#e0c25a', '#4fc92e', '#00e5ff', '#a9b8ff', '#ffffff'] }
+];
+const rgbHsl = (a, b, c) => { a /= 255; b /= 255; c /= 255; const x = Math.max(a, b, c), n = Math.min(a, b, c), l = (x + n) / 2, d = x - n; if (!d) return [0, 0, l * 100]; const h = x === a ? ((b - c) / d + 6) % 6 : x === b ? (c - a) / d + 2 : (a - b) / d + 4; return [h * 60, d / (1 - Math.abs(2 * l - 1)) * 100, l * 100]; };
+// f from 0 to 1 goes round all the colours in the list and back to the first
+const mixCols = (cols, f) => { const q = ((f % 1) + 1) % 1 * cols.length, i = Math.floor(q), u = q - i, a = parseInt(cols[i].slice(1), 16), b = parseInt(cols[(i + 1) % cols.length].slice(1), 16), m = k => ((a >> k) & 255) * (1 - u) + ((b >> k) & 255) * u, c = rgbHsl(m(16), m(8), m(0)); c[2] = clamp(c[2], 45, 92); return c; };
 // a small database on this device for drawings, which are too big for the simple settings store
 const STORE = {
   mem: new Map(), db: null,
@@ -1809,7 +1835,7 @@ const STORE = {
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
   hint: 'Draw with light.',
-  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0,
+  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
   buttons() {
     return [
       { label: 'My drawings (' + this.metas.length + ')  ›', fn: () => openDrawings() },
@@ -1904,12 +1930,17 @@ const glow = {
     if (P === 2) return [175 + f * 65, 95, 58];
     if (P === 3) return [(290 + f * 90) % 360, 90, 70];
     if (P === 4) return [85 + f * 75, 85, 52];
+    if (P === 6) return [190 + f * 42, 80, 92 - f * 18];
+    if (P === 7) return [220, 5, 90 - f * 34];
+    if (P === 8) return mixCols(this.own, t / 360);
     const [h, s, l] = hexHsl(this.one); return [h, s < 15 ? s : Math.max(60, s), clamp(l, 45, 92)];
   },
   // ---- Grow: patterns from nature, worked out by simple rules. Each is made about 1 unit big, growing to the right,
   // and only its recipe is saved, so it can be regrown at any size and changed after it has been put down
   grow: 0, gset: { tw: 1, det: 1, wild: 0, pair: 1 },
-  gcol(G, t, dl) { const k = [this.pal, this.one, this.tone]; [this.pal, this.one, this.tone] = [G.pal, G.one, G.tone]; const c = this.colour(((G.h0 + t) % 360 + 360) % 360).slice(); [this.pal, this.one, this.tone] = k; if (G.pal === 5) c[2] = clamp(c[2] + (dl || 0), 30, 92); return c; },
+  // a colour from the blend of palette n, whatever is chosen now
+  lookAt(n, t) { return this.gcol({ pal: LOOKS[n].pal, one: this.one, tone: LOOKS[n].tone || 0, h0: 0, own: mySets[8] }, t); },
+  gcol(G, t, dl) { const k = [this.pal, this.one, this.tone, this.own]; [this.pal, this.one, this.tone, this.own] = [G.pal, G.one, G.tone, G.own || this.own]; const c = this.colour(((G.h0 + t) % 360 + 360) % 360).slice(); [this.pal, this.one, this.tone, this.own] = k; if (G.pal === 5) c[2] = clamp(c[2] + (dl || 0), 30, 92); return c; },
   growItems(G, low) {
     const q = mulb(G.seed), out = [], det = low ? Math.min(1, G.det) : G.det, J = G.wild ? 1 : 0, jit = () => J * (q() - 0.5);
     if (G.k === 1) {
@@ -2047,11 +2078,12 @@ const glow = {
   },
   // work out the shape's line from where you pressed and how far you dragged
   setShape(P) {
-    const s = P.stroke, o = s.at, dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), tap = d < R * 0.05;
-    const inward = Math.atan2(C - o.y, C - o.x), mid = Math.hypot(C - o.x, C - o.y) < R * 0.04, rad = tap ? R * 0.17 : d;
+    const s = P.stroke, o = s.at, dx = P.x - o.x, dy = P.y - o.y, d = Math.hypot(dx, dy), tap = d < R * 0.05, petal = s.shape === 8;
+    // a petal grows from its point: press where it joins, drag to its tip. Near the middle it joins exactly in the middle, which makes a flower
+    const mid = Math.hypot(C - o.x, C - o.y) < R * (petal ? 0.12 : 0.04), inward = Math.atan2(C - o.y, C - o.x) + (petal ? Math.PI : 0), bx = petal && mid ? C : o.x, by = petal && mid ? C : o.y, rad = petal ? (tap ? R * 0.2 : Math.hypot(P.x - bx, P.y - by) / 2) : tap ? R * 0.17 : d;
     // turn it with your finger, clicking neatly into line with the middle
-    let a = tap ? (mid ? -Math.PI / 2 : inward) : Math.atan2(dy, dx); if (!tap) { const from = mid ? 0 : inward, st = Math.PI / 12; a = from + Math.round((a - from) / st) * st; }
-    const V = this.outline(s.shape), n = V.length, ca = Math.cos(a) * rad, sa = Math.sin(a) * rad, Q = V.map(v => [o.x + v[0] * ca - v[1] * sa, o.y + v[0] * sa + v[1] * ca]);
+    let a = tap ? (mid ? -Math.PI / 2 : inward) : petal ? Math.atan2(P.y - by, P.x - bx) : Math.atan2(dy, dx); if (!tap) { const from = mid ? 0 : inward, st = Math.PI / 12; a = from + Math.round((a - from) / st) * st; }
+    const V = this.outline(s.shape), n = V.length, ca = Math.cos(a) * rad, sa = Math.sin(a) * rad, ox = petal ? bx + ca : o.x, oy = petal ? by + sa : o.y, Q = V.map(v => [ox + v[0] * ca - v[1] * sa, oy + v[0] * sa + v[1] * ca]);
     const gap = R * (s.style === 1 ? 0.05 : 0.022), pts = []; let total = 0; const L = Q.map((q, i) => { const z = Q[(i + 1) % n], l = Math.hypot(z[0] - q[0], z[1] - q[1]); total += l; return l; }); let run = 0;
     Q.forEach((q, i) => { const z = Q[(i + 1) % n], m = Math.max(1, Math.round(L[i] / gap)); for (let k = 0; k < m; k++) { const u = k / m, f = (run + L[i] * u) / total; pts.push({ x: q[0] + (z[0] - q[0]) * u, y: q[1] + (z[1] - q[1]) * u, t: 0, c: null, v: 7, k: k === 0 && n < 20 }); } run += L[i]; });
     // begin halfway along a side so the join never lands on a corner
@@ -2090,7 +2122,7 @@ const glow = {
     }
     s.seen = null; ['E', 'raw', 'K', 'rest', 'fix', 'tidy'].forEach(k => delete s[k]);
   },
-  keepSet() { try { localStorage.setItem('fs-glowset', JSON.stringify({ smooth: this.smooth, filled: this.filled, tone: this.tone, gset: this.gset })); } catch (e) {} },
+  keepSet() { try { localStorage.setItem('fs-glowset', JSON.stringify({ smooth: this.smooth, filled: this.filled, tone: this.tone, look: this.look, gset: this.gset })); } catch (e) {} },
   note(y) {
     if (!this.notes) return;
     const now = performance.now(); if (now - this.lastNote < 170) return; this.lastNote = now;
@@ -2107,7 +2139,7 @@ const glow = {
       this.paintStroke(this.artCtx(), P.stroke, () => 1); return;
     }
     if (this.grow) {
-      P.stroke = { pts: [], style: this.style, sym: 1, sz: this.size, fill: this.filled, drag: true, at: { x: P.x, y: P.y }, grow: Object.assign({ k: this.grow, seed: Math.floor(Math.random() * 1e9), h0: this.hue, pal: this.pal, one: this.one, tone: this.tone }, this.gset) };
+      P.stroke = { pts: [], style: this.style, sym: 1, sz: this.size, fill: this.filled, drag: true, at: { x: P.x, y: P.y }, grow: Object.assign({ k: this.grow, seed: Math.floor(Math.random() * 1e9), h0: this.hue, pal: this.pal, one: this.one, tone: this.tone }, this.pal === 8 ? { own: this.own.slice() } : {}, this.gset) };
       this.setGrow(P); this.hue = (this.hue + 67) % 360; A.tone({ f: 330, to: 620, dur: 0.12, vol: 0.1 }); buzz(10);
     } else P.stroke = { pts: [{ x: P.x, y: P.y, t: performance.now(), c: this.colour(this.hue), v: 0 }], style: this.style, sym: this.syms[this.symI], sz: this.size };
     if (this.smooth && !this.shape && !this.grow) { const q = P.stroke.pts[0]; Object.assign(P.stroke, { flow: 1, tidy: this.smooth, E: [q], raw: { x: P.x, y: P.y, t: q.t, v: 0, h: this.hue }, rest: 0, fix: 0 }); }
@@ -3851,35 +3883,39 @@ function spinThumbs() {
 const glowSet = $('#glowSet');
 function refreshGlow() {
   optRow($('#gStyle'), GLOW_ORDER.map(i => GLOW_STYLES[i]), (it, i) => GLOW_ORDER[i] === glow.style, (it, i) => { glow.style = GLOW_ORDER[i]; }, refreshGlow);
-  optRow($('#gTone'), GLOW_TONES, (it, i) => i === glow.tone, (it, i) => setTone(i), refreshGlow);
   optRow($('#gFill'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, refreshGlow);
   optRow($('#gSmooth'), GLOW_SMOOTH, (it, i) => i === glow.smooth, (it, i) => { glow.smooth = i; glow.keepSet(); }, refreshGlow);
   optRow($('#gShape'), GLOW_SHAPES, (it, i) => i === glow.shape, (it, i) => { glow.shape = i; glow.erasing = false; glow.grow = 0; }, refreshGlow);
   optRow($('#gSize'), ['Finest', 'Thin', 'Medium', 'Thick', 'Extra thick'], (it, i) => glow.sizes[i] === glow.size, (it, i) => { glow.size = glow.sizes[i]; }, refreshGlow);
-  optRow($('#gPal'), GLOW_PALETTES, (it, i) => i === glow.pal, (it, i) => { glow.pal = i; }, refreshGlow);
-  if (glow.pal === 5) {
-    const cl = document.createElement('label'); cl.className = 'swc'; cl.title = 'Pick a colour';
-    const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick a colour'); ci.style.cssText = 'width:60px;height:60px;margin:-8px;border:0;padding:0;background:none';
-    ci.addEventListener('input', () => { glow.one = ci.value; }); cl.appendChild(ci); $('#gPal').appendChild(cl);
-  }
+  optRow($('#gPal'), LOOKS.map(q => q.nm), (it, i) => i === glow.look, (it, i) => setLook(i), refreshGlow);
   optRow($('#gSym'), ['Off', '2 ways', '4 ways', '6 ways', '8 ways', '12 ways'], (it, i) => i === glow.symI, (it, i) => { glow.symI = i; }, refreshGlow);
   optRow($('#gFade'), ['Keep my picture', 'Fade away'], (it, i) => (i === 1) === glow.fade, (it, i) => { glow.fade = i === 1; glow.rebake(); }, refreshGlow);
   optRow($('#gNotes'), ['Off', 'On'], (it, i) => (i === 1) === glow.notes, (it, i) => { glow.notes = i === 1; }, refreshGlow);
 }
 function openGlowSet() { refreshGlow(); glowSet.hidden = false; }
 // quick toolbar on the drawing
-const gbar = $('#gbar'), NEON = ['#ff2d95', '#ff8a00', '#ffe600', '#39ff14', '#00f0ff', '#2f7bff', '#b026ff', '#ffffff'];
+const gbar = $('#gbar');
 let gbarMin = false, styleThumbs = null;
-const PASTEL = ['#ffb3d1', '#ffcba4', '#fff3a6', '#b9f6c5', '#a9ecf5', '#b3cdff', '#d9b8ff', '#ffffff'], COLSETS = [NEON, PASTEL], mySets = [NEON.slice(), PASTEL.slice()], SETKEYS = ['fs-glowcols', 'fs-glowcols-pastel'];
+const mySets = LOOKS.map(q => q.cols.slice()); glow.own = mySets[8];
 let glowCols = mySets[0];
-try { const d = JSON.parse(localStorage.getItem('fs-glowset') || 'null'); if (d && d.smooth >= 0 && d.smooth <= 2) glow.smooth = d.smooth | 0; if (d) { glow.filled = clamp(d.filled | 0, 0, 2); glow.tone = d.tone ? 1 : 0; const q = d.gset; if (q) glow.gset = { tw: clamp(q.tw | 0, 0, 2), det: clamp(q.det | 0, 0, 2), wild: q.wild ? 1 : 0, pair: q.pair ? 1 : 0 }; } } catch (e) {}
-SETKEYS.forEach((key, n) => { try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (Array.isArray(d)) d.forEach((c, i) => { if (i < 8 && /^#[0-9a-f]{6}$/i.test(c)) mySets[n][i] = c; }); } catch (e) {} });
-glowCols = mySets[glow.tone];
-function setTone(n) { const i = glow.pal === 5 ? glowCols.indexOf(glow.one) : -1; glow.tone = n; glowCols = mySets[n]; if (i >= 0) glow.one = glowCols[i]; glow.keepSet(); }
+try { const d = JSON.parse(localStorage.getItem('fs-glowset') || 'null'); if (d && d.smooth >= 0 && d.smooth <= 2) glow.smooth = d.smooth | 0; if (d) { glow.filled = clamp(d.filled | 0, 0, 2); glow.look = LOOKS[d.look] ? d.look : d.tone ? 1 : 0; glow.tone = LOOKS[glow.look].tone || 0; glow.pal = LOOKS[glow.look].pal; const q = d.gset; if (q) glow.gset = { tw: clamp(q.tw | 0, 0, 2), det: clamp(q.det | 0, 0, 2), wild: q.wild ? 1 : 0, pair: q.pair ? 1 : 0 }; } } catch (e) {}
+LOOKS.forEach(({ key }, n) => { try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (Array.isArray(d)) d.forEach((c, i) => { if (i < 8 && /^#[0-9a-f]{6}$/i.test(c)) mySets[n][i] = c; }); } catch (e) {} });
+glowCols = mySets[glow.look];
+// choosing a palette keeps you on the same spot in the row, or on the blend
+function setLook(n) { const i = glow.pal === 5 ? glowCols.indexOf(glow.one) : -1, q = LOOKS[n]; glow.look = n; glow.tone = q.tone || 0; glowCols = mySets[n]; if (i >= 0) glow.one = glowCols[i]; else glow.pal = q.pal; glow.keepSet(); }
+const hslCss = c => `hsl(${c[0] | 0},${Math.round(c[1])}%,${Math.round(c[2])}%)`, blendCss = n => Array.from({ length: 13 }, (_, i) => hslCss(glow.lookAt(n, i * 30))).join(',');
+// a little picture of each palette: its colours, with the blend underneath
+function lookThumb(n, only) {
+  const c = document.createElement('canvas'); c.width = c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 120, 120);
+  const gr = x.createLinearGradient(8, 0, 112, 0); for (let i = 0; i <= 12; i++) gr.addColorStop(i / 12, hslCss(glow.lookAt(n, i * 30))); x.fillStyle = gr;
+  if (only) { x.beginPath(); x.arc(60, 60, 46, 0, TAU); x.fill(); return c.toDataURL(); }
+  x.fillRect(8, 84, 104, 26); mySets[n].forEach((h, i) => { x.fillStyle = h; x.beginPath(); x.arc(21 + (i % 4) * 26, 24 + (i >> 2) * 32, 11.5, 0, TAU); x.fill(); }); return c.toDataURL();
+}
+const openLooks = () => openPicker('Choose your colours', LOOKS.map(q => q.nm), () => glow.look, i => { setLook(i); glow.erasing = false; buildGbar(); flashMsg(i === 8 ? 'Your own colours. Hold any colour to change it.' : LOOKS[i].nm + ' colours'); }, LOOKS.map((q, i) => lookThumb(i)));
 function changeGlowCol(i) {
-  const set = c => { glowCols[i] = c; glow.pal = 5; glow.one = c; glow.erasing = false; try { localStorage.setItem(SETKEYS[glow.tone], JSON.stringify(glowCols)); } catch (e) {} buildGbar(); };
+  const set = c => { glowCols[i] = c; glow.pal = 5; glow.one = c; glow.erasing = false; try { localStorage.setItem(LOOKS[glow.look].key, JSON.stringify(glowCols)); } catch (e) {} buildGbar(); };
   openTray({ title: 'Change this colour', sub: 'Pick a new colour for this spot. The rainbow makes your own.', cols: ['#ff2d95', '#ff1744', '#ff8a00', '#ffb300', '#ffe600', '#c6ff00', '#39ff14', '#00ffa3', '#00f0ff', '#2f7bff', '#5b5bff', '#b026ff', '#ff6bff', '#ffb3d9', '#ffffff'],
-    isOn: c => c === glowCols[i], start: () => glowCols[i], pick: set, custom: set, back: () => set(COLSETS[glow.tone][i]) });
+    isOn: c => c === glowCols[i], start: () => glowCols[i], pick: set, custom: set, back: () => set(LOOKS[glow.look].cols[i]) });
 }
 // hold a colour for half a second to change it
 function onHold(b, fn) {
@@ -3964,14 +4000,14 @@ function sandBar(tool, group, dotIc) {
 function glowBar(tool, group, dotIc, put) {
   const col = () => { glow.erasing = false; }, ink = () => { col(); if (glow.grow) glow.lastGrow = glow.grow; }, line = () => glow.style;
   tool(`<img alt="" src="${glowStyleThumbs()[line()]}">`, 'Line', () => openPicker('Choose a line', GLOW_ORDER.map(i => GLOW_STYLES[i]), () => GLOW_ORDER.indexOf(glow.style), i => { glow.style = GLOW_ORDER[i]; ink(); glow.grow = 0; buildGbar(); }, GLOW_ORDER.map(i => glowStyleThumbs()[i])), !glow.erasing && !glow.shape && !glow.grow, 'Line style');
-  tool(ICON.shape, glow.shape ? GLOW_SHAPES[glow.shape] : 'Shapes', () => openPicker('Drop in a shape', GLOW_SHAPES, () => glow.shape, i => { glow.shape = i; ink(); glow.grow = 0; buildGbar(); }, shapeThumbs()), !glow.erasing && glow.shape > 0 && !glow.grow, 'Shapes');
+  tool(ICON.shape, glow.shape ? GLOW_SHAPES[glow.shape] : 'Shapes', () => openPicker('Drop in a shape', GLOW_SHAPES, () => glow.shape, i => { glow.shape = i; ink(); glow.grow = 0; buildGbar(); if (i === 8) flashMsg('Petal: press where it joins, then drag to its tip. Start in the middle to make a flower.'); }, shapeThumbs()), !glow.erasing && glow.shape > 0 && !glow.grow, 'Shapes');
   tool(ICON.grow, 'Grow', () => { glow.grow = glow.grow && !glow.erasing ? 0 : glow.grow || glow.lastGrow || 3; col(); flashMsg(glow.grow ? GROW_TIPS[glow.grow] : 'Back to drawing lines.'); }, !glow.erasing && glow.grow > 0, 'Grow patterns from nature');
   tool(ICON.eraser, 'Eraser', () => { glow.erasing = !glow.erasing; flashMsg(glow.erasing ? 'Eraser: rub out by drawing over it. Tap again to draw.' : 'Back to drawing.'); }, glow.erasing);
   tool(ICON.undo, 'Undo', () => glow.undo());
   const zi = Math.max(0, glow.sizes.indexOf(glow.size)); tool(dotIc([4, 8, 12, 16, 21][zi]), 'Size', () => { const n = (zi + 1) % 5; glow.size = glow.sizes[n]; flashMsg('Pen size: ' + ['finest', 'thin', 'medium', 'thick', 'extra thick'][n]); }, false, 'Pen size');
   tool(ICO('<path d="' + ['M3 16l3-6 3 5 3-9 3 8 3-5 3 6', 'M3 16c4-12 7-12 9-4s5 8 9-4', 'M3 15c6-10 12-10 18 0'][glow.smooth] + '"/>', 2.4), ['Tidy: off', 'Tidy', 'Tidier'][glow.smooth], () => { glow.smooth = (glow.smooth + 1) % 3; glow.keepSet(); flashMsg(['Tidy lines is off: lines go exactly where you do.', 'Tidy lines: wobbles are smoothed as you draw.', 'Extra tidy: big, smooth curves.'][glow.smooth]); }, glow.smooth > 0, 'Tidy my lines');
   const sy = glow.syms[glow.symI]; tool(sy + '×', sy === 1 ? 'Mirror: off' : 'Mirror', () => { glow.symI = (glow.symI + 1) % glow.syms.length; const n = glow.syms[glow.symI]; flashMsg(n === 1 ? 'Mirror is off. Good for writing.' : 'Mirror: your line is copied ' + n + ' times round the middle.'); }, sy > 1, 'Mirror');
-  const tn = tool('<i></i>', 'Colours', () => { setTone(1 - glow.tone); flashMsg(GLOW_TONES[glow.tone] + ' colours'); }, false, 'Swap between neon and pastel colours'); tn.querySelector('i').style.cssText = 'display:block;width:30px;height:20px;border-radius:6px;background:' + (glow.tone ? 'linear-gradient(90deg,#ffb3d1 0 34%,#fff3a6 34% 66%,#a9ecf5 66%)' : 'linear-gradient(90deg,#ff2d95 0 34%,#ffe600 34% 66%,#00f0ff 66%)');
+  const tn = tool('<i></i>', 'Colours', openLooks, false, 'Choose a palette. Now: ' + LOOKS[glow.look].nm); tn.querySelector('i').style.cssText = `display:block;width:30px;height:20px;border-radius:6px;background:linear-gradient(90deg,${glow.look === 8 ? blendCss(8) : [1, 3, 5].map((q, i) => mySets[glow.look][q] + ` ${i * 34}% ${i * 34 + 33}%`).join(',')})`;
   if (glow.grow && !glow.erasing) {
     group('own'); const th = growThumbs(), G = glow.gset, say = t => flashMsg(t);
     const use = k => { glow.grow = glow.lastGrow = k; say(GROW_TIPS[k]); };
@@ -3985,7 +4021,7 @@ function glowBar(tool, group, dotIc, put) {
   }
   group('cols');
   glowCols.forEach((hx, i) => { const b = put('sw', '', () => { glow.pal = 5; glow.one = hx; col(); }, !glow.erasing && glow.pal === 5 && glow.one === hx, 'Colour. Hold to change it'); b.style.background = hx; onHold(b, () => changeGlowCol(i)); });
-  const rb = put('sw', '', () => { glow.pal = 0; col(); flashMsg('Rainbow: the colour changes as you draw.'); }, !glow.erasing && glow.pal === 0, 'Rainbow'); rb.style.background = 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)';
+  const bl = LOOKS[glow.look], rb = put('sw', '', () => { glow.pal = bl.pal; col(); flashMsg('Blend: the colour changes as you draw, through all the ' + (glow.look === 8 ? 'colours you chose.' : bl.nm + ' colours.')); }, !glow.erasing && glow.pal !== 5, 'Blend of all these colours'); rb.style.background = `conic-gradient(${blendCss(glow.look)})`;
   const pk = put('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:24px">+</span>', null, !glow.erasing && glow.pal === 5 && !glowCols.includes(glow.one), 'Pick any colour');
   pk.style.background = glowCols.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
