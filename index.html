@@ -185,7 +185,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. Hold it flat like a tray, or press <b>Level it here</b> to use the angle you like. If the marbles roll uphill, tap <b>Tilt is backwards</b>.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
-      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them.</li>
+      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
       <li><b>Pop</b> has grid, spiral, heart, star, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
@@ -798,9 +798,12 @@ const KIT_COLS = ['#f472b6', '#facc15', '#38bdf8', '#4ade80', '#a78bfa', '#fb923
 const KIT = {
   switch: { nm: 'Switch', w: 0.1, h: 0.18, turn: 1 }, rocker: { nm: 'Rocker', w: 0.14, h: 0.18, turn: 1 }, button: { nm: 'Button', w: 0.17, h: 0.17 }, bubbles: { nm: 'Bubbles', w: 0.28, h: 0.19, turn: 1 },
   slider: { nm: 'Slider', w: 0.4, h: 0.09, turn: 1 }, dial: { nm: 'Dial', w: 0.22, h: 0.22 }, roller: { nm: 'Roller', w: 0.12, h: 0.23, turn: 1 }, stick: { nm: 'Joystick', w: 0.19, h: 0.19 },
-  cog: { nm: 'Cog' }, motor: { nm: 'Motor' }, spinner: { nm: 'Spinner', w: 0.3, h: 0.3 }, spring: { nm: 'Spring', w: 0.38, h: 0.1, turn: 1 }, light: { nm: 'Light', w: 0.13, h: 0.13 }
-}, KIT_KEYS = Object.keys(KIT), KIT_SETS = ['Busy board', 'Cog machine', 'Control panel', 'Empty board'];
-const isCog = o => o.k === 'cog' || o.k === 'motor';
+  cog: { nm: 'Cog' }, motor: { nm: 'Motor' }, spinner: { nm: 'Spinner', w: 0.3, h: 0.3 }, spring: { nm: 'Spring', w: 0.38, h: 0.1, turn: 1 }, light: { nm: 'Light', w: 0.13, h: 0.13 },
+  key: { nm: 'Key', w: 0.16, h: 0.16 }, star: { nm: 'Star', w: 0.22, h: 0.22 }, bar: { nm: 'Note bar', w: 0.26, h: 0.075, turn: 1 }, strum: { nm: 'Strings', w: 0.3, h: 0.25, turn: 1 }
+}, KIT_KEYS = Object.keys(KIT), KIT_SETS = ['Busy board', 'Cog machine', 'Control panel', 'Music board', 'Empty board'];
+// Spinner page designs that work small. The ones that draw light trails need the whole page
+const KIT_SPINS = [12, 5, 1, 2, 3, 10, 14, 13, 8, 7, 9];
+const isCog = o => o.k === 'cog' || o.k === 'motor', isSw = o => o.k === 'switch' || o.k === 'rocker' || o.k === 'key';
 const kit = {
   parts: [], groups: [], hold: new Map(), bits: [], building: false, sel: null, f: 1, hist: [], saved: null, from: null, mine: [], dots: 0, lastTick: 0,
   // ---- where things are
@@ -830,10 +833,10 @@ const kit = {
   // slide a cog so its teeth meet the nearest one
   mesh(o, near) { let b = null, bd = near; this.parts.forEach(q => { if (q === o || !isCog(q)) return; const d = Math.abs(Math.hypot(q.x - o.x, q.y - o.y) - this.rp(q) - this.rp(o)); if (d < bd) { bd = d; b = q; } }); if (!b) return false; const a = Math.atan2(o.y - b.y, o.x - b.x), r = this.rp(o) + this.rp(b); o.x = b.x + Math.cos(a) * r; o.y = b.y + Math.sin(a) * r; return true; },
   // ---- remembering it
-  dump() { const r = v => Math.round(v * 1e4) / 1e4; return JSON.stringify({ parts: this.parts.map(({ k, x, y, s, c, a }) => ({ k, x: r(x), y: r(y), s, c, a })), from: this.from || undefined }); },
+  dump() { const r = v => Math.round(v * 1e4) / 1e4; return JSON.stringify({ parts: this.parts.map(({ k, x, y, s, c, a, n, d }) => ({ k, x: r(x), y: r(y), s, c, a, n, d: k === 'spinner' ? d : undefined })), from: this.from || undefined }); },
   read(t) {
     const d = JSON.parse(t || 'null'); if (!d || !Array.isArray(d.parts)) return false; const n = (v, m) => clamp(v | 0, 0, m);
-    this.parts = d.parts.filter(o => o && KIT[o.k] && isFinite(o.x) && isFinite(o.y)).slice(0, 40).map(o => ({ k: o.k, x: clamp(+o.x, -3, 3), y: clamp(+o.y, -3, 3), s: n(o.s, 2), c: n(o.c, 7), a: n(o.a, 7) })); this.from = typeof d.from === 'string' ? d.from : null; this.sel = null; this.hold.clear(); this.link(); return true;
+    this.parts = d.parts.filter(o => o && KIT[o.k] && isFinite(o.x) && isFinite(o.y)).slice(0, 40).map(o => ({ k: o.k, x: clamp(+o.x, -3, 3), y: clamp(+o.y, -3, 3), s: n(o.s, 2), c: n(o.c, 7), a: n(o.a, 7), ...(o.k === 'bar' ? { n: n(o.n, 7) } : o.k === 'strum' ? { n: n(o.n, STRUM_SETS.length - 1) } : {}), ...(o.k === 'spinner' && (KIT_SPINS.includes(o.d) || /^m:[a-z0-9]{1,30}$/i.test(o.d)) ? { d: o.d } : {}) })); this.from = typeof d.from === 'string' ? d.from : null; this.sel = null; this.hold.clear(); this.link(); return true;
   },
   // fresh: nobody has touched the starter board yet, so it can still spread out to suit the screen
   fresh: false,
@@ -863,16 +866,46 @@ const kit = {
     this.parts = []; this.from = null; this.sel = null; this.hold.clear();
     if (i === 0) {
       [0, 1, 2, 3].forEach(n => p('switch', -0.86 + n * 0.25, -0.76, n)); p('light', 0.28, -0.8, 1); p('dial', 0.74, -0.68, 4);
-      p('button', -0.76, -0.3, 6, 2); p('button', -0.36, -0.4, 2, 0); p('button', -0.36, -0.16, 3, 0); p('stick', 0.03, -0.38, 5);
+      p('star', -0.76, -0.3, 6, 1); p('button', -0.36, -0.4, 2, 0); p('button', -0.36, -0.16, 3, 0); p('stick', 0.03, -0.38, 5);
       p('bubbles', -0.66, 0.15, 0); const m = p('motor', 0.78, -0.16, 1, 0), q = on(m, 150, 'cog', 2, 1); on(q, 60, 'cog', 0, 1);
       p('spinner', -0.66, 0.68, 4); p('roller', -0.08, 0.56, 3); p('spring', 0.52, 0.84, 1);
     }
     if (i === 1) { const m = { k: 'motor', x: -0.62 * ax, y: -0.5 * ay, s: 1, c: 1, a: 0 }; this.parts.push(m); let q = on(m, 25, 'cog', 2, 2); on(q, -75, 'cog', 5, 0); q = on(q, 20, 'cog', 0, 1); q = on(q, 70, 'cog', 3, 2); on(q, -20, 'cog', 6, 0); q = on(q, 150, 'cog', 4, 1); q = on(q, 200, 'cog', 1, 2); on(q, 115, 'cog', 2, 0); on(q, 215, 'cog', 5, 1); }
     if (i === 2) {
-      [0, 1, 2, 3, 4].forEach(n => p('switch', -0.84 + n * 0.24, -0.74, n)); p('light', 0.5, -0.8, 3); p('light', 0.8, -0.8, 6); p('rocker', -0.8, -0.24, 2); p('rocker', -0.44, -0.24, 5); p('dial', 0.06, -0.24, 0); p('dial', 0.62, -0.24, 1);
+      [0, 1, 2, 3, 4].forEach(n => p('switch', -0.84 + n * 0.24, -0.74, n)); p('light', 0.5, -0.8, 3); p('light', 0.8, -0.8, 1); p('rocker', -0.8, -0.24, 2); p('rocker', -0.44, -0.24, 5); p('dial', 0.06, -0.24, 0); p('dial', 0.62, -0.24, 1);
       p('slider', -0.5, 0.26, 4); p('slider', -0.5, 0.52, 3); p('slider', -0.5, 0.78, 2); p('stick', 0.6, 0.32, 6, 2); [0, 1, 2].forEach(n => p('button', 0.24 + n * 0.32, 0.8, n + 4, 0));
     }
+    if (i === 3) {
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach(n => { p('bar', (n % 4 - 1.5) * 0.48, n < 4 ? -0.76 : -0.5, 0, 0).n = n; }); p('strum', -0.52, 0.12, 0, 2).n = 0; p('strum', 0.52, 0.12, 0, 2).n = 4;
+      p('star', 0, 0.76, 6); p('light', -0.72, 0.76, 2); p('light', 0.72, 0.76, 0); p('key', -0.38, 0.76, 2); p('key', 0.38, 0.76, 0);
+    }
     this.link();
+  },
+  // ---- spinners from the Spinner page, and your own Glow drawings, painted once and then just turned
+  sheets: new Map(),
+  sheet(d) {
+    if (this.sheets.has(d)) return this.sheets.get(d); this.sheets.set(d, null); const c = document.createElement('canvas'), N = 600; c.width = c.height = N;
+    if (typeof d === 'string') {
+      STORE.get(d.slice(2)).then(l => { if (!l) { this.sheets.set(d, 'gone'); return; } const x = c.getContext('2d'); let far = 0.2; l.forEach(q => { for (let i = 0; i < q.xy.length; i += 2) far = Math.max(far, Math.hypot(q.xy[i], q.xy[i + 1])); }); const u = N / (R * 2) * 0.92 / (far + 0.04); x.setTransform(u, 0, 0, u, N / 2 - C * u, N / 2 - C * u); glow.unpack(l).forEach(q => glow.paintStroke(x, q, () => 1)); this.sheets.set(d, c); }).catch(() => this.sheets.set(d, 'gone')); return null;
+    }
+    const was = { g, C, R, d: spin.design }; g = c.getContext('2d'); C = N / 2; R = N / 2 * 0.98; spin.design = d; try { spin.paint(0, 1); this.sheets.set(d, c); } catch (e) { this.sheets.set(d, 'gone'); } g = was.g; C = was.C; R = was.R; spin.design = was.d; return this.sheets.get(d);
+  },
+  // spinners, note bars and strings each have a choice to make
+  choose() {
+    const o = this.sel, done = () => { this.click(o); this.keep(); buildGbar(); }; if (!o) { flashMsg('Tap a part on the board first.'); return; }
+    if (o.k === 'bar') openPicker('Which note?', NOTE_NAMES, () => o.n, i => { o.n = i; done(); });
+    else if (o.k === 'strum') openPicker('Choose your notes', STRUM_SETS.map(q => q[0]), () => o.n, i => { o.n = i; done(); });
+    else if (o.k === 'spinner') {
+      const th = spinThumbs(), l = glow.metas, d = [undefined, ...KIT_SPINS, ...l.map(m => 'm:' + m.id)];
+      openPicker('Choose a spinner', ['Three arms', ...KIT_SPINS.map(i => SPIN_ALL[i]), ...l.map(m => 'My ' + new Date(m.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))], () => d.indexOf(o.d), i => { o.d = d[i]; done(); }, [this.pics().spinner, ...KIT_SPINS.map(i => th[SPIN_ORDER.indexOf(i)]), ...l.map(m => m.thumb)]);
+    } else flashMsg('This is for spinners, note bars and strings.');
+  },
+  // a note bar, or the strings a finger passes over. h remembers where each finger was
+  strike(o) { o.lit = 1; marble.ding(o.n, 0.17); buzz(10); this.zapHue(BAR_HUES[o.n]); },
+  pluck(o, i, v) { const S1 = STRUM_SETS[o.n]; if (!o.str) o.str = S1[2].map(() => ({ d: 0, v: 0, glow: 0, y: 0 })); const q = o.str[i]; q.v += v * 0.013; q.glow = 1; A.pluck(S1[1] * Math.pow(2, S1[2][i] / 12), 0.3); buzz(8); this.zapHue(190 + i * 28); },
+  brush(P, h) {
+    const z = this.at(P); if (z !== h.over) { h.over = z; if (z && z.k === 'bar') this.strike(z); }
+    this.parts.forEach(o => { if (o.k !== 'strum') return; const a = this.local(o, { x: P.px, y: P.py }), b = this.local(o, P); if (Math.abs(b.y) > 0.22 && Math.abs(a.y) > 0.22) return; for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 0.095; if (a.x <= x && b.x > x || a.x >= x && b.x < x) { this.pluck(o, i, b.x > a.x ? 1 : -1); o.str[i].y = clamp(b.y, -0.18, 0.18); } } });
   },
   ready(i) { this.keep(); this.set(i); this.keep(); this.fit(); A.tone({ f: 700, to: 400, dur: 0.15, vol: 0.12 }); buzz(10); if (this.building) buildGbar(); flashMsg('Press Undo in Build if you want the last one back.'); },
   // ---- building
@@ -883,29 +916,31 @@ const kit = {
     if (isCog(me)) { const l = this.parts.filter(isCog).reverse(), t0 = rand(0, TAU); for (const q of l) for (let i = 0; i < 24; i++) { const t = t0 + i / 24 * TAU, d = this.rp(q) + this.rp(me), x = q.x + Math.cos(t) * d, y = q.y + Math.sin(t) * d; if (inside(x, y) && this.parts.every(o => o === q || Math.hypot(o.x - x, o.y - y) > rad(o) + r + 0.01)) return { x, y }; } }
     let best = { x: 0, y: 0 }, bd = -99; for (let i = 0; i < 160; i++) { const x = rand(-1, 1) * Math.max(0, X - h[0]), y = rand(-1, 1) * Math.max(0, Y - h[1]); let d = 0.12; this.parts.forEach(o => { const q = this.half(o); d = Math.min(d, Math.max(Math.abs(o.x - x) - q[0] - h[0], Math.abs(o.y - y) - q[1] - h[1])); }); d -= Math.hypot(x, y) * 0.01; if (d > bd) { bd = d; best = { x, y }; } } return best;
   },
-  make(k, at) { if (this.parts.length >= 40) { flashMsg('That is plenty for one board! Drag one to the bin to make room.'); return null; } const n = this.parts.filter(o => o.k === k).length, o = { k, x: 0, y: 0, s: 1, c: (n + KIT_KEYS.indexOf(k)) % 7, a: 0 }; Object.assign(o, at || this.gap(k, 1)); this.parts.push(o); this.link(); this.click(o); buzz(10); return o; },
+  zapHue(h) { this.parts.forEach(q => { if (q.k === 'light') { q.glow = 1; q.gc = `hsl(${h},90%,65%)`; } }); },
+  make(k, at) { if (this.parts.length >= 40) { flashMsg('That is plenty for one board! Drag one to the bin to make room.'); return null; } const n = this.parts.filter(o => o.k === k).length, o = { k, x: 0, y: 0, s: 1, c: k === 'star' ? 6 : (n + KIT_KEYS.indexOf(k)) % 7, a: 0 }; if (k === 'bar') o.n = n % 8; if (k === 'strum') o.n = 0; Object.assign(o, at || this.gap(k, 1)); this.parts.push(o); this.link(); this.click(o); buzz(10); return o; },
   add(k) { const o = this.make(k); if (o) { this.sel = o; this.keep(); } },
   carry(k, id, p) { const A1 = this.area(), o = this.make(k, { x: (p.x - A1.x) / this.u, y: (p.y - A1.y) / this.u }); if (!o) return false; this.sel = o; this.hold.set(id, { o, dx: 0, dy: 0, sx: p.x, sy: p.y, moved: true }); return true; },
   change(q) { const o = this.sel; if (!o) { flashMsg('Tap a part on the board first.'); return; }
     if (q === 'size') { const was = isCog(o) && o.G && o.G.l.length > 1; o.s = (o.s + 1) % 3; if (was) this.mesh(o, 0.2); flashMsg('Size: ' + ['small', 'medium', 'big'][o.s]); }
-    if (q === 'col') { o.c = (o.c + 1) % 8; }
+    if (q === 'col') { if (o.k === 'bar' || o.k === 'strum') { flashMsg('These colours go with the notes. Use Choose to change them.'); return; } if (o.k === 'spinner' && o.d != null) { flashMsg('This spinner has its own colours. Use Choose to swap it.'); return; } o.c = (o.c + 1) % 8; }
     if (q === 'turn') { if (!KIT[o.k].turn) { flashMsg('This one is the same every way round.'); return; } o.a = (o.a + 1) % 8; }
-    if (q === 'copy') { const n = this.make(o.k); if (!n) return; Object.assign(n, { s: o.s, c: o.c, a: o.a }, this.gapFor(n, o)); this.sel = n; }
+    if (q === 'copy') { const n = this.make(o.k); if (!n) return; Object.assign(n, { s: o.s, c: o.c, a: o.a, n: o.n, d: o.d }, this.gapFor(n, o)); this.sel = n; }
     if (q === 'bin') { this.drop(o); this.link(); this.keep(); return; }
     this.link(); if (q !== 'copy') this.click(this.sel); this.keep(); buzz(8); },
   gapFor(n, o) { this.parts.pop(); const at = this.gap(o.k, o.s); this.parts.push(n); return at; },
   drop(o) { const i = this.parts.indexOf(o); if (i >= 0) this.parts.splice(i, 1); if (this.sel === o) this.sel = null; A.tone({ f: 500, to: 160, dur: 0.18, vol: 0.16 }); buzz(10); },
   bin() { return { x: W - OX - R * 0.2, y: H - OY - R * 0.22, r: R * 0.13 }; },
   // ---- sounds. A part's colour picks its note
-  click(o) { const p = PACKS[board.pack]; if (o.k === 'switch' || o.k === 'rocker') p.toggle(true, o.c % 4); else if (isCog(o)) p.cog(o.c); else if (o.k === 'spring') p.twang(0.4); else p.btn(o.c % 5); },
+  click(o) { const p = PACKS[board.pack]; if (isSw(o)) p.toggle(true, o.c % 4); else if (o.k === 'bar') this.strike(o); else if (o.k === 'strum') { const f = STRUM_SETS[o.n]; o.str = null; f[2].forEach((q, i) => setTimeout(() => { if (cur === board && this.parts.includes(o)) this.pluck(o, i, 1); }, i * 70)); } else if (isCog(o)) p.cog(o.c); else if (o.k === 'spring') p.twang(0.4); else p.btn(o.c % 5); },
   // lights answer whatever you touch, in its colour
   zap(o, v = 1) { this.parts.forEach(q => { if (q.k === 'light' && q !== o) { q.glow = Math.max(q.glow || 0, v); q.gc = KIT_COLS[o.c]; } }); },
-  party() { const l = this.parts.filter(o => o.k === 'switch' || o.k === 'rocker'); if (l.length < 2 || !l.every(o => o.on)) return; setTimeout(() => { if (cur !== board || !board.own) return; PACKS[board.pack].big(); buzz(40); const A1 = this.area(), u = this.u; this.parts.forEach(o => { if (o.k === 'light') { o.glow = 1.6; o.gc = KIT_COLS[o.c]; } }); if (!calm) l.forEach(o => { for (let k = 0; k < 9; k++) { const a = rand(0, TAU), sp = rand(0.005, 0.02) * u; this.bits.push({ x: A1.x + o.x * u, y: A1.y + o.y * u, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - u * 0.008, s: rand(0.008, 0.016) * u, c: `hsl(${rand(0, 360) | 0},90%,65%)`, life: 1, rot: rand(0, TAU) }); } }); }, 170); },
+  party() { const l = this.parts.filter(isSw); if (l.length < 2 || !l.every(o => o.on)) return; setTimeout(() => { if (cur !== board || !board.own) return; PACKS[board.pack].big(); buzz(40); const A1 = this.area(), u = this.u; this.parts.forEach(o => { if (o.k === 'light') { o.glow = 1.6; o.gc = KIT_COLS[o.c]; } }); l.forEach(o => this.burst(o, 9)); }, 170); },
+  burst(o, n) { if (calm || this.bits.length > 260) return; const A1 = this.area(), u = this.u; for (let k = 0; k < n; k++) { const a = rand(0, TAU), sp = rand(0.006, 0.026) * u; this.bits.push({ x: A1.x + o.x * u, y: A1.y + o.y * u, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - u * 0.008, s: rand(0.008, 0.016) * u, c: `hsl(${rand(0, 360) | 0},90%,65%)`, life: 1, rot: rand(0, TAU) }); } },
   // ---- touching
   down(P) {
     const o = this.at(P, this.building ? 0.5 : 1); if (this.building) { if (!o) { if (this.sel) { this.sel = null; setTimeout(() => this.building && buildGbar(), 0); } return; } const A1 = this.area(); this.hold.set(P.id, { o, dx: o.x - (P.x - A1.x) / this.u, dy: o.y - (P.y - A1.y) / this.u, sx: P.x, sy: P.y, moved: false }); return; }
-    if (!o) { this.hold.set(P.id, { o: null }); return; } const h = { o, sx: P.x, sy: P.y, l: this.local(o, P), moved: false, t: now2() }, p = PACKS[board.pack], k = o.k; this.hold.set(P.id, h); h.last = Math.atan2(h.l.y, h.l.x);
-    if (k === 'button') { o.press = true; o.glow = 1; p.btn(o.c % 5); buzz(14); this.zap(o); } else if (k === 'slider') this.slide(o, h.l.x); else if (k === 'bubbles') this.pop(o, h); else if (isCog(o)) o.G.v = 0; else if (k === 'spinner') o.v = 0; else if (k === 'roller') o.v = 0; else if (k === 'stick' || k === 'spring') { o.held = true; h.ox = o.ox || 0; h.oy = o.oy || 0; }
+    if (!o || o.k === 'bar' || o.k === 'strum') { const h = { o: null, over: o }; this.hold.set(P.id, h); if (o && o.k === 'bar') this.strike(o); else if (o) { const l = this.local(o, P), i = Math.round(l.x / 0.095 + 2.5); if (i >= 0 && i < 6 && Math.abs(l.x - (i - 2.5) * 0.095) < 0.03) { this.pluck(o, i, 1); o.str[i].y = clamp(l.y, -0.18, 0.18); } } return; } const h = { o, sx: P.x, sy: P.y, l: this.local(o, P), moved: false, t: now2() }, p = PACKS[board.pack], k = o.k; this.hold.set(P.id, h); h.last = Math.atan2(h.l.y, h.l.x);
+    if (k === 'star') { o.press = true; o.glow = 1; o.chase = 1; p.big(); buzz(30); this.burst(o, 34); this.zap(o, 1.6); } else if (k === 'button') { o.press = true; o.glow = 1; p.btn(o.c % 5); buzz(14); this.zap(o); } else if (k === 'slider') this.slide(o, h.l.x); else if (k === 'bubbles') this.pop(o, h); else if (isCog(o)) o.G.v = 0; else if (k === 'spinner') o.v = 0; else if (k === 'roller') o.v = 0; else if (k === 'stick' || k === 'spring') { o.held = true; h.ox = o.ox || 0; h.oy = o.oy || 0; }
   },
   move(P) {
     const h = this.hold.get(P.id); if (!h) return; const o = h.o;
@@ -916,10 +951,11 @@ const kit = {
       if (!isCog(o)) { let bx = 0.03, by = 0.03, tx = null, ty = null; this.parts.forEach(z => { if (z === o) return; const ex = Math.abs(z.x - o.x), ey = Math.abs(z.y - o.y); if (ex < bx) { bx = ex; tx = z.x; } if (ey < by) { by = ey; ty = z.y; } }); if (tx != null) { o.x = tx; h.gx = tx; } if (ty != null) { o.y = ty; h.gy = ty; } }
       this.link(); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; return;
     }
-    if (!o) { const z = this.at(P); if (z && z.k === 'spring' && Math.hypot(P.vx, P.vy) > 2 && now2() - (z.tw || 0) > 220) { z.tw = now2(); const l = this.local(z, P); z.vy = (z.vy || 0) + (l.y >= 0 ? 1 : -1) * 0.03; this.twang(z, Math.min(1, Math.hypot(P.vx, P.vy) / 25)); } else if (z && z.k === 'bubbles') this.pop(z, h, P); return; }
+    if (!o) { this.brush(P, h); const z = this.at(P); if (z && z.k === 'spring' && Math.hypot(P.vx, P.vy) > 2 && now2() - (z.tw || 0) > 220) { z.tw = now2(); const l = this.local(z, P); z.vy = (z.vy || 0) + (l.y >= 0 ? 1 : -1) * 0.03; this.twang(z, Math.min(1, Math.hypot(P.vx, P.vy) / 25)); } else if (z && z.k === 'bubbles') this.pop(z, h, P); return; }
     const l = this.local(o, P), k = o.k, p = PACKS[board.pack], turn = () => { const a = Math.atan2(l.y, l.x); let d = a - h.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; h.last = a; return d; }; if (Math.hypot(P.x - h.sx, P.y - h.sy) > 8) h.moved = true;
     if (k === 'switch') { const d = l.y - h.l.y; if (!h.did && (d < -0.045 && !o.on || d > 0.045 && o.on)) { h.did = true; this.flip(o); } }
     else if (k === 'slider') this.slide(o, l.x); else if (k === 'bubbles') this.pop(o, h, P);
+    else if (k === 'key') { h.tw = (h.tw || 0) + turn(); if (!h.did && Math.abs(h.tw) > 0.6) { h.did = true; this.flip(o); } }
     else if (k === 'dial') { o.r = clamp((o.r == null ? -1.2 : o.r) + turn(), -2.36, 2.36); const v = Math.round((o.r + 2.36) / 4.71 * 11); if (v !== o.v) { o.v = v; A.noise({ f: 3000, q: 3, dur: 0.012, vol: 0.16 }); p.slide(v / 11); buzz(6, false); this.zap(o, 0.6); } }
     else if (isCog(o)) { const d = turn() / o.ratio, dt = Math.max(8, now2() - h.t); h.t = now2(); o.G.a += d; o.G.v = o.G.v * 0.5 + d / dt * 8; }
     else if (k === 'spinner') { const d = turn(), dt = Math.max(8, now2() - h.t); h.t = now2(); o.r = (o.r || 0) + d; o.v = clamp((o.v || 0) * 0.5 + d / dt * 8, -0.7, 0.7); }
@@ -931,7 +967,7 @@ const kit = {
     const h = this.hold.get(P.id); if (!h) return; this.hold.delete(P.id); const o = h.o;
     if (this.building) { if (h.bin) this.drop(o); else if (h.moved) this.sel = o; else { this.sel = this.sel === o ? null : o; buzz(6); } this.link(); this.keep(); setTimeout(() => this.building && !this.hold.size && buildGbar(), 0); return; }
     if (!o) return; const k = o.k;
-    if (k === 'switch' && !h.did && !h.moved || k === 'rocker') this.flip(o); else if (k === 'button') { o.press = [...this.hold.values()].some(q => q.o === o); PACKS[board.pack].up(o.c % 5); } else if (k === 'motor' && !h.moved) { o.on = !o.on; PACKS[board.pack].toggle(o.on, 1); buzz(14); this.zap(o); }
+    if ((k === 'switch' || k === 'key') && !h.did && !h.moved || k === 'rocker') this.flip(o); else if (k === 'button' || k === 'star') { o.press = [...this.hold.values()].some(q => q.o === o); PACKS[board.pack].up(o.c % 5); } else if (k === 'motor' && !h.moved) { o.on = !o.on; PACKS[board.pack].toggle(o.on, 1); buzz(14); this.zap(o); }
     else if (k === 'light' && !h.moved) { o.on = !o.on; PACKS[board.pack].btn(o.c % 5); buzz(10); } else if (k === 'spring') { o.held = false; this.twang(o, Math.min(1, Math.hypot(o.ox || 0, o.oy || 0) / 0.17)); } else if (k === 'stick') { o.held = false; o.way = -1; A.noise({ f: 2600, q: 3, dur: 0.02, vol: 0.12 }); }
   },
   leave() { this.hold.clear(); this.parts.forEach(o => { o.press = o.held = false; o.way = -1; }); },
@@ -981,6 +1017,20 @@ const kit = {
     } else if (isCog(o)) {
       const m = KIT_M * q * 0.98, a = o.G ? o.ratio * o.G.a + o.off : 0, n = KIT_TEETH[o.s]; o.ang = a; board.drawGear.call({ gm: m }, { n, rp: n * KIT_M / 2 * q, x: 0, y: 0, col }, a);
       if (o.k === 'motor') { const r = 0.075 + 0.02 * o.s; if (o.on && !this.building) glowOn('#fff7c2', 16); disc(0, 0, r, o.on ? '#fff7c2' : '#241d31'); off(); g.save(); g.scale(r * q, r * q); g.fillStyle = o.on ? '#1a1424' : '#facc15'; g.beginPath(); [[0.12, -0.7], [-0.46, 0.12], [-0.05, 0.12], [-0.14, 0.7], [0.46, -0.16], [0.06, -0.16]].forEach(z => g.lineTo(z[0], z[1])); g.closePath(); g.fill(); g.restore(); }
+    } else if (o.k === 'spinner' && o.d != null && this.sheet(o.d) !== 'gone') {
+      const c = this.sheet(o.d), r = 0.29; disc(0.008, 0.018, r, 'rgba(0,0,0,.4)'); disc(0, 0, r, '#05030a'); g.save(); g.beginPath(); g.arc(0, 0, r * q, 0, TAU); g.clip(); g.imageSmoothingQuality = 'high'; if (o.d === 14) { const was = { C, R, d: spin.design }; C = 0; R = r * q; spin.design = 14; try { spin.paint(o.r || 0, 1); } catch (e) {} C = was.C; R = was.R; spin.design = was.d; } else if (c) { g.rotate(o.r || 0); g.drawImage(c, -r * q, -r * q, r * 2 * q, r * 2 * q); } g.restore(); g.beginPath(); g.arc(0, 0, r * q, 0, TAU); g.strokeStyle = '#d9c48a'; g.lineWidth = 0.012 * q; g.stroke();
+    } else if (o.k === 'key') {
+      o.an = (o.an || 0) + ((o.on ? 1 : 0) - (o.an || 0)) * 0.25; disc(0, 0.01, 0.155, '#06040a'); disc(0, 0, 0.15, '#8b84a0'); disc(0, 0, 0.15, shine(0, 0, 0.15)); disc(0, 0, 0.105, '#1d1728'); [[0, -0.127, 0], [0.127, 0, 1]].forEach(([x, y, n]) => { const on = n === (o.on ? 1 : 0); if (on && n) glowOn(col, 9); disc(x, y, 0.012, on ? n ? col : '#fff' : '#4a4160'); off(); });
+      g.save(); g.rotate(o.an * Math.PI / 2); rr(-0.02 * q, -0.09 * q, 0.04 * q, 0.18 * q, 0.015 * q); g.fillStyle = '#05030a'; g.fill(); g.lineCap = 'round'; line(0, 0.055, 0, -0.045, 0.03, '#e6d6a0'); g.beginPath(); g.ellipse(0, -0.062 * q, 0.062 * q, 0.046 * q, 0, 0, TAU); g.fillStyle = col; g.fill(); g.beginPath(); g.ellipse(0, -0.072 * q, 0.04 * q, 0.02 * q, 0, 0, TAU); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); disc(0, -0.06, 0.015, '#1d1728'); g.restore();
+    } else if (o.k === 'star') {
+      o.chase = Math.max(0, (o.chase || 0) - 0.012); const t = Math.floor(now2() / 70); for (let n = 0; n < 16; n++) { const a = n / 16 * TAU, on = o.chase > 0 && (n + t) % 3 === 0, c = on ? `hsl(${n * 23},95%,65%)` : '#2f2840'; if (on) glowOn(c, 10); disc(Math.cos(a) * 0.205, Math.sin(a) * 0.205, 0.013, c); off(); }
+      const b = { x: 0, y: 0, r: 0.15 * q, d: o.d1 || 0, press: o.press, glow: o.glow || 0 }; board.drawBtn(b, col); o.d1 = b.d; o.glow = b.glow; g.save(); g.translate(0, -b.r * 0.1 * (1 - b.d)); g.fillStyle = o.c === 7 ? 'rgba(40,20,60,.75)' : 'rgba(255,255,255,.92)'; g.beginPath(); for (let n = 0; n < 10; n++) { const z = b.r * (n % 2 ? 0.2 : 0.46), a = n / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * z, Math.sin(a) * z); } g.closePath(); g.fill(); g.restore();
+    } else if (o.k === 'bar') {
+      const h = BAR_HUES[o.n], L = 0.25 * (1.05 - o.n * 0.03), w = 0.06; o.lit = Math.max(0, (o.lit || 0) - 0.035); rr(-L * q, (-w + 0.02) * q, L * 2 * q, w * 2 * q, 0.034 * q); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); if (o.lit > 0.02) glowOn(`hsl(${h},95%,62%)`, o.lit * 26); box(L, w, 0.034, `hsl(${h},82%,${52 + o.lit * 25}%)`); off(); rr((-L + 0.014) * q, -0.05 * q, (L * 2 - 0.028) * q, 0.028 * q, 0.014 * q); g.fillStyle = 'rgba(255,255,255,.4)'; g.fill();
+      [-1, 1].forEach(sd => disc(sd * (L - 0.035), 0.012, 0.011, 'rgba(20,10,30,.55)')); g.save(); g.rotate(-(o.a || 0) * Math.PI / 4); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(20,10,30,.85)'; g.font = `800 ${Math.max(6, Math.round(0.085 * q))}px ui-rounded, system-ui, sans-serif`; g.fillText(BAR_NOTES[o.n][0], 0, 0.008 * q); g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    } else if (o.k === 'strum') {
+      box(0.295, 0.245, 0.05, '#1b2a44'); edge(); box(0.27, 0.22, 0.035, '#0a1222'); [-0.2, 0.2].forEach(y => line(-0.255, y, 0.255, y, 0.014, '#8b84a0'));
+      for (let n = 0; n < 6; n++) { const x = (n - 2.5) * 0.095, z = o.str && o.str[n] || { d: 0, v: 0, glow: 0, y: 0 }; z.v = (z.v - z.d * 0.19) * 0.88; z.d += z.v; z.glow = Math.max(0, z.glow - 0.022); const c = `hsl(${190 + n * 28},90%,${60 + z.glow * 20}%)`, path = () => { g.beginPath(); g.moveTo(x * q, -0.2 * q); g.quadraticCurveTo((x + z.d * 2) * q, z.y * q, x * q, 0.2 * q); g.stroke(); }; g.lineCap = 'round'; if (z.glow > 0.02) glowOn(c, z.glow * 16); g.strokeStyle = c; g.lineWidth = (0.013 + z.glow * 0.01) * q; path(); off(); g.strokeStyle = `rgba(255,255,255,${0.4 + z.glow * 0.5})`; g.lineWidth = 0.005 * q; path(); }
     } else if (o.k === 'spinner') {
       disc(0.008, 0.016, 0.1, 'rgba(0,0,0,.35)'); g.save(); g.rotate(o.r || 0); for (let n = 0; n < 3; n++) { g.save(); g.rotate(n * TAU / 3); line(0, 0, 0, -0.19, 0.12, col); disc(0, -0.19, 0.1, col); disc(0, -0.19, 0.1, shine(0, -0.19, 0.1)); disc(0, -0.19, 0.052, '#15101d'); g.beginPath(); g.arc(0, -0.19 * q, 0.05 * q, 0, TAU); g.strokeStyle = '#cfc9da'; g.lineWidth = 0.014 * q; g.stroke(); g.restore(); }
       disc(0, 0, 0.085, '#d9d4e4'); disc(0, 0, 0.085, shine(0, 0, 0.085)); disc(0, 0, 0.03, '#3a3249'); g.restore();
@@ -992,7 +1042,7 @@ const kit = {
     } else if (o.k === 'stick') {
       const x = o.ox || 0, y = o.oy || 0; disc(0, 0.01, 0.185, '#06040a'); disc(0, 0, 0.18, '#2b2436'); edge(); for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4, on = o.way === n; if (on) glowOn(col, 10); disc(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.011, on ? col : '#4a4160'); off(); } disc(0, 0, 0.1, '#0b0811'); line(0, 0, x, y, 0.055, '#8b84a0'); disc(x + 0.01, y + 0.02, 0.1, 'rgba(0,0,0,.4)'); disc(x, y, 0.1, col); disc(x, y, 0.1, shine(x, y, 0.1));
     } else {
-      const b = Math.min(1, o.glow || 0), c = b > 0.05 && o.gc ? o.gc : col, on = Math.max(o.on ? 0.85 : 0, b); o.glow = Math.max(0, (o.glow || 0) - 0.03); disc(0, 0.008, 0.125, '#06040a'); disc(0, 0, 0.12, '#8b84a0'); disc(0, 0, 0.1, '#1d1728'); if (on > 0.03) { glowOn(c, 0.22 * q * on); } g.save(); g.globalAlpha *= 0.22 + 0.78 * on; disc(0, 0, 0.095, c); g.restore(); off(); const z = g.createRadialGradient(-0.03 * q, -0.035 * q, 0.004 * q, 0, 0, 0.095 * q); z.addColorStop(0, `rgba(255,255,255,${0.55 + 0.4 * on})`); z.addColorStop(0.5, `rgba(255,255,255,${0.35 * on})`); z.addColorStop(1, 'rgba(0,0,0,.12)'); disc(0, 0, 0.095, z);
+      const b = Math.min(1, o.glow || 0), lit = o.on || this.parts.some(z => isSw(z) && z.on && z.c === o.c), c = !lit && b > 0.05 && o.gc ? o.gc : col, on = Math.max(lit ? 0.85 : 0, b); o.glow = Math.max(0, (o.glow || 0) - 0.03); disc(0, 0.008, 0.125, '#06040a'); disc(0, 0, 0.12, '#8b84a0'); disc(0, 0, 0.1, '#1d1728'); if (on > 0.03) { glowOn(c, 0.22 * q * on); } g.save(); g.globalAlpha *= 0.22 + 0.78 * on; disc(0, 0, 0.095, c); g.restore(); off(); const z = g.createRadialGradient(-0.03 * q, -0.035 * q, 0.004 * q, 0, 0, 0.095 * q); z.addColorStop(0, `rgba(255,255,255,${0.55 + 0.4 * on})`); z.addColorStop(0.5, `rgba(255,255,255,${0.35 * on})`); z.addColorStop(1, 'rgba(0,0,0,.12)'); disc(0, 0, 0.095, z);
     }
   },
   draw() {
@@ -1011,7 +1061,7 @@ const kit = {
   // pictures for the menu, drawn by the same code as the real parts
   pics() {
     if (this.pc) return this.pc; const was = g; this.pc = {};
-    KIT_KEYS.forEach((k, i) => { const c = document.createElement('canvas'); c.width = c.height = 96; g = c.getContext('2d'); const o = { k, s: 0, c: i % 7, a: 0, on: k !== 'motor', an: 1, r: k === 'spinner' ? 0.3 : undefined }, p = KIT[k], m = isCog(o) ? this.rp(o) + KIT_M : Math.max(p.w, p.h); g.translate(48, 48); if (k === 'light') o.on = true; try { this.paint(o, 45 / m); } catch (e) {} this.pc[k] = c.toDataURL(); });
+    KIT_KEYS.forEach((k, i) => { const c = document.createElement('canvas'); c.width = c.height = 96; g = c.getContext('2d'); const o = { k, s: 0, c: k === 'star' ? 6 : i % 7, a: 0, n: k === 'bar' ? 3 : 0, on: k !== 'motor', an: 1, r: k === 'spinner' ? 0.3 : undefined }, p = KIT[k], m = isCog(o) ? this.rp(o) + KIT_M : Math.max(p.w, p.h); g.translate(48, 48); if (k === 'light') o.on = true; try { this.paint(o, 45 / m); } catch (e) {} this.pc[k] = c.toDataURL(); });
     g = was; return this.pc;
   }
 };
@@ -4367,6 +4417,7 @@ function kitBar(tool, group) {
   tool(ICON.undo, 'Undo', () => kit.undo()); group();
   const t = (ic, nm, q, tip) => { const b = tool(ic, nm, () => kit.change(q), false, tip); if (!o) b.style.opacity = 0.4; };
   t(`<i style="display:block;width:${o ? [9, 15, 22][o.s] : 15}px;height:${o ? [9, 15, 22][o.s] : 15}px;border-radius:50%;background:#fff"></i>`, 'Size', 'size', 'Change the size'); t(`<i style="display:block;width:22px;height:22px;border-radius:50%;background:${o ? KIT_COLS[o.c] : 'conic-gradient(#f472b6,#facc15,#4ade80,#38bdf8,#a78bfa,#f472b6)'}"></i>`, 'Colour', 'col', 'Change the colour');
+  const ch = tool(ICO('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>'), 'Choose', () => kit.choose(), false, 'Choose the spinner or the notes'); if (!o || !['spinner', 'bar', 'strum'].includes(o.k)) ch.style.opacity = 0.4;
   t(ICO('<path d="M19 12a7 7 0 1 1-2-5"/><path d="M18 3v5h-5"/>'), 'Turn', 'turn', 'Turn it round'); t(ICO('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M4 15V6a2 2 0 012-2h9"/>'), 'Copy', 'copy', 'Make another one'); t(ICON.bin, 'Remove', 'bin', 'Take it off the board');
 }
 function playBar(tool, group) {
