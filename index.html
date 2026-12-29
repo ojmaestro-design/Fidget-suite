@@ -2291,7 +2291,7 @@ const spin = {
 };
 
 /* ================= MODE: GLOW (draw with light) ================= */
-const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal', 'Cloud', 'Moon', 'Flower', 'Butterfly', 'Fish', 'Cat', 'Dinosaur', 'Rocket', 'Car', 'House'], GLOW_BASIC = 9, GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
+const GLOW_SHAPES = ['Freehand', 'Circle', 'Triangle', 'Square', 'Diamond', 'Hexagon', 'Star', 'Heart', 'Petal', 'Cloud', 'Moon', 'Flower', 'Butterfly', 'Fish', 'Cat', 'Dinosaur', 'Rocket', 'Car', 'House', 'Speech bubble', 'Crown', 'Snowman', 'Tree', 'Rainbow', 'Lightning'], GLOW_BASIC = 9, GLOW_SMOOTH = ['Off', 'Smooth', 'Extra smooth'];
 // stickers for the light board, drawn the right way up (x across, y down) then turned to match the other shapes
 const STICKERS = (() => {
   const arc = (x, y, r, a, b, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), P = Math.PI;
@@ -2307,9 +2307,38 @@ const STICKERS = (() => {
     round([[-1, 0.42], [-0.55, 0.02], [-0.12, -0.2], [0.24, -0.1], [0.4, -0.45], [0.46, -0.84], [0.76, -0.94], [1, -0.72], [0.74, -0.58], [0.68, -0.18], [0.56, 0.24], [0.52, 0.78], [0.28, 0.78], [0.2, 0.42], [-0.18, 0.44], [-0.24, 0.78], [-0.48, 0.78], [-0.52, 0.36]]),
     [[0, -1], [0.3, -0.55], [0.34, 0.1], [0.68, 0.55], [0.68, 0.85], [0.28, 0.58], [0.15, 0.85], [-0.15, 0.85], [-0.28, 0.58], [-0.68, 0.85], [-0.68, 0.55], [-0.34, 0.1], [-0.3, -0.55]],
     [[-0.97, 0.3], [-0.92, -0.05], [-0.52, -0.14], [-0.26, -0.55], [0.34, -0.55], [0.62, -0.12], [0.94, 0], [0.97, 0.3], ...arc(0.52, 0.3, 0.22, 0, P, 10), ...arc(-0.52, 0.3, 0.22, 0, P, 10)],
-    [[0, -0.92], [0.4, -0.54], [0.4, -0.82], [0.6, -0.82], [0.6, -0.35], [0.95, -0.02], [0.72, -0.02], [0.72, 0.82], [0.2, 0.82], [0.2, 0.28], [-0.2, 0.28], [-0.2, 0.82], [-0.72, 0.82], [-0.72, -0.02], [-0.95, -0.02]]
+    [[0, -0.92], [0.4, -0.54], [0.4, -0.82], [0.6, -0.82], [0.6, -0.35], [0.95, -0.02], [0.72, -0.02], [0.72, 0.82], [0.2, 0.82], [0.2, 0.28], [-0.2, 0.28], [-0.2, 0.82], [-0.72, 0.82], [-0.72, -0.02], [-0.95, -0.02]],
+    [...arc(0.52, -0.3, 0.4, -P / 2, 0, 8), ...arc(0.52, 0.1, 0.4, 0, P / 2, 8), [-0.12, 0.5], [-0.5, 0.92], [-0.42, 0.5], ...arc(-0.52, 0.1, 0.4, P / 2 + 0.2, P, 8), ...arc(-0.52, -0.3, 0.4, P, P * 1.5, 8)],
+    [[-0.82, 0.6], [-0.92, -0.45], [-0.45, 0], [0, -0.72], [0.45, 0], [0.92, -0.45], [0.82, 0.6]],
+    [...arc(0, -0.55, 0.36, P * 0.68, P * 2.32, 30), ...arc(0, 0.32, 0.6, -P * 0.39, P * 1.39, 44)],
+    [[0, -0.95], [0.4, -0.42], [0.2, -0.42], [0.6, 0.12], [0.34, 0.12], [0.78, 0.66], [0.14, 0.66], [0.14, 0.95], [-0.14, 0.95], [-0.14, 0.66], [-0.78, 0.66], [-0.34, 0.12], [-0.6, 0.12], [-0.2, -0.42], [-0.4, -0.42]],
+    [...arc(0, 0.5, 0.96, P, P * 2, 44), ...arc(0, 0.5, 0.36, P * 2, P, 26)],
+    [[0.2, -1], [-0.55, 0.12], [-0.08, 0.12], [-0.3, 1], [0.58, -0.24], [0.1, -0.24], [0.5, -1]]
   ].map(l => l.map(([x, y]) => [-y, x]));
 })();
+// the little extra lines inside each sticker, in the same order
+const STICK_MORE = (() => {
+  const P = Math.PI, arc = (x, y, r, a, b, q = 1) => Array.from({ length: 17 }, (_, i) => { const t = a + (b - a) * i / 16; return [x + Math.cos(t) * r, y + Math.sin(t) * r * q]; }), o = (x, y, r, q) => arc(x, y, r, 0, P * 2, q), dot = (x, y) => o(x, y, 0.035), smile = (x, y, r) => arc(x, y, r, 0.35, P - 0.35);
+  return [
+    [dot(-0.22, 0.08), dot(0.2, 0.08), smile(-0.01, 0.12, 0.14)],
+    [arc(-0.42, -0.18, 0.12, 0.2, P - 0.2), smile(-0.36, 0.2, 0.14), [[0.42, -0.02], [0.72, -0.02]], [[0.57, -0.17], [0.57, 0.13]]],
+    [o(0, 0, 0.27), dot(-0.09, -0.05), dot(0.09, -0.05), smile(0, 0, 0.12)],
+    [[[0, -0.3], [0, 0.3]], [[0, -0.32], [-0.07, -0.6], [-0.2, -0.72]], [[0, -0.32], [0.07, -0.6], [0.2, -0.72]], o(-0.58, -0.45, 0.14), o(0.58, -0.45, 0.14), o(-0.46, 0.4, 0.1), o(0.46, 0.4, 0.1)],
+    [dot(0.6, -0.1), arc(0.12, 0, 0.32, -0.9, 0.9), arc(-0.18, 0, 0.26, -0.8, 0.8), o(1.12, -0.32, 0.06), o(1.22, -0.55, 0.09)],
+    [dot(-0.32, -0.08), dot(0.32, -0.08), [[-0.07, 0.16], [0.07, 0.16], [0, 0.24], [-0.07, 0.16]], arc(-0.1, 0.24, 0.1, 0, P), arc(0.1, 0.24, 0.1, 0, P), [[-0.42, 0.2], [-1.02, 0.12]], [[-0.42, 0.3], [-1, 0.38]], [[0.42, 0.2], [1.02, 0.12]], [[0.42, 0.3], [1, 0.38]]],
+    [dot(0.72, -0.76), o(-0.14, 0.08, 0.08), o(0.18, 0.16, 0.06), o(0.42, 0.02, 0.07), arc(0.86, -0.7, 0.1, 0.4, 1.9)],
+    [o(0, -0.22, 0.16), [[-0.27, -0.58], [0.27, -0.58]], [[-0.32, 0.3], [0.32, 0.3]], [[-0.15, 0.92], [-0.08, 1.2], [0, 1.02], [0.08, 1.2], [0.15, 0.92]]],
+    [o(-0.52, 0.32, 0.14), o(0.52, 0.32, 0.14), [[-0.4, -0.14], [-0.2, -0.43], [0.02, -0.43], [0.02, -0.14], [-0.4, -0.14]], [[0.14, -0.14], [0.14, -0.43], [0.29, -0.43], [0.48, -0.14], [0.14, -0.14]]],
+    [[[-0.52, 0.12], [-0.28, 0.12], [-0.28, 0.36], [-0.52, 0.36], [-0.52, 0.12]], [[0.3, 0.12], [0.54, 0.12], [0.54, 0.36], [0.3, 0.36], [0.3, 0.12]], dot(0.1, 0.55), [[0.5, -0.94], [0.58, -1.06], [0.46, -1.16], [0.56, -1.3]]],
+    [[[-0.45, -0.28], [-0.45, 0.2]], [[-0.45, -0.04], [-0.12, -0.04]], [[-0.12, -0.28], [-0.12, 0.2]], [[0.2, -0.06], [0.2, 0.2]], dot(0.2, -0.24), [[0.52, -0.28], [0.52, 0.04]], dot(0.52, 0.2)],
+    [[[-0.78, 0.36], [0.78, 0.36]], o(-0.92, -0.54, 0.08), o(0, -0.82, 0.09), o(0.92, -0.54, 0.08), [[0, 0], [0.12, 0.14], [0, 0.28], [-0.12, 0.14], [0, 0]]],
+    [dot(-0.13, -0.62), dot(0.13, -0.62), [[0, -0.54], [0.24, -0.48], [0, -0.44]], smile(0, -0.42, 0.14), dot(0, 0.05), dot(0, 0.3), dot(0, 0.55), [[-0.52, 0.05], [-0.98, -0.3]], [[0.52, 0.05], [0.98, -0.3]], [[-0.44, -0.86], [0.44, -0.86]], [[-0.26, -0.86], [-0.26, -1.2], [0.26, -1.2], [0.26, -0.86]]],
+    [o(0, -0.28, 0.06), o(-0.2, 0, 0.06), o(0.22, 0.04, 0.06), o(-0.36, 0.48, 0.06), o(0.06, 0.4, 0.06), o(0.42, 0.5, 0.06), [[0, -1.24], [0.06, -1.1], [0.2, -1.1], [0.09, -1.01], [0.13, -0.87], [0, -0.95], [-0.13, -0.87], [-0.09, -1.01], [-0.2, -1.1], [-0.06, -1.1], [0, -1.24]]],
+    [arc(0, 0.5, 0.76, P, P * 2), arc(0, 0.5, 0.56, P, P * 2)],
+    [[[0.86, -0.5], [1.05, -0.6]], [[-0.82, 0.2], [-1, 0.28]], [[0.5, 0.42], [0.66, 0.55]]]
+  ].map(a => a.map(l => l.map(([x, y]) => [-y, x])));
+})();
+const BOARD_LIGHTS = [['Purple', 275], ['Pink', 325], ['Warm', 42], ['Green', 145], ['Blue', 200], ['Changing', -1], ['Off', null]];
 const GLOW_STYLES = ['Neon', 'Dotted', 'LED board', 'Ribbon', 'Sparkle', 'Soft glow', 'Brush', 'Silk'], GLOW_ORDER = [0, 5, 6, 7, 3, 1, 2, 4], GLOW_FILLS = ['Outline', 'Solid', 'See-through'];
 const GROW_KINDS = ['Off', 'Sunflower', 'Shell', 'Curls', 'Snowflake', 'Dandelion', 'Feather'];
 // The palettes. Everything in Glow uses these: the colour spots, the blend, shapes, Grow and Colour shift.
@@ -2347,7 +2376,7 @@ const STORE = {
 };
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
-  hint: 'Draw with light.', door: 'mirror', desk: { mirror: { symI: 3, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 2, shape: 0, grow: 0, size: 0.5 } }, open: { mirror: null, board: null },
+  hint: 'Draw with light.', light: 0, door: 'mirror', desk: { mirror: { symI: 3, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 0, shape: 0, grow: 0, size: 1 } }, open: { mirror: null, board: null },
   // Glow opens with the mirrors on. Light board is the same place with the mirrors off, and stickers. Each door remembers its own tools and its own unfinished drawing; My drawings is shared
   useDoor(d) {
     if (this.door === d) return; this.spinOff(); this.settle(); this.keepNow(); let id = this.did; if (!id && !this.history.length) try { id = localStorage.getItem('fs-drawing'); } catch (e) {}
@@ -2355,7 +2384,7 @@ const glow = {
     this.strokes = []; this.history = []; this.replay = null; this.dirty = false; if (this.art) { this.liveReset(); this.wipe(this.art); } const next = this.open[d]; this.did = null; try { next ? localStorage.setItem('fs-drawing', next) : localStorage.removeItem('fs-drawing'); localStorage.setItem('fs-glowdoors', JSON.stringify(Object.assign({ at: d }, this.open))); } catch (e) {}
     if (next) this.openOne(next, true).then(ok => { if (!ok && this.door === d && !this.did) this.setDid(); });
   },
-  sayDoor() { this.hint = this.door === 'board' ? 'Draw a picture in lights, or drop in a sticker.' : 'Draw with light.'; },
+  sayDoor() { this.hint = this.door === 'board' ? 'Write or draw with a light pen, or drop in a sticker.' : 'Draw with light.'; },
   strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
   buttons() {
     const lite = this.door === 'board'; return [
@@ -2363,6 +2392,7 @@ const glow = {
       ...(lite && !this.spin ? [] : [{ label: this.spin ? 'Stop spinning' : 'Spin it', fn: () => { if (this.spin) this.spinStop(); else this.spinStart(); } }]),
       ...(this.spin ? [spinSnd.btn(), spinHue.btn()] : []),
       { label: this.replay ? 'Stop replay' : 'Replay', fn: () => { this.spinOff(); if (this.replay) this.replay = null; else this.startReplay(); } },
+      ...(lite ? [{ label: 'Light: ' + BOARD_LIGHTS[this.light][0] + '  ›', fn: () => openPicker('Colour of the light', BOARD_LIGHTS.map(q => q[0]), () => this.light, i => { this.light = i; try { localStorage.setItem('fs-boardlight', i); } catch (e) {} updateAct(); }) }] : []),
       { label: 'New page', fn: () => this.newPage() },
       { label: 'Save picture', fn: () => savePicture('my-glow-art.png') },
       ...(lite ? [] : [{ label: 'More settings  ›', fn: () => openGlowSet() }])
@@ -2736,7 +2766,19 @@ const glow = {
     const p = s.pts, from = s.style === 1 && i ? i + 1 : i; if (from > j) return; const b0 = s.flow && this.turns(p, i), b1 = s.flow && this.turns(p, j);
     this.paintOnce(ctx, { pts: p.slice(from, j + 1), style: s.style, sym: s.sym, sz: s.sz, flow: s.flow, ring: s.ring, off: from, n: all, b0, b1, pre: b0 ? null : p[from - 1] || (s.ring ? p[p.length - 2] : null), post: b1 ? null : p[j + 1] || (s.ring && j === p.length - 1 ? p[1] : null) }, alphaOf);
   },
+  paintMore(ctx, s, alphaOf) {
+    const L = STICK_MORE[s.shape - GLOW_BASIC], V = STICKERS[s.shape - GLOW_BASIC], p = s.pts; if (!L || p.length < 4 || s.fill === 1 && s.style === 2) return;
+    const box = (l, f, h) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; l.forEach(q => { const x = f(q), y = h(q); a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return [a, b, c, d]; }, A = box(V, v => v[1], v => -v[0]), B = box(p, q => q.x, q => q.y), k = Math.max((B[1] - B[0]) / (A[1] - A[0]), (B[3] - B[2]) / (A[3] - A[2])), ox = (B[0] + B[1]) / 2 - (A[0] + A[1]) / 2 * k, oy = (B[2] + B[3]) / 2 - (A[2] + A[3]) / 2 * k, gap = R * (s.style === 1 ? 0.04 : 0.014);
+    L.forEach((l, m) => { const c = s.fill ? [0, 0, 100] : p[Math.floor((m + 0.5) / L.length * (p.length - 1))].c, out = []; l.forEach((v, i) => { const x = ox + v[1] * k, y = oy - v[0] * k; if (i) { const a = l[i - 1], x0 = ox + a[1] * k, y0 = oy - a[0] * k, n = Math.max(1, Math.round(Math.hypot(x - x0, y - y0) / gap)); for (let j = 0; j < n; j++) out.push({ x: x0 + (x - x0) * j / n, y: y0 + (y - y0) * j / n, t: p[p.length - 1].t, c, v: 5, k: false }); } if (i === l.length - 1) out.push({ x, y, t: p[p.length - 1].t, c, v: 5, k: false }); });
+      this.paintOnce(ctx, { pts: out, style: s.style === 5 ? 0 : s.style, sym: s.sym, sz: s.sz * 0.62, flow: 2, ring: false }, alphaOf); });
+  },
+  // the clear panel of the light board, lit along its edge
+  panel() {
+    const L = BOARD_LIGHTS[this.light] || BOARD_LIGHTS[0]; if (L[1] === null) return; const h = L[1] < 0 ? performance.now() / (calm ? 160 : 70) % 360 : L[1], m = Math.max(9, Math.min(W, H) * 0.02), x = -OX + m, y = -OY + m, w = W - m * 2, t = H - m * 2, q = g.createRadialGradient(C, C, R * 0.2, C, C, Math.hypot(W, H) * 0.56); g.save();
+    q.addColorStop(0, `hsla(${h},80%,40%,.07)`); q.addColorStop(1, `hsla(${h},95%,52%,.3)`); rr(x, y, w, t, m * 1.6); g.fillStyle = q; g.fill(); g.globalCompositeOperation = 'lighter'; [[m * 1.7, 0.1], [m * 0.95, 0.18], [m * 0.42, 0.45]].forEach(([l, a]) => { g.lineWidth = l; g.strokeStyle = `hsla(${h},100%,60%,${a})`; g.stroke(); }); g.lineWidth = Math.max(1.5, m * 0.16); g.strokeStyle = `hsl(${h},100%,88%)`; g.stroke(); g.restore();
+  },
   paintStroke(ctx, s, alphaOf) {
+    if (s.shape >= GLOW_BASIC && s.pts.length) this.paintMore(ctx, s, alphaOf);
     if (s.grow) { if (s.pts.length) this.paintGrow(ctx, s, alphaOf); return; }
     if (!this.weaves(s)) {
       const n = s.pts.length; if (!(this.fade && s.flow && !s.shape && s.style !== 'erase' && s.style > -1 && s.style !== 1 && s.style !== 2 && n > 5)) { this.paintOnce(ctx, s, alphaOf); return; }
@@ -2849,7 +2891,7 @@ const glow = {
     this.replay = { begin: performance.now(), list, total: t };
   },
   draw() {
-    g.fillStyle = '#05030a'; g.fillRect(-OX, -OY, W, H);
+    g.fillStyle = '#05030a'; g.fillRect(-OX, -OY, W, H); if (this.door === 'board') this.panel();
     const now = performance.now(), life = 4500;
     if (!this.fade && !this.replay && this.strokes.some(q => q.born && now - q.born > 1300)) { this.strokes = this.strokes.filter(q => { if (!q.born || now - q.born <= 1300) return true; q.born = 0; this.paintStroke(this.artCtx(), q, () => 1); return false; }); this.liveReset(); this.mark(); }
     if (this.spin && this.drawSpin()) return;
@@ -2865,7 +2907,7 @@ const glow = {
         }
         if (n <= r.d) return;
         const dots = r.s.style === 1 || r.s.style === 2 || r.s.style === 'erase' && r.d === 0, from = dots || r.d === 0 ? r.d : r.d - 1;
-        this.paintOnce(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow, ring: r.s.ring, n: r.s.pts.length, fill: r.s.fill }, () => 1); r.d = n;
+        this.paintOnce(rx, { pts: r.s.pts.slice(from, n), style: r.s.style, sym: r.s.sym, sz: r.s.sz, seen: r.seen, off: from, flow: r.s.flow, ring: r.s.ring, n: r.s.pts.length, fill: r.s.fill }, () => 1); r.d = n; if (n === r.rel.length && r.s.shape >= GLOW_BASIC) this.paintMore(rx, r.s, () => 1);
       });
       g.drawImage(this.rc, -OX, -OY, W, H); tails.forEach(([q, i, j]) => q.grow ? this.paintGrow(g, q, () => 1, i) : this.length(g, q, i, j, q.pts.length, () => 1));
       if (el > this.replay.total + 1200) { this.replay = null; updateAct(); }
@@ -4181,7 +4223,8 @@ const SCENES = {
     c.fillStyle = '#0a0518'; c.fillRect(-1, -1, 2, 2); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.rotate(t * 0.12); const f = 0.62 + 0.38 * Math.sin(t * 0.8); for (const [w, a] of [[0.12, 0.2], [0.035, 0.95]]) for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * TAU / 8); c.lineWidth = w; [[0, 185], [1, 315]].forEach(([k, h]) => { c.strokeStyle = `hsla(${h + Math.sin(t * 0.6) * 30},100%,66%,${a})`; c.beginPath(); c.moveTo(0.08, 0); if (k) c.bezierCurveTo(0.3, 0.42 * f, 0.62, 0.36, 0.86, 0); else c.bezierCurveTo(0.2, -0.34, 0.5, -0.3 * f, 0.58, 0); c.stroke(); }); c.fillStyle = `hsla(48,100%,78%,${a})`; c.beginPath(); c.arc(0.7, 0.14, w * 0.8, 0, TAU); c.fill(); c.restore(); } c.globalCompositeOperation = 'source-over';
   },
   lights(c, t) {
-    c.fillStyle = '#101029'; c.fillRect(-1, -1, 2, 2); const pics = ['..1..1.. .1....1. 1.2..2.1 1......1 1.3..3.1 1..33..1 .1....1. ..1111..', '...11... ..1111.. .111111. 11111111 .222222. .22.4.2. .2..442. .222442.', '3..11..3 33.11.33 33311333 .331133. .331133. 33311333 33.11.33 3......3'], cols = { 1: 45, 2: 190, 3: 330, 4: 130 }, i = Math.floor(t / 3.2) % 3, f = t / 3.2 % 1, rows = pics[i].split(' '); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const k = rows[y][x], on = k !== '.' && f * 1.7 > (x + y) / 14 && f < 0.94, X = (x - 3.5) * 0.205, Y = (y - 3.5) * 0.205; if (on) { oval(c, X, Y, 0.12, 0.12, `hsla(${cols[k]},100%,60%,.3)`); oval(c, X, Y, 0.075, 0.075, `hsl(${cols[k]},100%,72%)`); } else oval(c, X, Y, 0.05, 0.05, '#2c2b55'); }
+    const h = 275 + Math.sin(t * 0.5) * 60, q = c.createRadialGradient(0, 0, 0.1, 0, 0, 1.1); q.addColorStop(0, '#120a2a'); q.addColorStop(1, `hsl(${h},70%,30%)`); c.fillStyle = '#0a0518'; c.fillRect(-1, -1, 2, 2); c.fillStyle = q; c.fillRect(-0.74, -0.62, 1.48, 1.24); c.lineJoin = c.lineCap = 'round'; for (const [w, a, l] of [[0.16, 0.22, 60], [0.07, 0.5, 65], [0.025, 1, 90]]) { c.lineWidth = w; c.strokeStyle = `hsla(${h},100%,${l}%,${a})`; c.strokeRect(-0.74, -0.62, 1.48, 1.24); }
+    const i = Math.floor(t / 4) % 4, f = t / 4 % 1, k = [5, 7, 3, 6][i], V = STICKERS[k], n = Math.ceil(V.length * Math.min(1, f * 2)), al = clamp((1 - f) * 8, 0, 1), z = 0.42; for (const [w, a, l] of [[0.13, 0.25, 60], [0.04, 1, 82]]) { c.lineWidth = w; c.strokeStyle = `hsla(${[325, 190, 48, 140][i]},100%,${l}%,${a * al})`; c.beginPath(); for (let j = 0; j <= n; j++) { const v = V[j % V.length]; c.lineTo(v[1] * z, -v[0] * z); } c.stroke(); if (f > 0.5) STICK_MORE[k].forEach(L => { c.lineWidth = w * 0.7; c.beginPath(); L.forEach(v => c.lineTo(v[1] * z, -v[0] * z)); c.stroke(); }); }
   },
   crackle(c, t) {
     const f = t / 5 % 1, q = c.createLinearGradient(-1, -1, 1, 1); q.addColorStop(0, '#ff9ad5'); q.addColorStop(0.5, '#ffd166'); q.addColorStop(1, '#5eead4'); c.fillStyle = '#b3345f'; c.fillRect(-1, -1, 2, 2); const n = 9; for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { const a = i / n * TAU + k * 0.2, b = (i + 1) / n * TAU + k * 0.2, r0 = k ? 0.5 : 0, r1 = k ? 1.3 : 0.5, hit = 0.12 + ((i * 5 + k * 3) % 9) * 0.06, g1 = clamp((f - hit) * 16, 0, 1), fall = clamp((f - 0.72 - ((i * 7) % 9) * 0.012) * 5, 0, 1), m = (a + b) / 2; if (f > 0.96) continue; c.save(); c.globalAlpha = 1 - fall; c.translate(Math.cos(m) * 0.035 * g1, Math.sin(m) * 0.035 * g1 + fall * 0.5); c.fillStyle = q; c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.lineTo(Math.cos(b) * r1, Math.sin(b) * r1); c.lineTo(Math.cos(b) * r0, Math.sin(b) * r0); c.closePath(); c.fill(); if (g1) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.02; c.stroke(); } c.restore(); }
@@ -4471,6 +4514,7 @@ function drawPlays() {
 }
 drawings.addEventListener('click', e => { if (e.target === drawings) shutDrawings(); });
 marble.loadMine(); kit.loadMine(); if (cur === board) updateAct();
+try { const n = +localStorage.getItem('fs-boardlight'); if (BOARD_LIGHTS[n]) glow.light = n; } catch (e) {}
 try { const d = JSON.parse(localStorage.getItem('fs-glowdoors') || 'null'); if (d) { ['mirror', 'board'].forEach(k => { if (typeof d[k] === 'string') glow.open[k] = d[k]; }); if (d.at === 'board') { glow.door = 'board'; Object.assign(glow, glow.desk.board); glow.sayDoor(); } } } catch (e) {}
 STORE.all().then(async l => { glow.metas = l.concat(glow.metas.filter(m => !l.some(q => q.id === m.id))); let id = null; try { id = localStorage.getItem('fs-drawing'); } catch (e) {} if (id && l.some(m => m.id === id) && !glow.did) await glow.openOne(id, true); if (cur === glow) updateAct(); });
 
@@ -4642,8 +4686,8 @@ function shapeThumbs() {
   if (glow.sth) return glow.sth;
   return (glow.sth = GLOW_SHAPES.map((nm, k) => {
     const c = document.createElement('canvas'); c.width = c.height = 152; const x = c.getContext('2d'); x.fillStyle = '#0b0814'; x.fillRect(0, 0, 152, 152); x.translate(76, 76); x.lineCap = x.lineJoin = 'round'; x.beginPath();
-    if (!k) for (let i = 0; i <= 40; i++) x.lineTo(-48 + i * 2.4, Math.sin(i * 0.32) * 26); else { x.rotate(k === 7 ? Math.PI / 2 : -Math.PI / 2 + (k === 3 ? Math.PI / 4 : 0)); glow.outline(k).forEach(v => x.lineTo(v[0] * 50, v[1] * 50)); x.closePath(); }
-    x.strokeStyle = 'rgba(34,211,238,.3)'; x.lineWidth = 18; x.stroke(); x.strokeStyle = '#a5f3fc'; x.lineWidth = 6; x.stroke(); return c.toDataURL();
+    if (!k) for (let i = 0; i <= 40; i++) x.lineTo(-48 + i * 2.4, Math.sin(i * 0.32) * 26); else { x.rotate(k === 7 ? Math.PI / 2 : -Math.PI / 2 + (k === 3 ? Math.PI / 4 : 0)); const z = k < GLOW_BASIC ? 50 : 42; glow.outline(k).forEach(v => x.lineTo(v[0] * z, v[1] * z)); x.closePath(); (STICK_MORE[k - GLOW_BASIC] || []).forEach(l => l.forEach((v, i) => i ? x.lineTo(v[0] * z, v[1] * z) : x.moveTo(v[0] * z, v[1] * z))); }
+    x.strokeStyle = 'rgba(34,211,238,.3)'; x.lineWidth = k < GLOW_BASIC ? 18 : 10; x.stroke(); x.strokeStyle = '#a5f3fc'; x.lineWidth = k < GLOW_BASIC ? 6 : 3.6; x.stroke(); return c.toDataURL();
   }));
 }
 let sandTh = null;
