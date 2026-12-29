@@ -131,6 +131,15 @@ nav{display:none!important}
 #bHome{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,0) 17%),radial-gradient(circle at 38% 32%,#7ff0e0,#2dbfb2 46%,#6a48c9 115%);box-shadow:0 0 0 3px rgba(255,255,255,.14),inset -3px -5px 9px rgba(30,10,80,.45),0 4px 10px rgba(0,0,0,.5);transition:transform .12s}
 #bHome svg{width:23px;height:23px;filter:drop-shadow(0 1px 1px rgba(20,10,60,.6))}#bHome:active{transform:scale(.86)}#bHome:focus-visible{outline:3px solid #fff;outline-offset:3px}
 body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .under{display:none}
+/* the buttons along the top are poppers too. Standing up and bright: on. Pushed in and dim: off */
+.tools{gap:5px}.tools .tbtn{--k:200;height:auto;min-width:0;width:auto;padding:0;border:0;border-radius:14px;background:none;flex-direction:column;gap:3px;font-size:11px;line-height:1;color:#e9e5f5}
+.tools .tbtn svg{box-sizing:border-box;width:37px;height:37px;padding:9px;border-radius:50%;color:#fff;background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,0) 17%),radial-gradient(circle at 38% 32%,hsl(var(--k) 90% 76%),hsl(var(--k) 72% 52%) 50%,hsl(calc(var(--k) + 22) 62% 32%) 112%);box-shadow:0 0 0 2px rgba(255,255,255,.13),inset -2px -4px 7px rgba(20,8,60,.42),0 3px 7px rgba(0,0,0,.5);transition:transform .14s cubic-bezier(.3,1.8,.5,1),box-shadow .12s}
+.tools .tbtn svg>*{filter:drop-shadow(0 1px 1px rgba(20,10,60,.6))}
+.tools .tbtn:active svg{transform:scale(.84)}.tools .tbtn:focus-visible{outline:none}.tools .tbtn:focus-visible svg{outline:3px solid #fff;outline-offset:2px}
+.tools .tbtn.off svg,#bCalm[aria-pressed=false] svg{transform:scale(.93);color:rgba(255,255,255,.72);background:radial-gradient(circle at 62% 70%,hsl(var(--k) 45% 42%),hsl(var(--k) 48% 24%) 62%,hsl(var(--k) 50% 15%) 100%);box-shadow:0 0 0 2px rgba(255,255,255,.1),inset 3px 5px 8px rgba(0,0,0,.6),inset -1px -2px 3px rgba(255,255,255,.16)}
+.tools .tbtn.off:active svg,#bCalm[aria-pressed=false]:active svg{transform:scale(.8)}
+#bSound{--k:345!important}#bBuzz{--k:32!important}#bCalm{--k:262!important}#bBig{--k:205!important}#bInfo{--k:150!important}
+.tools .tbtn span{display:none}@media (min-width:600px) and (max-aspect-ratio:6/5){.tools{gap:12px}.tools .tbtn{min-width:44px}.tools .tbtn svg{width:42px;height:42px;padding:10px}.tools .tbtn span{display:block}}
 /* big: nothing but the toy */
 #bSmall{display:none;position:absolute;z-index:5;right:10px;top:10px;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,10,22,.6);color:#fff;align-items:center;justify-content:center;cursor:pointer}
 #bSmall svg{width:20px;height:20px}
@@ -140,14 +149,14 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
   body{flex-direction:row;align-items:stretch;gap:10px;padding:max(10px,calc(env(safe-area-inset-top) + 8px)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   header{width:auto;flex:0 0 auto;flex-direction:column;justify-content:flex-start;gap:14px}
   .brand{flex-direction:column;gap:6px}.brand h1{font-size:13px;width:52px;text-align:center;line-height:1.15}.brand p{display:none}
-  .tools{flex-direction:column;gap:8px}.tbtn{width:44px;height:44px;padding:0;border-radius:22px}.tbtn span{display:none!important}
+  .tools{flex-direction:column;gap:9px}.tools .tbtn svg{width:44px;height:44px;padding:10px}.tbtn span{display:none!important}
   main{width:auto;min-width:0;margin:0}
   nav{width:auto;flex:0 0 auto;display:flex;align-items:center}
   .dock{flex-direction:column;flex-wrap:nowrap;max-height:100%;overflow-y:auto;justify-content:flex-start}
   .mb{height:44px}
 }
 @media (min-aspect-ratio:6/5) and (max-height:560px){
-  .brand h1,.hint{display:none}header{gap:10px}.tbtn{width:40px;height:40px}
+  .brand h1,.hint{display:none}header{gap:8px}.tools .tbtn svg{width:40px;height:40px;padding:9px}
   .dock{gap:1px;padding:4px}.mb{height:auto;flex:1 1 30px;min-height:29px;max-height:36px;padding:0 10px;font-size:12.5px;gap:6px}.mb i{width:8px;height:8px}
   .under{margin-top:7px;min-height:34px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center;gap:7px;scrollbar-width:none}.act{flex:0 0 auto}.act{padding:0 12px;white-space:nowrap}
   #picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-height:88vh}
@@ -165,8 +174,8 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <button class="tbtn" id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span id="lSound">Sound</span></button>
     <button class="tbtn" id="bBuzz" aria-label="Buzz on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg><span id="lBuzz">Buzz</span></button>
     <button class="tbtn" id="bCalm" aria-label="Calm mode on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span id="lCalm">Calm</span></button>
-    <button class="tbtn" id="bBig" aria-label="Make it bigger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
-    <button class="tbtn" id="bInfo" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+    <button class="tbtn" id="bBig" aria-label="Make it bigger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Bigger</span></button>
+    <button class="tbtn" id="bInfo" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Help</span></button>
   </div>
 </header>
 
@@ -4431,7 +4440,8 @@ function toggleTilt() { if (tiltOn) { tiltOff(); flashMsg('Tilt is off. Drag to 
 function tiltUI() { tiltBtn.hidden = true; }
 tiltBtn.addEventListener('click', async () => { await askTilt(); tiltUI(); });
 
-// header buttons
+// header buttons: each one pops
+$('.tools').addEventListener('click', e => { const b = e.target.closest('.tbtn'); if (!b) return; A.unlock(); const i = [...b.parentNode.children].indexOf(b), f = POP_NOTES[i + 2]; A.tone({ f: f * 0.6, to: f * 1.5, glide: 0.05, dur: 0.09, vol: 0.18 }); A.tone({ f: 160, to: 75, glide: 0.05, dur: 0.07, vol: 0.18 }); }, true);
 const bSound = $('#bSound'), bBuzz = $('#bBuzz'), bWatch = $('#bWatch');
 bSound.addEventListener('click', () => {
   A.on = !A.on; A.unlock(); bSound.classList.toggle('off', !A.on);
