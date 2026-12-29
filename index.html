@@ -3365,24 +3365,24 @@ const FINDS = {
     };
   },
   wood(q) {
-    const sd = Math.floor(q() * 999), c1 = (q() - 0.5) * 0.34, c2 = (q() - 0.5) * 0.2, th = 0.13 + q() * 0.07, kx = q() * 1.1 - 0.55, twig = q() < 0.6, tx = q() * 0.7 - 0.5, ts = q() < 0.5 ? -1 : 1, warm = q() * 0.5;
+    const sd = Math.floor(q() * 999), c1 = (q() - 0.5) * 0.34, c2 = (q() - 0.5) * 0.2, th = 0.13 + q() * 0.07, kx = q() * 1.1 - 0.55, twig = q() < 0.35, tx = q() * 0.7 - 0.5, ts = q() < 0.5 ? -1 : 1, warm = q() * 0.5;
     return (u, v, o) => {
       const y = v - c1 * (1 - u * u * 1.6) - c2 * Math.sin(u * 3), w = th * (0.8 + 0.3 * vnoise(u * 3 + 9, 1, sd)) * (1 - Math.pow(Math.abs(u) / 1.0, 6) * 0.55); let s = Math.min(w - Math.abs(y), 1.0 + (vnoise(y * 26, 5, sd) - 0.5) * 0.14 - Math.abs(u)), d = y / w, along = u;
-      if (twig) { const X = u - tx, Y = y * ts, al = X * 0.62 + Y * 0.78, ac = -X * 0.78 + Y * 0.62, tw = 0.06 - al * 0.05, z = Math.min(tw - Math.abs(ac), al, 0.42 - al); if (z > s) { s = z; d = ac / tw; along = al * 1.3 + 4; } }
+      if (twig) { const X = u - tx, Y = y * ts, al = X * 0.62 + Y * 0.78, ac = -X * 0.78 + Y * 0.62, tw = 0.085 - al * 0.09, z = Math.min(tw - Math.abs(ac), al, 0.42 - al); if (z > s) { s = z; d = ac / tw; along = al * 1.3 + 4; } }
       o.s = s; if (s <= 0) return; const knot = Math.hypot((u - kx) * 2.2, y * 5), wrap = d * 3 + Math.max(0, 1 - knot) * 2.2 * Math.sign(d || 1), g1 = vnoise(along * 3.2, wrap * 2.2 + 20, sd), g2 = vnoise(along * 5, wrap * 4.5 + 50, sd + 1), crack = g2 < 0.2 ? (0.2 - g2) * 3.4 : 0;
       o.h = 0.2 * Math.sqrt(Math.max(0, 1 - d * d)) + g1 * 0.02 - crack * 0.02; const k = (0.72 + g1 * 0.34 + g2 * 0.14 - crack * 0.55) * (1 - 0.3 * Math.exp(-knot * knot * 5)); o.r = (178 + 12 * warm) * k; o.g = (162 - 4 * warm) * k; o.b = (142 - 24 * warm) * k; o.gl = 0.03;
     };
   }
 };
-const FIND_R = { pebble: [0.062, 0.1], glass: [0.045, 0.062], scallop: [0.09, 0.115], snail: [0.078, 0.1], mussel: [0.095, 0.12], star: [0.125, 0.165], wood: [0.2, 0.28] };
-const SAND_TOOLS = [['stick', 'Stick'], ['rake', 'Rake'], ['wide', 'Wide rake'], ['pebble', 'Pebbles'], ['scallop', 'Scallop shells'], ['snail', 'Spiral shells'], ['mussel', 'Mussel shells'], ['star', 'Starfish'], ['glass', 'Sea glass'], ['wood', 'Driftwood'], ['away', 'Put away']];
+const FIND_R = { pebble: [0.062, 0.1], glass: [0.045, 0.062], scallop: [0.09, 0.115], snail: [0.078, 0.1], mussel: [0.095, 0.12], star: [0.125, 0.165], wood: [0.15, 0.25] };
+const SAND_TOOLS = [['finger', 'Finger'], ['stick', 'Stick'], ['rake', 'Rake'], ['wide', 'Wide rake'], ['pebble', 'Pebbles'], ['scallop', 'Scallop shells'], ['snail', 'Spiral shells'], ['mussel', 'Mussel shells'], ['star', 'Starfish'], ['glass', 'Sea glass'], ['wood', 'Driftwood'], ['away', 'Put away']];
 function findSprite(kind, r, rot, seed, px) {
   const half = Math.ceil(r * 1.22 * px), N = half * 2, f = FINDS[kind](mulb(seed)), Z = new Float32Array(N * N), ca = Math.cos(-rot), sa = Math.sin(-rot), k = 1 / (r * px), c = document.createElement('canvas'); c.width = c.height = N;
   const x = c.getContext('2d'), im = x.createImageData(N, N), D = im.data, G = new Float32Array(N * N), o = { s: 0, h: 0, r: 0, g: 0, b: 0, gl: 0, a: 1 };
   for (let j = 0, i = 0; j < N; j++) for (let m = 0; m < N; m++, i++) {
     const X = (m - half + 0.5) * k, Y = (j - half + 0.5) * k, u = X * ca - Y * sa, v = X * sa + Y * ca; o.s = -1; o.h = 0; o.a = 1; f(u, v, o); if (o.s <= 0) continue;
     // sand has gathered over the lower edge in places, so it sits in the beach and not on top of it
-    const bury = (X + Y) > 0 ? vnoise(X * 7, Y * 7, seed & 1023) * 0.075 - 0.032 + (hsh(m, j, 7) - 0.5) * 0.03 : -1; if (o.s < bury) continue;
+    const bury = (X + Y) > 0 ? vnoise(X * 7, Y * 7, seed & 1023) * 0.075 - 0.032 + (hsh(m, j, 7) - 0.5) * 0.03 - (kind === 'wood' ? 0.03 : 0) : -1; if (o.s < bury) continue;
     Z[i] = o.h; G[i] = o.gl; const p = i * 4; D[p] = clamp(o.r, 0, 255); D[p + 1] = clamp(o.g, 0, 255); D[p + 2] = clamp(o.b, 0, 255); D[p + 3] = 255 * o.a * clamp(o.s / k * 0.9, 0, 1);
   }
   const K = r * px * 0.5; for (let j = 1; j < N - 1; j++) for (let m = 1; m < N - 1; m++) {
@@ -3393,8 +3393,8 @@ function findSprite(kind, r, rot, seed, px) {
 }
 const sand = {
   id: 'sand', name: 'Sand', col: '#fdba74',
-  hint: 'Draw, or add shells and wood. Drag to move, or use the round arrow to turn.',
-  tool: 0, size: 1, rings: false, sel: null, spin: null, bed: null, woodRot: null, items: [], held: new Map(), last: new Map(), past: [], h: null, stale: true, still: 0, wave: null, wet: 0,
+  hint: 'Draw with your finger, or scatter some shells. Drag one to move it.',
+  tool: 0, size: 1, rings: false, sel: null, spin: null, bed: null, items: [], held: new Map(), last: new Map(), past: [], h: null, stale: true, still: 0, wave: null, wet: 0,
   buttons() {
     return [
       { label: 'Smooth sand (keeps shells)', fn: () => this.sweep(false) },
@@ -3451,7 +3451,7 @@ const sand = {
     if (!quiet) this.shade(x0 - 1, y0 - 1, x1 + 1, y1 + 1);
   },
   rake(x1, y1, x2, y2) {
-    const T = SAND_TOOLS[this.tool][0], sz = [0.7, 1, 1.5][this.size]; if (T === 'stick') { this.carve(x1, y1, x2, y2, Math.max(3.4, R * 0.02 * sz), 0.62); return; }
+    const T = SAND_TOOLS[this.tool][0], sz = [0.7, 1, 1.5][this.size]; if (T === 'finger') { this.carve(x1, y1, x2, y2, Math.max(5.5, R * 0.028 * sz), 0.22); return; } if (T === 'stick') { this.carve(x1, y1, x2, y2, Math.max(3.2, R * 0.019 * sz), 0.52); return; }
     const d = Math.hypot(x2 - x1, y2 - y1); if (d < 0.5) return; const nx = -(y2 - y1) / d, ny = (x2 - x1) / d, sp = Math.max(8, R * 0.05 * sz), n = T === 'rake' ? 3 : 6;
     for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * sp; this.carve(x1 + nx * o, y1 + ny * o, x2 + nx * o, y2 + ny * o, Math.max(2.8, sp * 0.3), 0.6); }
   },
@@ -3463,9 +3463,9 @@ const sand = {
   press(t, quiet) {
     const s = this.sprite(t), n = 48, c = this.mk || (this.mk = document.createElement('canvas')), k = 1.55; c.width = c.height = n; const x = c.getContext('2d', { willReadFrequently: true }), w = n / k; x.drawImage(s.c, (n - w) / 2, (n - w) / 2, w, w);
     const d = x.getImageData(0, 0, n, n).data, blur = (a, r) => { const o = new Float32Array(n * n), z = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let v = 0; for (let e = -r; e <= r; e++) v += a[j * n + clamp(i + e, 0, n - 1)]; o[j * n + i] = v / (2 * r + 1); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let v = 0; for (let e = -r; e <= r; e++) v += o[clamp(j + e, 0, n - 1) * n + i]; z[j * n + i] = v / (2 * r + 1); } return z; };
-    const m = new Float32Array(n * n); for (let i = 0; i < n * n; i++) m[i] = d[i * 4 + 3] / 255; const near = blur(blur(m, 1), 1), far = blur(blur(near, 3), 2), [cx, cy] = this.at(t), hw = s.half * k, { q, gw, gh, h, nz } = this, D = Math.min(t.r * R * 0.2, R * 0.022);
+    const m = new Float32Array(n * n); for (let i = 0; i < n * n; i++) m[i] = d[i * 4 + 3] / 255; const near = blur(blur(m, 1), 1), far = blur(blur(near, 3), 2), [cx, cy] = this.at(t), hw = s.half * k, { q, gw, gh, h, nz } = this, wood = t.k === 'wood', D = Math.min(t.r * R * 0.2, R * 0.022) * (wood ? 0.3 : 1), rough = wood ? 0.25 : 0.7;
     const x0 = Math.max(0, Math.floor((cx - hw + OX) * q)), x1 = Math.min(gw, Math.ceil((cx + hw + OX) * q)), y0 = Math.max(0, Math.floor((cy - hw + OY) * q)), y1 = Math.min(gh, Math.ceil((cy + hw + OY) * q)), f = n / (hw * 2), smp = (a, u, v) => { const i = clamp(Math.floor(u), 0, n - 2), j = clamp(Math.floor(v), 0, n - 2), p = clamp(u - i, 0, 1), r = clamp(v - j, 0, 1), o = j * n + i; return (a[o] * (1 - p) + a[o + 1] * p) * (1 - r) + (a[o + n] * (1 - p) + a[o + n + 1] * p) * r; };
-    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const u = ((i + 0.5) / q - OX - cx + hw) * f - 0.5, v = ((j + 0.5) / q - OY - cy + hw) * f - 0.5, a = smp(near, u, v), b = smp(far, u - 1.2, v - 1.6), o = j * gw + i, e0 = clamp((a - 0.12) * 1.5, 0, 1), e = e0 * e0 * (3 - 2 * e0), bank = D * 1.3 * b * (1 + 0.7 * nz[(j & 255) * 256 + (i & 255)]), was = h[o] > -D * 0.2 && bank > h[o] ? bank : h[o]; h[o] = was * (1 - e) - D * e; }
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const u = ((i + 0.5) / q - OX - cx + hw) * f - 0.5, v = ((j + 0.5) / q - OY - cy + hw) * f - 0.5, a = smp(near, u, v), b = smp(far, u - 1.2, v - 1.6), o = j * gw + i, e0 = clamp((a - 0.12) * 1.5, 0, 1), e = e0 * e0 * (3 - 2 * e0), bank = D * 1.3 * b * (1 + rough * nz[(j & 255) * 256 + (i & 255)]), was = h[o] > -D * 0.2 && bank > h[o] ? bank : h[o]; h[o] = was * (1 - e) - D * e; }
     if (!quiet) this.shade(x0 - 1, y0 - 1, x1 + 1, y1 + 1);
   },
   // rake round it by hand: the lines follow its shape loosely, wander a little and never quite meet
@@ -3483,12 +3483,12 @@ const sand = {
   },
   // the round arrow beside the thing you last touched. Drag it round to turn that thing to any angle
   knob() {
-    const t = this.sel; if (!t || !this.items.includes(t) || this.wave || this.tool < 3 || SAND_TOOLS[this.tool][0] === 'away' || [...this.held.values()].some(o => o.t === t)) return null;
+    const t = this.sel; if (!t || !this.items.includes(t) || this.wave || this.tool < 4 || SAND_TOOLS[this.tool][0] === 'away' || [...this.held.values()].some(o => o.t === t)) return null;
     const [x, y] = this.at(t), d = t.r * R + 30, base = this.spin ? this.spin.arm : t.rot, ok = a => { const X = x + Math.cos(a) * d + OX, Y = y + Math.sin(a) * d + OY; return X > 24 && Y > 24 + (gbar.hidden || gbar.classList.contains('vert') ? 0 : gbar.offsetHeight + 8) && X < W - 24 && Y < H - 24 && !(!gbar.hidden && gbar.classList.contains('vert') && X < gbar.offsetWidth + 30); };
     let a = base; if (!this.spin) for (const k of [0, Math.PI, Math.PI / 2, -Math.PI / 2, 0.8, -0.8, 2.4, -2.4]) if (ok(base + k)) { a = base + k; break; } return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, a, cx: x, cy: y };
   },
   turned() {
-    const o = this.spin; if (!o) return; this.spin = null; const t = o.t; if (!o.moved) return; t.rot = ((t.rot % TAU) + TAU) % TAU; t.spr = null; if (t.k === 'wood') this.woodRot = t.rot;
+    const o = this.spin; if (!o) return; this.spin = null; const t = o.t; if (!o.moved) return; t.rot = ((t.rot % TAU) + TAU) % TAU; t.spr = null;
     // smooth away the hollow it made at the old angle, if nothing else has touched the sand since
     if (this.bed && this.bed.t === t && this.bed.h.length === this.h.length) { this.h.set(this.bed.h); this.press(t, true); if (this.rings) this.ring(t); this.shade(0, 0, this.gw, this.gh); } else { this.bed = null; this.press(t); } this.clack(t.k, 0.7); buzz(12);
   },
@@ -3500,22 +3500,22 @@ const sand = {
   down(P) {
     this.ready(); const T = SAND_TOOLS[this.tool][0]; if (this.spin) return;
     const kn = this.knob(); if (kn && Math.hypot(P.x - kn.x, P.y - kn.y) < 28) { const t = this.sel; this.keep(true); const i = this.items.indexOf(t); this.items[i] = this.sel = Object.assign({}, t); if (this.bed && this.bed.t === t) this.bed.t = this.sel; this.spin = { id: P.id, t: this.sel, arm: kn.a, off: kn.a - Math.atan2(P.y - kn.cy, P.x - kn.cx), rot: this.sel.rot, from: kn.a, moved: false }; buzz(8); return; }
-    if (this.tool < 3) this.bed = this.sel = null;
+    if (this.tool < 4) this.bed = this.sel = null;
     if (T === 'away') { this.away(P); return; }
-    if (this.tool < 3) { this.keep(true); if (!this.last.size) this.stroke(this.past[this.past.length - 1].h.h); this.last.set(P.id, { x: P.x, y: P.y }); if (T === 'stick') this.rake(P.x, P.y, P.x + 0.1, P.y); A.sand(6); return; }
+    if (this.tool < 4) { this.keep(true); if (!this.last.size) this.stroke(this.past[this.past.length - 1].h.h); this.last.set(P.id, { x: P.x, y: P.y }); if (T === 'stick' || T === 'finger') this.rake(P.x, P.y, P.x + 0.1, P.y); A.sand(6); return; }
     let t = this.find(P.x, P.y); if (t && [...this.held.values()].some(o => o.t === t)) return; const fresh = !t;
     if (fresh) { if (this.items.length >= 90) { flashMsg('The beach is full. Put some away or clear it first.'); return; } }
     this.keep(true);
-    if (fresh) { const z = FIND_R[T]; t = { k: T, x: (P.x - C) / R, y: (P.y - C) / R, r: rand(z[0], z[1]) * [0.72, 1, 1.4][this.size], rot: T === 'scallop' ? rand(-1.1, 1.1) : T === 'wood' && this.woodRot != null ? this.woodRot : rand(0, TAU), seed: Math.floor(Math.random() * 1e9) }; } else this.items = this.items.filter(o => o !== t);
-    this.items.push(t); const [a, b] = this.at(t); this.held.set(P.id, { t, dx: a - P.x, dy: b - P.y, up: 0 }); if (!fresh) { A.noise({ ft: 'lowpass', f: 1100, dur: 0.08, vol: 0.12 }); } buzz(8);
+    if (fresh) { const z = FIND_R[T]; t = { k: T, x: (P.x - C) / R, y: (P.y - C) / R, r: rand(z[0], z[1]) * [0.72, 1, 1.4][this.size], rot: T === 'scallop' ? rand(-1.1, 1.1) : rand(0, TAU), seed: Math.floor(Math.random() * 1e9) }; } else this.items = this.items.filter(o => o !== t);
+    this.items.push(t); const [a, b] = this.at(t); this.held.set(P.id, { t, dx: a - P.x, dy: b - P.y, up: 0, fresh, x: P.x, y: P.y }); if (!fresh) { A.noise({ ft: 'lowpass', f: 1100, dur: 0.08, vol: 0.12 }); } buzz(8);
   },
   move(P) {
     this.still = 0; if (SAND_TOOLS[this.tool][0] === 'away') { this.away(P); return; }
     const sp = this.spin; if (sp) { if (sp.id !== P.id) return; const [cx, cy] = this.at(sp.t); if (Math.hypot(P.x - cx, P.y - cy) < 8) return; const a = Math.atan2(P.y - cy, P.x - cx) + sp.off, was = sp.arm; sp.arm = a; sp.t.rot = sp.rot + a - sp.from; if (Math.abs(a - was) > 0.004) sp.moved = true; return; }
-    const o = this.held.get(P.id); if (o) { o.t.x = (clamp(P.x + o.dx, 8 - OX, W - OX - 8) - C) / R; o.t.y = (clamp(P.y + o.dy, 8 - OY, H - OY - 8) - C) / R; return; }
+    const o = this.held.get(P.id); if (o) { if (!o.fresh && !o.moved && Math.hypot(P.x - o.x, P.y - o.y) < 6) return; o.moved = true; o.t.x = (clamp(P.x + o.dx, 8 - OX, W - OX - 8) - C) / R; o.t.y = (clamp(P.y + o.dy, 8 - OY, H - OY - 8) - C) / R; return; }
     const l = this.last.get(P.id); if (!l) return; if (Math.hypot(P.x - l.x, P.y - l.y) < 1.5) return; this.rake(l.x, l.y, P.x, P.y); l.x = P.x; l.y = P.y; A.sand(Math.hypot(P.vx, P.vy));
   },
-  drop(id) { const o = this.held.get(id); if (!o) return; this.held.delete(id); this.sel = o.t; this.bed = { t: o.t, h: this.h.slice() }; this.press(o.t); if (this.rings) this.ring(o.t); this.clack(o.t.k); buzz(14); },
+  drop(id) { const o = this.held.get(id); if (!o) return; this.held.delete(id); if (!o.fresh && !o.moved) { this.past.pop(); this.sel = o.t.k === 'wood' && this.sel !== o.t ? o.t : null; if (this.bed && this.bed.t !== o.t) this.bed = null; this.clack(o.t.k, 0.5); return; } this.sel = null; this.bed = o.t.k === 'wood' ? { t: o.t, h: this.h.slice() } : null; this.press(o.t); if (this.rings) this.ring(o.t); this.clack(o.t.k); buzz(14); },
   up(P) { if (this.spin && this.spin.id === P.id) { this.turned(); return; } this.drop(P.id); if (this.last.delete(P.id) && !this.last.size) A.sandStop(); },
   leave() { this.turned(); this.sel = this.bed = null; [...this.held.keys()].forEach(id => this.drop(id)); this.last.clear(); A.sandStop(); },
   // a wave runs up the beach and smooths everything. Shells stay put unless you are clearing the beach
@@ -4445,6 +4445,7 @@ const ICO = (p, w) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="non
 const ICON = {
   grow: ICO('<path d="M12 12c0-1.500 2.500-1.500 2.500.5s-4 3-5.500.5 1-7 5-6 5.500 6 3 9.500-8 4-11 1"/>'),
   undo: ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), bin: ICO('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>'),
+  finger: ICO('<path d="M9.500 13V5.500a1.750 1.750 0 0 1 3.500 0V11l4 .9a2.300 2.300 0 0 1 1.800 2.500L18.300 18a3 3 0 0 1-3 2.600h-2.600a3.600 3.600 0 0 1-3-1.600L6.500 14.800a1.500 1.500 0 0 1 2.300-1.900z"/><path d="M3 7c1.300-1.300 2.300-1.300 3.300 0" opacity=".55"/>'),
   stick: ICO('<path d="M19 4L8 15"/><path d="M3 20c2-3 4-3 5-5" opacity=".55"/>'), rake: ICO('<path d="M12 3v9M6 20v-5h12v5M12 12v8"/>'), wide: ICO('<path d="M12 3v8M3 20v-6h18v6M7.500 14v6M12 11v9M16.500 14v6"/>'),
   rings: ICO('<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 5.500a6.500 6.500 0 11-4 1.500M12 1.500A10.500 10.500 0 112.500 7.500"/>'),
   shape: ICO('<path d="M8 3l5 9H3z"/><circle cx="17" cy="8" r="4"/><path d="M12 14l4 3.500-4 3.500-4-3.500z"/>'), eraser: ICO('<path d="M14.500 4.500l5 5L10 19H6l-3-3z"/><path d="M9 10l5 5M13 20h8"/>'),
@@ -4466,8 +4467,8 @@ function buildGbar() {
   placeGbar();
 }
 function sandBar(tool, group, dotIc) {
-  const th = sandThumbs(), CAP = ['Stick', 'Rake', 'Wide rake', 'Pebble', 'Scallop', 'Spiral', 'Mussel', 'Starfish', 'Sea glass', 'Wood', 'Remove'];
-  SAND_TOOLS.forEach((t, i) => { if (i === 3 || i === 10) group(); tool(i === 10 ? ICON.bin : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, CAP[i], () => { sand.tool = i; flashMsg(i < 3 ? t[1] + ': draw in the sand.' : i === 10 ? 'Remove: tap something to take it off the beach.' : t[1] + ': tap the sand to add one. Drag to move it, or drag the round arrow to turn it.'); }, sand.tool === i, t[1]); });
+  const th = sandThumbs(), CAP = ['Finger', 'Stick', 'Rake', 'Wide rake', 'Pebble', 'Scallop', 'Spiral', 'Mussel', 'Starfish', 'Sea glass', 'Wood', 'Remove'];
+  SAND_TOOLS.forEach((t, i) => { if (i === 4 || i === 11) group(); tool(i === 11 ? ICON.bin : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, CAP[i], () => { sand.tool = i; flashMsg(i < 4 ? t[1] + ': draw in the sand.' : i === 11 ? 'Remove: tap something to take it off the beach.' : t[1] + ': tap the sand to add one. Drag to move it.' + (t[0] === 'wood' ? ' Tap a piece if you want to turn it.' : '')); }, sand.tool === i, t[1]); });
   tool(ICON.undo, 'Undo', () => sand.undo());
   tool(dotIc([8, 14, 20][sand.size]), 'Size', () => { sand.size = (sand.size + 1) % 3; flashMsg('Size: ' + ['small', 'medium', 'big'][sand.size] + '. This is for lines and for things you add.'); }, false, 'Size');
   tool(ICON.rings, sand.rings ? 'Rings on' : 'Rings off', () => { sand.rings = !sand.rings; flashMsg(sand.rings ? 'Rings on: things you add get raked rings round them.' : 'Rings off.'); }, sand.rings, 'Raked rings');
