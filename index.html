@@ -211,7 +211,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
-      <li><b>Pop</b> has a galaxy, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
+      <li><b>Pop</b> has a galaxy you can spin from its middle, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
     </ul></details>
     <div class="lbl">Keep everything safe</div>
@@ -1714,7 +1714,7 @@ const toeAt = (o, f) => [o[0] + (o[2] - o[0]) * f, o[1] + (o[3] - o[1]) * f, o[4
 const UP_TREE = ['owl', 'squirrel', 'robin', 'moth', 'acorn', 'firefly'], IN_DEN = ['fox', 'hedgehog', 'badger', 'rabbit', 'mushroom'];
 const pop = {
   id: 'pop', name: 'Pop', col: '#a78bfa',
-  hint: 'Tap or swipe to pop. Some boards hide things underneath.',
+  hint: 'Tap or swipe to pop. Spin the galaxy from its middle.',
   layout: null, b: [], resetting: false, last: null, capH: 0, table: 7, seed: 4, bits: [], party: 0,
   hides() { const n = POP_LAYOUTS[this.layout]; return { Galaxy: SKY, 'Rock pool': POOL, Woodland: WOOD, Flower: BUGS, 'Dig site': DIG }[n] || null; },
   buttons() {
@@ -1725,14 +1725,14 @@ const pop = {
   },
   // little pictures for the board menu, drawn by the boards themselves
   thumbs() {
-    if (this.th) return this.th; const was = [g, W, H, S, C, R, OX, OY, dpr], keep = { layout: this.layout, b: this.b, art: this.art, last: this.last, capH: this.capH, resetting: this.resetting, bits: this.bits, party: this.party, mat: this.mat, seed: this.seed, table: this.table };
+    if (this.th) return this.th; const was = [g, W, H, S, C, R, OX, OY, dpr], keep = { layout: this.layout, b: this.b, art: this.art, last: this.last, capH: this.capH, resetting: this.resetting, bits: this.bits, party: this.party, mat: this.mat, wheel: this.wheel, seed: this.seed, table: this.table };
     const c = document.createElement('canvas'), n = 132; c.width = c.height = n * 2; g = c.getContext('2d'); W = H = S = n; C = n / 2; R = n * 0.47; OX = OY = 0; dpr = 2; this.th = []; this.th.heads = POP_HEADS; this.seed = 4;
     try { POP_LAYOUTS.forEach((_, i) => { this.layout = i; this.init(); if (this.hides()) this.b.forEach((b, k) => { if (k % 5 < 2) { b.popped = true; b.an = 1; } }); this.last = null; g.setTransform(2, 0, 0, 2, 0, 0); this.capH = 0; this.draw(); this.th.push(c.toDataURL()); }); }
     finally { [g, W, H, S, C, R, OX, OY, dpr] = was; Object.assign(this, keep); } return this.th;
   },
   init() {
     if (this.layout == null) this.layout = 0;
-    this.b = []; this.resetting = false; this.last = null; this.capH = 0; this.art = null; this.bits = []; this.party = 0;
+    this.b = []; this.resetting = false; this.last = null; this.capH = 0; this.art = null; this.bits = []; this.party = 0; this.wheel = null;
     const x0 = -OX, y0 = -OY, NM = POP_LAYOUTS[this.layout], M = Math.min(W, H), cy0 = C;
     const add = (x, y, r, extra) => this.b.push(Object.assign({ x, y, r, popped: false, an: 0, rip: 0, w: 0, wv: 0 }, extra || {}));
     const card = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -1748,9 +1748,12 @@ const pop = {
           if (!lr || Math.hypot(x - lx, y - ly) > (r + lr) * 1.13) { add(x, y, r * (0.96 + q() * 0.06), { hue: 318 - f * 135 + q() * 14 }); lx = x; ly = y; lr = r; }
         }
       }
+      // it can be spun, so everything also remembers where it is on a plain round wheel
+      const flat = o => [(o[0] - C) / kx, (o[1] - cy0) / ky], discs = disc.map(flat), dust = Array.from({ length: 260 }, () => { const i = Math.floor(q() * disc.length), a = q() * TAU, e = q() * disc[i][2]; return [i, Math.cos(a) * e, Math.sin(a) * e, 0.25 + q() * 0.6, M * (0.0009 + q() * q() * 0.0036)]; });
+      this.b.forEach(b => { b.flat = flat([b.x, b.y]); }); this.wheel = { th: 0, baked: 0, om: 0, id: null, kx, ky, still: 0, last: 0, click: 0, old: null, turn: th => { const co = Math.cos(th), si = Math.sin(th); discs.forEach((o, i) => { disc[i][0] = C + (o[0] * co - o[1] * si) * kx; disc[i][1] = cy0 + (o[0] * si + o[1] * co) * ky; }); }, place: th => { const co = Math.cos(th), si = Math.sin(th); this.b.forEach(b => { b.x = C + (b.flat[0] * co - b.flat[1] * si) * kx; b.y = cy0 + (b.flat[0] * si + b.flat[1] * co) * ky; }); } };
       this.mat = { rim: pad * 1.5, draw: c => disc.forEach(d => { c.beginPath(); c.arc(d[0], d[1], d[2], 0, TAU); c.fill(); }), tint: c => {
         const gr = c.createRadialGradient(0, 0, 0, 0, 0, M * 0.47); [[0, '#ff9ad5'], [0.28, '#c65bf0'], [0.6, '#6d5cf5'], [1, '#2fb7e8']].forEach(s => gr.addColorStop(s[0], s[1])); c.save(); c.translate(C, cy0); c.scale(kx, ky); c.fillStyle = gr; c.fillRect(-M, -M, M * 2, M * 2); c.restore();
-        for (let i = 0; i < 260; i++) { const d = disc[Math.floor(q() * disc.length)], a = q() * TAU, e = q() * d[2]; c.fillStyle = `rgba(255,255,255,${0.25 + q() * 0.6})`; c.beginPath(); c.arc(d[0] + Math.cos(a) * e, d[1] + Math.sin(a) * e, M * (0.0009 + q() * q() * 0.0036), 0, TAU); c.fill(); } } };
+        dust.forEach(o => { const d = disc[o[0]]; c.fillStyle = `rgba(255,255,255,${o[3]})`; c.beginPath(); c.arc(d[0] + o[1], d[1] + o[2], o[4], 0, TAU); c.fill(); }); } };
     } else if (NM === 'Rock pool') {
       const q = mulb(this.seed), p = [q() * 6, q() * 6, q() * 6], kx = wide, ky = tall, out = a => 1 + 0.045 * Math.sin(a * 2 + p[0]) + 0.035 * Math.sin(a * 3 + p[1]) + 0.022 * Math.sin(a * 5 + p[2]), rad = M * 0.43, pad = M * 0.012, pts = [];
       for (let i = 0; i < 160; i++) { const a = i / 160 * TAU; pts.push([C + Math.cos(a) * rad * out(a) * kx, cy0 + Math.sin(a) * rad * out(a) * ky]); }
@@ -1833,8 +1836,8 @@ const pop = {
     this.b.forEach(o => { o.z = Math.random(); const from = o.home || all; let bag = bags.get(from); if (!bag || !bag.length) bags.set(from, bag = from.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(a => a[1])); o.k = bag.pop(); });
   },
   // the board itself never changes while you play, so it is painted once and kept
-  paint() {
-    const px = Math.min(dpr, 2), mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, NM = this.nm || POP_LAYOUTS[this.layout], M = Math.min(W, H), mat = this.mat, back = mk(W * px, H * px), c = back.getContext('2d'), rub = mk(W * px, H * px), x = rub.getContext('2d');
+  paint(again) {
+    const px = Math.min(dpr, 2), mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, NM = this.nm || POP_LAYOUTS[this.layout], M = Math.min(W, H), mat = this.mat, back = again ? this.art.back : mk(W * px, H * px), c = back.getContext('2d'), rub = mk(W * px, H * px), x = rub.getContext('2d');
     const gr = c.createRadialGradient(back.width / 2, back.height * 0.42, 0, back.width / 2, back.height / 2, Math.hypot(back.width, back.height) * 0.56); gr.addColorStop(0, POP_BACK[NM][0]); gr.addColorStop(1, POP_BACK[NM][1]); c.fillStyle = gr; c.fillRect(0, 0, back.width, back.height);
     const q = mulb(77); if (NM === 'Galaxy') for (let i = 0; i < 170; i++) { c.fillStyle = `hsla(${200 + q() * 140},100%,88%,${0.2 + q() * 0.7})`; c.beginPath(); c.arc(q() * back.width, q() * back.height, (0.5 + q() * q() * 1.6) * px, 0, TAU); c.fill(); }
     else if (NM === 'Woodland') { const mx = back.width * 0.82, my = back.height * 0.13, mr = M * 0.075 * px, e = c.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 4.5); e.addColorStop(0, 'rgba(255,246,214,.5)'); e.addColorStop(1, 'rgba(255,246,214,0)'); c.fillStyle = e; c.fillRect(0, 0, back.width, back.height); c.fillStyle = '#fff3cf'; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill(); for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,255,255,${0.2 + q() * 0.6})`; c.beginPath(); c.arc(q() * back.width, q() * back.height * 0.75, (0.5 + q() * 1.1) * px, 0, TAU); c.fill(); } for (let i = 0; i < 26; i++) { const x0 = q() * back.width, h0 = back.height * (0.1 + q() * 0.16), w0 = M * px * (0.05 + q() * 0.05); c.fillStyle = 'rgba(8,16,44,.34)'; c.beginPath(); c.moveTo(x0 - w0, back.height); c.lineTo(x0, back.height - h0); c.lineTo(x0 + w0, back.height); c.fill(); } }
@@ -1852,8 +1855,9 @@ const pop = {
     const z = mat.rim * k * 0.62; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i, nx = (o[j * w + Math.max(0, i - 1)] - o[j * w + Math.min(w - 1, i + 1)]) * z, ny = (o[Math.max(0, j - 1) * w + i] - o[Math.min(h - 1, j + 1) * w + i]) * z, l = 1 / Math.sqrt(nx * nx + ny * ny + 1), s = (-0.44 * nx - 0.58 * ny + 0.69) * l - 0.69, sp = Math.pow(Math.max(0, (-0.24 * nx - 0.36 * ny + 0.9) * l), 40) * (nx || ny ? Math.min(1, Math.hypot(nx, ny) * 2) : 0) * 0.45, v = s > 0 ? s * 1.1 + sp : s * 0.95; D[n * 4] = D[n * 4 + 1] = D[n * 4 + 2] = v > 0 ? 255 : 0; D[n * 4 + 3] = clamp(Math.abs(v), 0, 0.85) * 255; }
     y.putImageData(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(sm, 0, 0, rub.width, rub.height); x.setTransform(px, 0, 0, px, OX * px, OY * px);
     // the collar each bubble sits in
-    this.b.forEach(b => { if (b.header) return; const t = Math.max(1, b.r * 0.07); x.lineWidth = t * 1.6; x.strokeStyle = 'rgba(0,0,0,.26)'; blobPath(x, b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, b.sh); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.36)'; x.lineWidth = t; blobPath(x, b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, b.sh); x.stroke(); });
-    c.save(); c.shadowColor = 'rgba(10,6,40,.55)'; c.shadowBlur = M * 0.05 * px; c.shadowOffsetY = M * 0.028 * px; c.shadowOffsetX = M * 0.012 * px; c.drawImage(rub, 0, 0); c.restore();
+    if (!this.wheel) this.b.forEach(b => { if (b.header) return; const t = Math.max(1, b.r * 0.07); x.lineWidth = t * 1.6; x.strokeStyle = 'rgba(0,0,0,.26)'; blobPath(x, b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, b.sh); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.36)'; x.lineWidth = t; blobPath(x, b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, b.sh); x.stroke(); });
+    if (this.wheel) { const sh = mk(W * px, H * px), z = sh.getContext('2d'), far = sh.width * 2; z.shadowColor = 'rgba(10,6,40,.55)'; z.shadowBlur = M * 0.05 * px; z.shadowOffsetX = far; z.drawImage(rub, -far, 0); this.wheel.pic = { rub, sh, th: this.wheel.baked }; if (again) return; }
+    else { c.save(); c.shadowColor = 'rgba(10,6,40,.55)'; c.shadowBlur = M * 0.05 * px; c.shadowOffsetY = M * 0.028 * px; c.shadowOffsetX = M * 0.012 * px; c.drawImage(rub, 0, 0); c.restore(); }
     const big = Math.max(...this.b.map(b => b.r)), N = clamp(Math.ceil(big * 2.24 * px), 40, 260); this.art = { back, up: popLight(true, N), dn: popLight(false, N) };
     if (!this.hides()) return;
     // stones and clouds have their own markings, so each gets its own picture
@@ -1863,6 +1867,7 @@ const pop = {
       else if (b.leaf != null) { const hu = b.hue, e = t.createLinearGradient(h2 - Math.cos(b.leaf) * u, h2 - Math.sin(b.leaf) * u, h2 + Math.cos(b.leaf) * u, h2 + Math.sin(b.leaf) * u); e.addColorStop(0, `hsl(${hu + 12},78%,60%)`); e.addColorStop(1, `hsl(${hu - 6},76%,48%)`); t.fillStyle = e; t.fillRect(0, 0, n, n); t.save(); t.translate(h2, h2); t.rotate(b.leaf); t.lineCap = 'round'; t.strokeStyle = `hsla(${hu + 18},90%,82%,.7)`; t.lineWidth = u * 0.055; t.beginPath(); t.moveTo(-u, 0); t.lineTo(u, 0); t.stroke(); t.lineWidth = u * 0.034; for (let i = 0; i < 4; i++) [-1, 1].forEach(k => { const X = u * (-0.62 + i * 0.36); t.beginPath(); t.moveTo(X, 0); t.quadraticCurveTo(X + u * 0.2, k * u * 0.3, X + u * 0.42, k * u * 0.62); t.stroke(); }); t.restore(); }
       else if (b.petal !== undefined) { t.fillStyle = `hsl(${b.hue},84%,66%)`; t.fillRect(0, 0, n, n); if (b.petal == null) for (let i = 0; i < 90; i++) { const a2 = i * 2.4, d = Math.sqrt(i / 90) * u; t.fillStyle = i % 3 ? 'rgba(190,98,16,.5)' : 'rgba(255,246,190,.75)'; t.beginPath(); t.arc(h2 + Math.cos(a2) * d, h2 + Math.sin(a2) * d, u * 0.045, 0, TAU); t.fill(); } else { t.save(); t.translate(h2, h2); t.rotate(b.petal); t.lineCap = 'round'; for (let i = -2; i < 3; i++) { t.strokeStyle = 'rgba(255,255,255,.3)'; t.lineWidth = u * 0.05; t.beginPath(); t.moveTo(-u, i * u * 0.14); t.quadraticCurveTo(0, i * u * 0.3, u * 0.7, i * u * 0.42); t.stroke(); } t.restore(); } }
       else { t.fillStyle = `hsl(${b.hue},82%,62%)`; t.fillRect(0, 0, n, n); for (let i = 0; i < 4; i++) { const X = q2() * n, Y = q2() * n, r2 = u * (0.5 + q2() * 0.6), e = t.createRadialGradient(X, Y, 0, X, Y, r2); e.addColorStop(0, `hsla(${b.hue + [45, -50, 25, -30][i]},95%,${i % 2 ? 45 : 74}%,.75)`); e.addColorStop(1, `hsla(${b.hue},90%,60%,0)`); t.fillStyle = e; t.fillRect(0, 0, n, n); } for (let i = 0; i < 9; i++) { t.fillStyle = `rgba(255,255,255,${0.4 + q2() * 0.5})`; t.beginPath(); t.arc(q2() * n, q2() * n, u * (0.012 + q2() * 0.025), 0, TAU); t.fill(); } }
+      if (this.wheel && b.home) { t.lineCap = 'round'; t.strokeStyle = t.fillStyle = 'rgba(255,255,255,.62)'; t.lineWidth = u * 0.085; for (let i = 0; i < 2; i++) { t.save(); t.translate(h2, h2); t.rotate(i * Math.PI); t.beginPath(); t.arc(0, 0, u * 0.6, -0.5, 1.5); t.stroke(); t.translate(Math.cos(1.62) * u * 0.6, Math.sin(1.62) * u * 0.6); t.rotate(1.62); t.beginPath(); t.moveTo(-u * 0.17, -u * 0.06); t.lineTo(u * 0.17, -u * 0.06); t.lineTo(0, u * 0.2); t.fill(); t.restore(); } }
       t.restore(); if (b.sh) { b.dn = popLight(false, Math.min(n, 170), b.sh); t.drawImage(popLight(true, Math.min(n, 170), b.sh), 0, 0, n, n); } else t.drawImage(this.art.up, 0, 0, n, n);
     });
   },
@@ -1884,7 +1889,7 @@ const pop = {
     const pops = this.b.filter(x => !x.header), B = this.b;
     if (!this.resetting && pops.every(x => x.popped)) {
       this.resetting = true; const gapMs = Math.max(6, Math.min(T ? 45 : 30, 1500 / pops.length)), wait = T ? 3400 : 450;
-      if (T) { this.party = performance.now(); [0, 2, 4, 5, 7].forEach((k, i) => A.tone({ f: POP_NOTES[k], dur: 0.7, vol: 0.09, att: 0.02, at: 0.25 + i * 0.13 })); }
+      if (T) { this.party = performance.now(); if (this.wheel && this.wheel.id == null) this.wheel.om += (this.wheel.om < 0 ? -1 : 1) * (calm ? 0.8 : 2.6); [0, 2, 4, 5, 7].forEach((k, i) => A.tone({ f: POP_NOTES[k], dur: 0.7, vol: 0.09, att: 0.02, at: 0.25 + i * 0.13 })); }
       setTimeout(() => { if (this.b !== B) return; pops.forEach((x, k) => setTimeout(() => {
         if (this.b !== B) return; x.popped = false; x.rip = 1; x.wv = 0.09;
         if (cur === this) { if (k % 2 === 0) A.tone({ f: 300 + (k % 30) * 25, to: 700 + (k % 30) * 25, glide: 0.04, dur: 0.05, vol: 0.09 }); if (k % 6 === 0) buzz(5, false); }
@@ -1894,8 +1899,24 @@ const pop = {
   },
   under(P, sc) { return this.b.filter(b => !b.header && Math.hypot(P.x - b.x, P.y - b.y) <= b.r * sc); },
   // small bubbles are easier to hit than they look: a near miss pops the closest one
-  down(P) { let hit = this.under(P, 1.05); if (!hit.length) { const n = this.b.filter(b => !b.header).map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (n && n[0] < 12) hit = [n[1]]; } P.seen = new Set(hit.map(b => b.id)); if (this.party && this.resetting) return; hit.forEach(b => this.toggle(b)); },
+  grip(P) { const w = this.wheel; return Math.atan2((P.y - C) / w.ky, (P.x - C) / w.kx); },
+  spinBy(P) {
+    const w = this.wheel, now = performance.now(), a = this.grip(P), far = Math.hypot(P.x - C, P.y - C) > Math.min(W, H) * 0.025; if (Math.hypot(P.x - P.gx, P.y - P.gy) > 8) P.turned = true;
+    if (P.turned && far && P.ga != null) { const d = Math.atan2(Math.sin(a - P.ga), Math.cos(a - P.ga)), dt = Math.max(0.004, (now - P.gt) / 1000); w.th += d; w.om += (clamp(d / dt, -13, 13) - w.om) * 0.4; } P.ga = far ? a : null; P.gt = now;
+  },
+  up(P) { const w = this.wheel; if (!w || w.id !== P.id) return; w.id = null; if (!P.turned) { w.om = 0; if (P.core && !this.resetting) this.toggle(P.core); } else if (performance.now() - P.gt > 150) w.om = 0; },
+  whirl() {
+    const w = this.wheel, now = performance.now(), dt = Math.min(0.05, (now - w.last) / 1000); w.last = now; if (w.id == null) { w.th += w.om * dt; w.om *= Math.exp(-dt * (calm ? 1.5 : 0.62)); if (Math.abs(w.om) < 0.05) w.om = 0; }
+    const moving = w.id != null || w.om !== 0; if (moving) { w.still = now; w.place(w.th); const n = Math.floor(w.th / (TAU / 10)); if (n !== w.click) { w.click = n; if (cur === this) { A.tone({ f: POP_NOTES[((n % 10) + 10) % 10] * 1.5, dur: 0.16, vol: 0.035 }); buzz(4, false); } } }
+    // once it has stopped, paint it again so the light falls the right way, and melt from one to the other
+    if (!moving && w.th !== w.baked && now - w.still > 220 && !ptrs.size) { w.old = { pic: w.pic, t: now }; w.baked = w.th; w.turn(w.th); this.paint(true); w.old.t = performance.now(); }
+    const lay = (pic, al) => { const M = Math.min(W, H); [[pic.sh, M * 0.012, M * 0.028], [pic.rub, 0, 0]].forEach(([im, ox, oy]) => { g.save(); g.globalAlpha = al; g.translate(C + ox, C + oy); g.scale(w.kx, w.ky); g.rotate(w.th - pic.th); g.scale(1 / w.kx, 1 / w.ky); g.translate(-C, -C); g.drawImage(im, -OX, -OY, W, H); g.restore(); }); };
+    lay(w.pic, 1); if (w.old) { const f = (now - w.old.t) / 350; if (f >= 1) w.old = null; else lay(w.old.pic, 1 - f); }
+    this.b.forEach(b => { const t = Math.max(1, b.r * 0.07); g.lineWidth = t * 1.6; g.strokeStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.arc(b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, 0, TAU); g.stroke(); g.lineWidth = t; g.strokeStyle = 'rgba(255,255,255,.36)'; g.beginPath(); g.arc(b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, 0, TAU); g.stroke(); });
+  },
+  down(P) { let hit = this.under(P, 1.05); if (!hit.length) { const n = this.b.filter(b => !b.header).map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (n && n[0] < 12) hit = [n[1]]; } const w = this.wheel; if (w && w.id == null && (!hit.length || hit[0].home)) { w.id = P.id; P.core = hit[0]; P.gx = P.x; P.gy = P.y; P.ga = null; P.gt = performance.now(); P.turned = false; P.seen = new Set(); this.spinBy(P); return; } P.seen = new Set(hit.map(b => b.id)); if (this.party && this.resetting) return; hit.forEach(b => this.toggle(b)); },
   move(P) {
+    if (this.wheel && this.wheel.id === P.id) { this.spinBy(P); return; }
     if (!P.seen) P.seen = new Set(); if (this.party && this.resetting) return;
     const steps = Math.max(1, Math.ceil(Math.hypot(P.vx, P.vy) / (R * 0.05)));
     for (let s = 1; s <= steps; s++) {
@@ -1905,9 +1926,10 @@ const pop = {
   },
   draw() {
     if (!this.art) this.paint(); const T = this.hides(), t = performance.now(), sec = t / (calm ? 1800 : 1000), M = Math.min(W, H), L = this.art, last = this.last && this.last.b, joy = this.party ? Math.sin(Math.min(1, (t - this.party) / 3400) * Math.PI) : 0;
-    g.imageSmoothingQuality = 'high'; g.drawImage(L.back, -OX, -OY, W, H);
+    g.imageSmoothingQuality = 'high'; g.drawImage(L.back, -OX, -OY, W, H); const wheel = this.wheel;
     if (T === SKY && joy && !calm) for (let i = 0; i < 5; i++) { const f = (t - this.party) / 1100 - i * 0.45; if (f < 0 || f > 1) continue; const x = -OX + W * (0.1 + i * 0.2 + f * 0.5), y = -OY + H * (0.02 + (i * 0.37 % 0.6) + f * 0.35), q = g.createLinearGradient(x, y, x - W * 0.16, y - H * 0.11); q.addColorStop(0, `rgba(255,255,255,${Math.sin(f * Math.PI)})`); q.addColorStop(1, 'rgba(160,220,255,0)'); g.strokeStyle = q; g.lineWidth = M * 0.008; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - W * 0.16, y - H * 0.11); g.stroke(); }
     if ((T === WOOD || T === BUGS) && joy && !calm) for (let i = 0; i < 12; i++) { const f = (t - this.party) / 2600 - (i % 6) * 0.06; if (f < 0 || f > 1) continue; g.save(); g.globalAlpha = Math.min(1, Math.sin(f * Math.PI) * 2); if (T === WOOD) { g.translate(-OX + W * ((i * 0.618) % 1) + Math.sin(f * 7 + i) * M * 0.05, -OY + H * (f * 1.1 - 0.05)); g.rotate(f * 5 + i); oval(g, 0, 0, M * 0.022, M * 0.011, `hsl(${[14, 30, 44, 92][i % 4]},80%,58%)`); } else if (i % 2) { g.translate(-OX + W * (i % 4 === 1 ? f : 1 - f), -OY + H * ((i * 0.618) % 1) + Math.sin(f * 9 + i) * M * 0.06); g.scale(M * 0.05, M * 0.05); BUGS.butterfly(g, sec * 3, (i * 0.31) % 1); } g.restore(); }
+    if (wheel) this.whirl();
     // a small dinosaur walks past, but you only see its footprints
     if (T === DIG && joy) for (let i = 0; i < 9; i++) { const f = (t - this.party) / 3400 * 10 - i; if (f < 0) continue; g.save(); g.globalAlpha = Math.min(1, f * 4) * clamp((3400 - (t - this.party)) / 700, 0, 1) * 0.75; g.translate(-OX + W * (0.08 + i * 0.105), -OY + H * (0.93 - (i % 2) * 0.05)); g.rotate(1.45); g.scale(M * 0.085, M * 0.085); g.fillStyle = '#ffd9a0'; TOES.forEach(o => { for (let k = 0; k <= 10; k++) { const [x, y, w] = toeAt(o, k / 10); g.beginPath(); g.arc(x, y, w * 0.9, 0, TAU); g.fill(); } }); oval(g, 0, 0.22, 0.2, 0.17, '#ffd9a0'); g.restore(); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
