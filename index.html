@@ -102,7 +102,11 @@ nav{width:100%;max-width:900px;z-index:3}
 #tray .sw,#tray .swc{width:48px;height:48px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts[hidden]{display:none}
-#info .card{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+#info{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#info .card{max-height:100%;overflow-y:auto}
+#info .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}#info .act{height:42px;border-radius:21px;padding:0 10px;font-size:13.5px}
+#bkMsg:empty{display:none}#info #infoClose{display:block;width:100%;height:46px;border-radius:23px;margin:4px 0 0;font-size:15px}
+#info #bWatch{display:block;margin:0 auto 14px;height:34px;padding:0 16px;font-size:12.5px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfc8e2}
 details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 #cv{transition:filter .6s}.calm #cv{filter:saturate(.55) brightness(.78)}.calm .glow{opacity:.35}
 #bCalm[aria-pressed=true]{border-color:#a5b4fc;background:rgba(165,180,252,.25)}
@@ -212,9 +216,8 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     </ul></details>
     <div class="lbl">Keep everything safe</div>
     <p class="sub">Your friends, drawings, marble playgrounds and fidget boards are saved on this device only. A backup file lets you put them back, or copy them to another iPad.</p>
-    <div class="drow" style="justify-content:flex-start"><button class="act" id="bkSave">Make a backup</button><button class="act" id="bkLoad">Load a backup</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <div class="two"><button class="act" id="bkSave">Make a backup</button><button class="act" id="bkLoad">Load a backup</button><input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></div>
     <p class="sub" id="bkMsg" role="status"></p>
-    <div class="drow"><button class="act" id="bWatch">Show watch preview</button></div>
     <button class="act" id="infoClose">Got it</button>
     <footer class="ojm">
       <div class="lbl">For grown-ups</div>
@@ -223,6 +226,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <p>Free app, made by OJ Maestro. If you enjoy it, you can say thanks with a small tip.</p>
       <a class="coffee" href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1.500a2.500 2.500 0 0 1 0 5H17"/><path d="M8 3v2.500M12.500 3v2.500"/></svg>Buy me a coffee</a>
       <p>Spot a bug or have an idea?<br><a href="mailto:hello.ojmaestro@gmail.com">hello.ojmaestro@gmail.com</a></p>
+      <button class="act" id="bWatch">Show watch preview</button>
       <p class="copy">© 2026 OJ Maestro</p>
     </footer>
   </div>
@@ -4541,7 +4545,7 @@ $('#bkSave').addEventListener('click', async () => {
     const link = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Fidget Suite backup' }); } catch (e) { if (e && e.name === 'AbortError') { say('Backup cancelled.'); return; } link(); } } else link();
-    say('Backup made: ' + pip.list.length + ' friends, ' + art.length + ' drawings, ' + marble.mine.length + ' playgrounds and ' + kit.mine.length + ' boards. Keep the file somewhere safe, like Files or iCloud.');
+    const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's'); say('Backup made: ' + many(pip.list.length, 'friend') + ', ' + many(art.length, 'drawing') + ', ' + many(marble.mine.length, 'playground') + ' and ' + many(kit.mine.length, 'board') + '. Keep the file somewhere safe, like Files or iCloud.');
   } catch (e) { console.error(e); say("Sorry, the backup didn't work this time."); }
 });
 $('#bkLoad').addEventListener('click', () => $('#bkFile').click());
