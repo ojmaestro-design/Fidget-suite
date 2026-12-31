@@ -4246,7 +4246,7 @@ const marble = {
     for (let i = 0, n = calm ? 8 : 26; i < n; i++) { const a = i / n * TAU + rand(0, 0.2), v = rand(0.6, 3.4) * R / 300; this.bits.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: (b.hue + rand(-60, 60) + 360) % 360, l: rand(0.6, 1), s: (0.8 + rand(0, 1) ** 2 * 3) * R / 300, wet: 1 }); }
     this.balls.forEach(o => { if (o === b || o.gone) return; const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - d / (r * 5)) * 3; if (kd === 0) { o.vx += dx / d * k; o.vy += dy / d * k; } });
     b.trail = []; b.vx = b.vy = 0; if (this.grab === b) this.grab = this.pid = this.aim = null; if (kd === 1) { this.refill(b); return; }
-    b.full = b.k; b.k = 0.001; b.gone = 26;
+    b.full = b.full || b.k; b.k = 0.001; b.gone = 26; // popped while still growing? it still comes back full size
     if (kd === 0) { b.x = rand(-OX + R * 0.2, S + OX - R * 0.2); b.y = S + OY - R * 0.03; b.hue = rand(0, 360); }
   },
   blow(b) {
