@@ -453,42 +453,19 @@ const A = {
     else { const f0 = 82 + e * 210; w.o1.frequency.setTargetAtTime(f0, now, T); w.o2.frequency.setTargetAtTime(f0 * 1.503, now, T); w.f.frequency.setTargetAtTime(420 + e * 900, now, T); w.g.gain.setTargetAtTime(sp < 0.002 ? 0.0001 : 0.045 + e * 0.07, now, T); }
   },
   whirrStop() { const w = this.wh; if (!w || !this.ctx) return; this.wh = null; try { w.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06); setTimeout(() => w.src.forEach(s => { try { s.stop(); } catch (e) {} }), 400); } catch (e) {} },
-  // marbles rolling: a grainy rumble that speeds up, brightens and swells with the marble. Bigger ones are deeper, and each material has its own voice
-  rollBuf() {
-    if (this.rbuf) return this.rbuf;
-    const c = this.ctx, sr = c.sampleRate, n = sr * 3, b = c.createBuffer(1, n, sr), d = b.getChannelData(0); let q = 0, top = 0;
-    // twice round, so the end runs smoothly into the start
-    for (let i = 0; i < n * 2; i++) { q = q * 0.985 + (Math.random() * 2 - 1) * 0.12; d[i % n] = q; }
-    // the tiny knocks of a hard ball going over wood
-    for (let k = 0; k < 210; k++) { const at = Math.floor(Math.random() * n), a = rand(0.15, 0.7), f = rand(500, 1500), L = Math.floor(sr * 0.014); for (let i = 0; i < L; i++) d[(at + i) % n] += a * Math.exp(-i / (sr * 0.003)) * Math.sin(i / sr * f * TAU); }
-    for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] /= top;
-    return this.rbuf = b;
-  },
+  // marbles rolling: light separate ticks, like a real one crossing a wooden table. Slow when it is slow, running together as it speeds up. Never a steady hiss: that sounds like water
   // list: one entry for each material that is moving, { name, v: speed from 0 to 1, k: size (1 is ordinary) }
   roll(list) {
     if (!this.ok()) { this.rollStop(); return; }
-    if (!list.length && !this.rl) return;
-    const c = this.ctx, now = c.currentTime, V = this.rl || (this.rl = {}), t = performance.now();
+    const now = performance.now(), was = this.rl || {}, next = this.rl = {};
     list.forEach(({ name, v, k }) => {
-      const Z = ROLLS[name]; if (!Z) return; let w = V[name];
-      if (!w) {
-        if (v < 0.02) return;
-        const s = c.createBufferSource(), lp = c.createBiquadFilter(), hp = c.createBiquadFilter(), ring = c.createBiquadFilter(), rg = c.createGain(), g = c.createGain();
-        s.buffer = this.rollBuf(); s.loop = true; lp.type = 'lowpass'; lp.Q.value = 0.7; hp.type = 'highpass'; hp.frequency.value = 70; hp.Q.value = 0.5; ring.type = 'bandpass'; ring.Q.value = Z.q; rg.gain.value = Z.ring; g.gain.value = 0.0001;
-        s.connect(hp); hp.connect(lp); lp.connect(g); hp.connect(ring); ring.connect(rg); rg.connect(g); g.connect(this.out); s.start(0, Math.random() * 2);
-        w = V[name] = { s, lp, ring, g };
-      }
-      const e = Math.sqrt(Math.min(1, v)), deep = Math.pow(k, -1.6);
-      w.s.playbackRate.setTargetAtTime(clamp((0.5 + e * 0.75) * deep, 0.3, 2.2), now, 0.06);
-      w.lp.frequency.setTargetAtTime((Z.lo + e * Z.up) * deep, now, 0.06); w.ring.frequency.setTargetAtTime(Z.f * deep, now, 0.06);
-      w.g.gain.setTargetAtTime(v < 0.02 ? 0.0001 : Z.vol * (0.12 + e * 0.88) * Math.min(1, v * 12), now, 0.05); w.t = t;
+      const tick = ROLLS[name]; if (!tick || v < 0.02) return;
+      const w = next[name] = was[name] || { left: 0, t: now, n: 0 }; w.left -= Math.min(60, now - w.t) / 1000 * (3 + Math.pow(v, 0.8) * 23); w.t = now;
+      // no two ticks are quite alike, and every third is a touch stronger, as a marble is never perfectly round
+      if (w.left <= 0) { w.left = rand(0.75, 1.25); tick((0.35 + Math.sqrt(v) * 0.65) * (w.n++ % 3 ? 0.75 : 1) * rand(0.8, 1), Math.pow(k, -1.5) * rand(0.94, 1.06)); }
     });
-    Object.keys(V).forEach(n => { if (V[n].t !== t) this.rollOff(n); });
-    // if the page stops drawing for a moment, nothing is left humming
-    clearTimeout(this.rlT); this.rlT = setTimeout(() => this.rollStop(), 300);
   },
-  rollOff(n) { const w = this.rl[n]; delete this.rl[n]; try { w.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05); setTimeout(() => { try { w.s.stop(); w.g.disconnect(); } catch (e) {} }, 350); } catch (e) {} },
-  rollStop() { clearTimeout(this.rlT); if (this.rl) { Object.keys(this.rl).forEach(n => this.rollOff(n)); this.rl = null; } },
+  rollStop() { this.rl = null; },
   // a wet pop, a few little bubbles after it, and a fine spray
   burst(k = 1) {
     this.tone({ f: 150 / k, to: 60, dur: 0.1, vol: 0.3 }); this.noise({ f: 1700 / k, q: 0.8, dur: 0.022, vol: 0.5 });
@@ -514,10 +491,12 @@ const A = {
   }
 };
 
-// how each kind of marble sounds as it rolls. lo and up: how low the rumble starts and how far it brightens, f, q and ring: the note of the material itself
+// one tick of each kind of marble rolling. v: how strong, m: pitch, lower for bigger ones. Bubbles float, so they have none
 const ROLLS = {
-  Glass: { lo: 420, up: 1500, f: 2700, q: 3, ring: 1.3, vol: 0.15 }, Steel: { lo: 260, up: 620, f: 1250, q: 14, ring: 2.2, vol: 0.28 }, Bouncy: { lo: 200, up: 260, f: 300, q: 1, ring: 0.2, vol: 0.2 },
-  Zoomy: { lo: 520, up: 2400, f: 2900, q: 2, ring: 0.8, vol: 0.15 } // bubbles float, so they make no rolling sound
+  Glass(v, m) { A.tone({ f: 2500 * m, dur: 0.022, att: 0.001, vol: 0.055 * v }); A.tone({ type: 'triangle', f: 620 * m, to: 400 * m, dur: 0.02, att: 0.001, vol: 0.09 * v }); },
+  Steel(v, m) { A.tone({ f: 1480 * m, dur: 0.055, att: 0.001, vol: 0.05 * v }); A.tone({ f: 3350 * m, dur: 0.03, att: 0.001, vol: 0.022 * v }); A.tone({ type: 'triangle', f: 290 * m, to: 180 * m, dur: 0.035, att: 0.001, vol: 0.17 * v }); },
+  Bouncy(v, m) { A.tone({ f: 230 * m, to: 160 * m, dur: 0.045, att: 0.004, vol: 0.17 * v }); },
+  Zoomy(v, m) { A.tone({ f: 1500 * m, to: 2300 * m, dur: 0.02, att: 0.001, vol: 0.06 * v }); A.tone({ type: 'triangle', f: 480 * m, dur: 0.016, att: 0.001, vol: 0.07 * v }); }
 };
 
 /* ================= SOUND PACKS for the switchboard ================= */
@@ -3834,6 +3813,8 @@ const sand = {
 const now2 = () => performance.now();
 const BAR_NOTES = [['C', 523.25], ['D', 587.33], ['E', 659.25], ['F', 698.46], ['G', 783.99], ['A', 880], ['B', 987.77], ['C', 1046.5]], BAR_HUES = [0, 28, 50, 105, 165, 205, 265, 320];
 const PLAY_KINDS = [['bar', 'Note bar'], ['pole', 'Pole'], ['hoop', 'Hoop'], ['tramp', 'Bouncer'], ['bump', 'Bumper'], ['mill', 'Windmill'], ['saw', 'Seesaw'], ['funnel', 'Funnel'], ['zoom', 'Zoomer']];
+// the most of each a playground can hold, for adding and for opening a saved one
+const PLAY_MAX = { poles: 12, hoops: 8, bars: 14, things: 30 };
 const PLAY_SETS = ['Poles and hoops', 'Xylophone steps', 'Bounce house', 'Empty'];
 // rest: bounciness, g: how hard it falls, drag: how well it keeps going, cap: top speed, m: weight, wall and hit: how well it springs off the sides and off other marbles in Free roll, fling: how far a flick sends it
 const BALL_TYPES = [
@@ -3920,7 +3901,7 @@ const marble = {
   undo() { const t = this.hist.pop(); if (!t) { flashMsg('Nothing to undo.'); return; } this.hold.clear(); this.read(t); this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); updateAct(); },
   read(t) {
     const d = JSON.parse(t || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max); if (!d) return false;
-    this.poles = ok(d.poles, 7); this.hoops = ok(d.hoops, 5); this.bars = ok(d.bars, 14).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.things = ok(d.things, 12).filter(o => ['tramp', 'bump', 'mill', 'saw', 'funnel', 'zoom'].includes(o.k)).map(o => ({ k: o.k, x: +o.x, y: +o.y, a: +o.a || 0, dir: o.dir === -1 ? -1 : 1 }));
+    this.poles = ok(d.poles, PLAY_MAX.poles); this.hoops = ok(d.hoops, PLAY_MAX.hoops); this.bars = ok(d.bars, PLAY_MAX.bars).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.things = ok(d.things, PLAY_MAX.things).filter(o => ['tramp', 'bump', 'mill', 'saw', 'funnel', 'zoom'].includes(o.k)).map(o => ({ k: o.k, x: +o.x, y: +o.y, a: +o.a || 0, dir: o.dir === -1 ? -1 : 1 }));
     this.drop = typeof d.drop === 'number' ? clamp(d.drop, 0.05, 0.95) : null; this.floor = !!d.floor; this.pace = d.pace == null ? 1 : clamp(d.pace | 0, 0, 2); this.type = clamp(d.type | 0, 0, 5); this.from = typeof d.from === 'string' ? d.from : null; return true;
   },
   loadPlay() { let ok = false; try { ok = this.read(localStorage.getItem('fs-playground')); } catch (e) {} if (!ok) this.setPlay(); this.saved = this.dump(); this.hist = []; },
@@ -3935,10 +3916,10 @@ const marble = {
   setCount(n) { while (this.balls.length > n) this.balls.pop(); while (this.balls.length < n) { this.addBall(C + rand(-R * 0.3, R * 0.3), C); if (this.play === 1) this.refill(this.balls[this.balls.length - 1]); } if (!this.balls.includes(this.grab)) this.grab = null; buzz(8); },
   make(k, at, note) {
     const full = t => { flashMsg('That is plenty of ' + t + '! Drag one to the bin to make room.'); return null; }, l = at.x < 0.5 ? 1 : -1; let o = null;
-    if (k === 'bar') { if (this.bars.length >= 14) return full('bars'); const n = note == null ? this.bars.length % 8 : note; o = { ...at, a: l * 0.22, n, lit: 1 }; this.bars.push(o); this.ding(n, 0.2); }
-    else if (k === 'pole') { if (this.poles.length >= 7) return full('poles'); o = { ...at, a: l * 0.3, hue: rand(0, 360) }; this.poles.push(o); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
-    else if (k === 'hoop') { if (this.hoops.length >= 5) return full('hoops'); o = { ...at, glow: 0, hue: rand(0, 360) }; this.hoops.push(o); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
-    else { if (this.things.length >= 12) return full('things'); o = { ...at, k, a: k === 'tramp' ? l * 0.12 : k === 'zoom' ? (l > 0 ? -0.35 : Math.PI + 0.35) : 0, dir: l, lit: 1 }; this.things.push(o); A.tone({ f: 420, to: 760, dur: 0.12, vol: 0.12 }); }
+    if (k === 'bar') { if (this.bars.length >= PLAY_MAX.bars) return full('bars'); const n = note == null ? this.bars.length % 8 : note; o = { ...at, a: l * 0.22, n, lit: 1 }; this.bars.push(o); this.ding(n, 0.2); }
+    else if (k === 'pole') { if (this.poles.length >= PLAY_MAX.poles) return full('poles'); o = { ...at, a: l * 0.3, hue: rand(0, 360) }; this.poles.push(o); A.tone({ f: 500, to: 800, dur: 0.1, vol: 0.12 }); }
+    else if (k === 'hoop') { if (this.hoops.length >= PLAY_MAX.hoops) return full('hoops'); o = { ...at, glow: 0, hue: rand(0, 360) }; this.hoops.push(o); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.12 }); }
+    else { if (this.things.length >= PLAY_MAX.things) return full('things'); o = { ...at, k, a: k === 'tramp' ? l * 0.12 : k === 'zoom' ? (l > 0 ? -0.35 : Math.PI + 0.35) : 0, dir: l, lit: 1 }; this.things.push(o); A.tone({ f: 420, to: 760, dur: 0.12, vol: 0.12 }); }
     buzz(10); return o;
   },
   addThing(k, note) { if (this.make(k, this.gap(), note)) this.savePlay(); },
