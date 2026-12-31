@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#100c17">
 <meta name="robots" content="noindex">
 <title>Fidget Suite — by OJ Maestro</title>
-<meta name="claude:search" content="Fidget Suite is a full-screen touch fidget toy with ten modes: a switchboard with swappable sound packs, a zipper with surprises inside, a pet-able companion called Pip, bubble pop, strummable strings, a clicky spinner, cracking wax, slime, a zen sand rake and a rolling marble. It looks like a small glowing gadget on a dark background and has a watch-size preview. Similar to sensory fidget apps and keyring fidget gadgets.">
+<meta name="claude:search" content="Fidget Suite is a full-screen touch fidget toy with ten modes: a switchboard with swappable sound packs, a zipper with surprises inside, a pet-able companion called Pip, bubble pop, strummable strings, a clicky spinner, cracking wax, slime, a zen sand rake and a rolling marble. It looks like a glowing gadget on a dark background. Similar to sensory fidget apps and keyring fidget gadgets.">
 
 <style>
 :root{--acc:#fb7185;--bg:#100c17}
@@ -38,16 +38,8 @@ main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;jus
 .glow{display:none;position:absolute;width:min(92vw,430px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--acc) 0%,transparent 68%);opacity:.22;filter:blur(28px);pointer-events:none}
 .shell{position:relative;flex:1 1 auto;width:100%;min-height:0;border-radius:18px;overflow:hidden;transition:transform .08s}
 .shell::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;border:2px solid color-mix(in srgb,var(--acc) 40%,transparent);pointer-events:none;transition:border-color .4s}
-.shell.bump{transform:scale(.982)}
 .screen{width:100%;height:100%;overflow:hidden;background:#000;position:relative}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
-.sheen{display:none}.shell.watch .sheen{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 90% at 28% 16%,rgba(255,255,255,.08),rgba(255,255,255,0) 55%)}
-.crown,.side{display:none;position:absolute;pointer-events:none}
-.shell.watch{flex:0 0 auto;width:min(58vw,214px);aspect-ratio:1;border-radius:58px;padding:10px;overflow:visible;background:linear-gradient(150deg,#2f283b,#18121f 55%,#0e0b14);box-shadow:0 26px 60px rgba(0,0,0,.7),inset 0 2px 3px rgba(255,255,255,.14)}
-.shell.watch::before{inset:5px}
-.shell.watch .screen{border-radius:48px}
-.shell.watch .crown{display:block;right:-9px;top:22%;width:9px;height:40px;border-radius:4px;background:repeating-linear-gradient(180deg,#4a4458 0 3px,#2a2533 3px 5px);box-shadow:2px 2px 6px rgba(0,0,0,.6)}
-.shell.watch .side{display:block;right:-5px;top:58%;width:5px;height:34px;border-radius:3px;background:#2a2533}
 .under{margin-top:10px;display:flex;align-items:center;gap:10px;min-height:34px;z-index:2;flex-wrap:wrap;justify-content:center;max-width:92vw}
 .hint{font-size:12.5px;color:#b9b0d0;text-align:center;line-height:1.3}
 #gbar{position:absolute;z-index:3;left:8px;top:8px;display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:16px;background:rgba(14,10,22,.84);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none}
@@ -106,7 +98,6 @@ nav{width:100%;max-width:900px;z-index:3}
 #info .card{max-height:100%;overflow-y:auto}
 #info .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}#info .act{height:42px;border-radius:21px;padding:0 10px;font-size:13.5px}
 #bkMsg:empty{display:none}#info #infoClose{display:block;width:100%;height:46px;border-radius:23px;margin:4px 0 0;font-size:15px}
-#info #bWatch{display:block;margin:0 auto 14px;height:34px;padding:0 16px;font-size:12.5px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfc8e2}
 details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 #cv{transition:filter .6s}.calm #cv{filter:saturate(.55) brightness(.78)}.calm .glow{opacity:.35}
 #bCalm[aria-pressed=true]{border-color:#a5b4fc;background:rgba(165,180,252,.25)}
@@ -219,8 +210,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
 <main>
   <div class="glow" aria-hidden="true"></div>
   <div class="shell" id="shell">
-    <div class="crown"></div><div class="side"></div>
-    <div class="screen"><canvas id="cv"></canvas><div class="sheen"></div><div id="gbar" hidden></div><div id="say" role="status"></div><button id="bSmall" aria-label="Show the buttons again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg></button></div>
+    <div class="screen"><canvas id="cv"></canvas><div id="gbar" hidden></div><div id="say" role="status"></div><button id="bSmall" aria-label="Show the buttons again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg></button></div>
   </div>
   <div class="under">
     <span class="hint" id="hint"></span>
@@ -259,7 +249,6 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <p>Free app, made by OJ Maestro. If you enjoy it, you can say thanks with a small tip.</p>
       <a class="coffee" href="https://buymeacoffee.com/ojmaestro" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.500h1.500a2.500 2.500 0 0 1 0 5H17"/><path d="M8 3v2.500M12.500 3v2.500"/></svg>Buy me a coffee</a>
       <p>Spot a bug or have an idea?<br><a href="mailto:hello.ojmaestro@gmail.com">hello.ojmaestro@gmail.com</a></p>
-      <button class="act" id="bWatch">Show watch preview</button>
       <p class="copy">© 2026 OJ Maestro</p>
     </footer>
   </div>
@@ -532,7 +521,7 @@ const PACKS = [
 
 /* ================= HAPTICS ================= */
 const shell = $('#shell');
-let hapOn = true, lastHap = 0, bumpT = null, lastTouch = performance.now();
+let hapOn = true, lastHap = 0, lastTouch = performance.now();
 const canVibrate = typeof navigator.vibrate === 'function';
 // iPhone Safari has no vibrate(), but toggling a hidden system switch gives a tiny tick on recent iOS.
 const hapLbl = document.createElement('label');
@@ -541,14 +530,10 @@ hapLbl.style.cssText = 'position:fixed;left:-200px;top:-200px;opacity:0;pointer-
 const hapSw = document.createElement('input');
 hapSw.type = 'checkbox'; hapSw.setAttribute('switch', ''); hapSw.tabIndex = -1;
 hapLbl.appendChild(hapSw); document.body.appendChild(hapLbl);
-function buzz(ms = 10, bump = true) {
+function buzz(ms = 10) {
   if (!hapOn) return; if (calm) ms = Math.min(ms, 7);
   if (canVibrate) { try { navigator.vibrate(ms); } catch (e) {} }
   else { const n = performance.now(); if (n - lastHap > 35) { lastHap = n; try { hapLbl.click(); } catch (e) {} } }
-  if (bump && shell.classList.contains('watch')) {
-    shell.classList.remove('bump'); void shell.offsetWidth; shell.classList.add('bump');
-    clearTimeout(bumpT); bumpT = setTimeout(() => shell.classList.remove('bump'), 70);
-  }
 }
 
 /* ================= CANVAS ================= */
@@ -573,7 +558,7 @@ const board = {
   gears: [], ga: 0, gv: 0, gTooth: 0, lastTick: 0, dial: null, spring: null, u: 100,
   accent() { return PACKS[this.pack].col; },
   buttons() {
-    const snd = { label: 'Sounds: ' + PACKS[this.pack].name + '  ›', fn: () => this.action() }; if (shell.classList.contains('watch')) return [snd];
+    const snd = { label: 'Sounds: ' + PACKS[this.pack].name + '  ›', fn: () => this.action() };
     const which = { label: 'Board: ' + (this.own ? 'My own' : 'Classic') + '  ›', fn: () => openPicker('Which board?', ['Classic', 'My own'], () => this.own ? 1 : 0, i => { setTimeout(closePicker, 0); this.choose(i === 1); }) };
     if (!this.own) return [which, snd];
     return [which, { label: kit.building ? '▶\uFE0E Play' : 'Build', fn: () => kit.build(!kit.building) }, snd, { label: 'My boards (' + kit.mine.length + ')  ›', fn: () => openPlays(kit) }, { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made board', KIT_SETS, () => -1, i => { setTimeout(closePicker, 0); kit.ready(i); }) }];
@@ -582,8 +567,7 @@ const board = {
   action() { this.pack = (this.pack + 1) % PACKS.length; PACKS[this.pack].btn(0); buzz(12); },
   init() {
     let bx = -OX, by = -OY, bw = W, bh = H;
-    this.compact = shell.classList.contains('watch'); if (kit.saved == null) kit.load(); else { if (kit.fresh) { kit.set(0); kit.saved = kit.dump(); } kit.fit(); }
-    if (this.compact) { this.own = false; this.initWatch(); return; }
+    if (kit.saved == null) kit.load(); else { if (kit.fresh) { kit.set(0); kit.saved = kit.dump(); } kit.fit(); }
     const port = bh > bw * 1.05, u = this.u = port ? Math.min(bw, bh * 0.62) : Math.min(bh * 0.86, bw * 0.56);
     const X = f => bx + f * bw, Y = f => by + f * bh;
     let L, gk = 1;
@@ -615,17 +599,6 @@ const board = {
     this.dial = { x: X(L.dial[0]), y: Y(L.dial[1]), r: u * 0.085, v: dv, a: -2.36 + dv / 11 * 4.71 };
     this.spring = { x: X(L.spring[0]), y: Y(L.spring[1]), half: u * 0.15, ox: 0, oy: 0, vx: 0, vy: 0, held: false };
   },
-  initWatch() {
-    // the original small round layout: 3 switches, big button, 5 buttons, short slider
-    const u = this.u = R * 2, old = this.toggles, cols = ['#f472b6', '#facc15', '#38bdf8'];
-    this.toggles = cols.map((col, i) => ({ i, x: C + (i - 1) * 0.4 * R, y: C - 0.5 * R, w: R * 0.2, h: R * 0.32, on: old[i] ? old[i].on : false, a: old[i] ? old[i].a : 0, col }));
-    this.side = [-1, 1].map((sg, i) => ({ i, x: C + sg * 0.6 * R, y: C + 0.02 * R, r: R * 0.13, d: 0, press: false, glow: 0, col: sg < 0 ? '#38bdf8' : '#facc15' }));
-    this.small = [-1, 0, 1].map((k, i) => ({ i: i + 2, x: C + k * 0.3 * R, y: C + 0.38 * R, r: R * 0.1, d: 0, press: false, glow: 0, col: ['#a78bfa', '#4ade80', '#fb923c'][i] }));
-    this.big = { i: 0, x: C, y: C + 0.02 * R, r: R * 0.21, d: 0, press: false, glow: 0 };
-    const v = this.slider ? this.slider.v : 0.5;
-    this.slider = { x0: C - 0.38 * R, x1: C + 0.38 * R, y: C + 0.67 * R, v, step: Math.round(v * 11), h: u * 0.06 };
-    this.gears = []; this.dial = null; this.spring = null;
-  },
   gearAngles() {
     const [g1, g2, g3] = this.gears, a1 = this.ga;
     const a2 = -a1 * g1.n / g2.n + g2.th * (1 + g1.n / g2.n) + Math.PI / g2.n;
@@ -637,11 +610,9 @@ const board = {
     for (const t of this.toggles) if (Math.abs(P.x - t.x) < t.w * 0.85 && Math.abs(P.y - t.y) < t.h * 0.75) return { k: 't', o: t };
     if (Math.hypot(P.x - this.big.x, P.y - this.big.y) < this.big.r * 1.08) return { k: 'big', o: this.big };
     for (const b of this.side.concat(this.small)) if (Math.hypot(P.x - b.x, P.y - b.y) < b.r * 1.3) return { k: 'b', o: b };
-    if (!this.compact) {
     const tp = this.tip(); if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.08) return { k: 'spr' };
     const d = this.dial; if (Math.hypot(P.x - d.x, P.y - d.y) < d.r * 1.5) return { k: 'dial', last: Math.atan2(P.y - d.y, P.x - d.x) };
     for (let i = 0; i < 3; i++) { const q = this.gears[i]; if (Math.hypot(P.x - q.x, P.y - q.y) < q.rp + this.gm * 1.4) return { k: 'gear', i, last: Math.atan2(P.y - q.y, P.x - q.x), t: performance.now() }; }
-    }
     const s = this.slider;
     if (Math.abs(P.y - s.y) < this.u * 0.09 && P.x > s.x0 - this.u * 0.08 && P.x < s.x1 + this.u * 0.08) return { k: 's', o: s };
     return null;
@@ -678,7 +649,7 @@ const board = {
       const G = this.gears, d1 = h.i === 0 ? da : h.i === 1 ? -da * G[1].n / G[0].n : da * G[2].n / G[0].n;
       const now = performance.now(), dt = Math.max(8, now - h.t); h.t = now;
       this.ga += d1; this.gv = this.gv * 0.5 + d1 / dt * 16 * 0.5;
-    } else if (h.k === 'free' && !this.compact) {
+    } else if (h.k === 'free') {
       // swiping through the spring twangs it
       const tp = this.tip();
       if (Math.hypot(P.x - tp.x, P.y - tp.y) < this.u * 0.07 && Math.hypot(P.vx, P.vy) > 2 && performance.now() - (this.lastTw || 0) > 200) {
@@ -757,10 +728,8 @@ const board = {
     if (this.own) { kit.draw(); return; }
     radialBg('#2c2340', '#120d1a', this.big ? this.big.y : C);
     const u = this.u, t0 = this.toggles[0], tl = this.toggles[this.toggles.length - 1], sl = this.slider;
-    if (!this.compact) {
       this.plate(t0.x - t0.w * 1.1, t0.y - t0.h * 0.95, tl.x - t0.x + t0.w * 2.2, t0.h * 1.9);
       this.plate(sl.x0 - u * 0.07, sl.y - u * 0.09, sl.x1 - sl.x0 + u * 0.14, u * 0.18);
-    }
     // toggles
     this.toggles.forEach(t => {
       t.a += ((t.on ? 1 : 0) - t.a) * 0.35;
@@ -794,7 +763,6 @@ const board = {
     g.closePath(); g.fill(); g.restore();
     this.side.forEach(s => this.drawBtn(s, s.col));
     this.small.forEach(s => this.drawBtn(s, s.col));
-    if (!this.compact) {
     // cogs with inertia and ratchet ticks
     const gHeld = [...this.held.values()].some(h => h.k === 'gear');
     if (!gHeld) { this.ga += this.gv; this.gv *= 0.975; if (Math.abs(this.gv) < 0.0004) this.gv = 0; }
@@ -836,7 +804,6 @@ const board = {
     for (let k = 0; k < 10; k++) { const q = u * (k % 2 ? 0.032 : 0.058), a = k / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath();
     g.strokeStyle = '#facc15'; g.lineWidth = u * 0.016; g.stroke(); g.fillStyle = '#facc15'; g.fill();
     g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(-u * 0.012, -u * 0.016, u * 0.01, 0, TAU); g.fill(); g.restore();
-    }
     // slider (long)
     const kx = sl.x0 + (sl.x1 - sl.x0) * sl.v, pc = PACKS[this.pack].col;
     g.lineCap = 'round';
@@ -1339,7 +1306,7 @@ const pip = {
   making: false, part: 'species', undos: [], zoom: 1, ox: 0, oy: 0,
   buttons() {
     if (this.making) return [{ label: 'Done designing', fn: () => shutDesigner() }];
-    return [{ label: 'My friends (' + this.list.length + ')  ›', fn: () => openFriends() }, ...(shell.classList.contains('watch') ? [] : [{ label: 'Design', fn: () => openDesigner() }]),
+    return [{ label: 'My friends (' + this.list.length + ')  ›', fn: () => openFriends() }, { label: 'Design', fn: () => openDesigner() },
       { label: this.shelf ? 'Put snacks away' : 'Snacks', fn: () => { this.shelf = !this.shelf; this.food = null; if (this.mood === 'sleep') this.wake(); if (this.shelf) flashMsg('Drag a snack to ' + (this.fname || 'your friend') + '. Everyone has a favourite!'); buzz(8); } },
       { label: 'Play: ' + PLAYS[this.play] + '  ›', fn: () => openPicker('Play together', PLAYS, () => this.play, i => this.setPlay(i)) }];
   },
@@ -3823,7 +3790,7 @@ const marble = {
           { label: 'My playgrounds (' + this.mine.length + ')  ›', fn: () => openPlays() },
           { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made playground', PLAY_SETS, () => -1, i => { setTimeout(closePicker, 0); this.readyMade(i); }) }]
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }, kinds];
-    return [...(shell.classList.contains('watch') ? [] : [mode]), ...own,
+    return [mode, ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
     ].concat(tiltOn ? [{ label: tiltZero ? 'Back to real tilt' : 'Level it here', fn: () => { if (tiltZero) { tiltZero = null; flashMsg('Real tilt: flat like a tray is level again.'); } else { tiltZero = tiltNow.slice(); flashMsg('How you are holding it now is level.'); } buzz(8); } }, { label: 'Tilt is backwards', fn: flipTilt }] : []);
   },
@@ -3844,7 +3811,7 @@ const marble = {
     this.layMaze();
     this.balls.forEach(b => { const r = R * b.k; b.x = clamp(b.x, -OX + r, S + OX - r); b.y = clamp(b.y, -OY + r, S + OY - r); });
   },
-  kind() { return shell.classList.contains('watch') ? 0 : this.play; },
+  kind() { return this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
     this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
@@ -4379,8 +4346,8 @@ let cur = home;
 window.__fs = { home, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
-// Sand keeps its tools in a tray at the edge. Phones and the watch preview still use the menu on the board
-const edged = () => cur === sand && Math.min(innerWidth, innerHeight) >= 600 && !shell.classList.contains('watch');
+// Sand keeps its tools in a tray at the edge. Phones still use the menu on the board
+const edged = () => cur === sand && Math.min(innerWidth, innerHeight) >= 600;
 function dockBar() {
   const e = edged(), home = e ? shell.parentNode : shell.querySelector('.screen'); document.body.classList.toggle('edge', e); gbar.classList.toggle('edge', e);
   if (gbar.parentNode !== home) { if (e) shell.after(gbar); else home.insertBefore(gbar, sayEl); }
@@ -4523,7 +4490,7 @@ tiltBtn.addEventListener('click', async () => { await askTilt(); tiltUI(); });
 
 // header buttons: each one pops
 $('.tools').addEventListener('click', e => { const b = e.target.closest('.tbtn'); if (!b) return; A.unlock(); const i = [...b.parentNode.children].indexOf(b), f = POP_NOTES[i + 2]; A.tone({ f: f * 0.6, to: f * 1.5, glide: 0.05, dur: 0.09, vol: 0.18 }); A.tone({ f: 160, to: 75, glide: 0.05, dur: 0.07, vol: 0.18 }); }, true);
-const bSound = $('#bSound'), bBuzz = $('#bBuzz'), bWatch = $('#bWatch');
+const bSound = $('#bSound'), bBuzz = $('#bBuzz');
 bSound.addEventListener('click', () => {
   A.on = !A.on; A.unlock(); bSound.classList.toggle('off', !A.on);
   $('#lSound').textContent = A.on ? 'Sound' : 'Muted'; $('#wave').style.display = A.on ? '' : 'none';
@@ -4538,16 +4505,8 @@ const bCalm = $('#bCalm');
 function setCalm(on) { calm = on; root.classList.toggle('calm', on); bCalm.setAttribute('aria-pressed', on); A.level(); try { localStorage.setItem('fs-calm', on ? '1' : '0'); } catch (e) {} }
 bCalm.addEventListener('click', () => { A.unlock(); setCalm(!calm); flashMsg(calm ? 'Calm is on: quieter, softer, slower and dimmer.' : 'Calm is off.'); });
 setCalm(calm);
-const NOT_ON_WATCH = ['glow'];
-bWatch.addEventListener('click', () => {
-  shutDesigner(true); const w = shell.classList.toggle('watch'); bWatch.textContent = w ? 'Back to full size' : 'Show watch preview'; $('#info').hidden = true; buzz(12);
-  dockBtns.forEach(b => { b.hidden = w && NOT_ON_WATCH.includes(b.dataset.id); });
-  if (w && NOT_ON_WATCH.includes(cur.id)) setMode(board);
-  showBar();
-  board.init(); updateAct();
-});
 const setBig = on => { document.body.classList.toggle('big', on); if (on) { if (!gbar.hidden && !gbarMin && !edged()) { gbarMin = true; buildGbar(); } flashMsg('Full size. The button in the corner brings everything back.'); } else dockTo(); buzz(8); };
-$('#bBig').addEventListener('click', () => { A.unlock(); shell.classList.contains('watch') || setBig(true); }); $('#bSmall').addEventListener('click', e => { e.stopPropagation(); setBig(false); });
+$('#bBig').addEventListener('click', () => { A.unlock(); setBig(true); }); $('#bSmall').addEventListener('click', e => { e.stopPropagation(); setBig(false); });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
 
