@@ -112,7 +112,9 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 .thumb img{width:76px;height:76px;border-radius:12px}
 .thumb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .thumb.plus{justify-content:center;border-style:dashed;min-height:106px}.thumb.plus b{font-size:30px;line-height:1}
-.thumb.bye{border-color:#fb7185;border-style:dashed}
+.thumb.bye{position:relative;border-color:rgba(251,113,133,.55)}.thumb.bye::after{content:"";position:absolute;top:10px;right:12px;box-sizing:border-box;width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;background:rgba(10,6,18,.6) center/16px no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.thumb.ticked{border-color:#fb7185;background:rgba(251,113,133,.24)}.thumb.ticked::after{background-color:#e11d48;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500l3.200 3.200L13 4.800'/%3E%3C/svg%3E")}.thumb.ticked img{opacity:.6}
+.act.del{border-color:#fb7185;background:#e11d48}.act.del:disabled{opacity:.4;cursor:default}
 .drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:flex-end}
 #drawings .card{padding-bottom:0}#drawings .drow{position:sticky;bottom:0;margin:12px -16px 0;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:#1b1526;box-shadow:0 -8px 12px -8px rgba(0,0,0,.5)}
 /* phones held upright: one row of fidgets to swipe along, one row of buttons, and the toy gets everything else */
@@ -891,7 +893,7 @@ const kit = {
   },
   keepMine(id) {
     if (!this.parts.length) { flashMsg('This board is empty. Add something first.'); return false; }
-    const was = this.mine.find(m => m.id === id); if (!was && this.mine.length >= 60) { flashMsg('My boards is full. Take one out to make room.'); return false; }
+    const was = this.mine.find(m => m.id === id); if (!was && this.mine.length >= 60) { flashMsg('My boards is full. Delete one to make room.'); return false; }
     const now = Date.now(), keep = this.from; this.from = null; const m = { id: was ? id : 'b' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36), made: was ? was.made : now, up: now, thumb: this.snap(), t: this.dump() }; this.from = keep;
     if (!this.putMine([m, ...this.mine.filter(q => q !== was)])) return false;
     this.from = m.id; this.saved = this.dump(); try { localStorage.setItem('fs-board', this.saved); } catch (e) {} A.tone({ f: 660, to: 990, dur: 0.14, vol: 0.1 }); buzz(10); return true;
@@ -2467,7 +2469,7 @@ const glow = {
   setDid() { try { this.did ? localStorage.setItem('fs-drawing', this.did) : localStorage.removeItem('fs-drawing'); } catch (e) {} },
   newPage() {
     if (!this.history.length) { flashMsg('This page is already blank.'); return; }
-    if (this.metas.length >= 150) { flashMsg('My drawings is full. Take some out first, so nothing gets lost.'); return; }
+    if (this.metas.length >= 150) { flashMsg('My drawings is full. Delete some first, so nothing gets lost.'); return; }
     this.settle(); this.keepNow(); this.did = null; this.setDid(); this.clear(); flashMsg('New page. Your last one is safe in My drawings.');
   },
   async openOne(id, quiet) {
@@ -3844,7 +3846,7 @@ const marble = {
   // id: save over that one. Without it, a new one is made
   keepMine(id) {
     if (!this.poles.length && !this.hoops.length && !this.bars.length && !this.things.length) { flashMsg('This playground is empty. Add something first.'); return false; }
-    const was = this.mine.find(m => m.id === id); if (!was && this.mine.length >= 60) { flashMsg('My playgrounds is full. Take one out to make room.'); return false; }
+    const was = this.mine.find(m => m.id === id); if (!was && this.mine.length >= 60) { flashMsg('My playgrounds is full. Delete one to make room.'); return false; }
     const now = Date.now(), m = { id: was ? id : 'p' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36), made: was ? was.made : now, up: now, n: this.balls.length, thumb: this.snap() }, keep = this.from; this.from = null; m.t = this.dump(); this.from = keep;
     if (!this.putMine([m, ...this.mine.filter(q => q !== was)])) return false;
     this.from = m.id; this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 660, to: 990, dur: 0.14, vol: 0.1 }); buzz(10); return true;
@@ -4530,43 +4532,68 @@ function openDesigner() {
 }
 function shutDesigner(quiet) { if (!pip.making) return; pip.making = false; pip.save(); hintEl.textContent = cur.hint; updateAct(); accent(); showBar(); if (!quiet) { pip.restyle(); pip.hop = 1; pip.voice(); flashMsg((pip.fname || 'Your friend') + ' is ready to play!'); } }
 // ---- the drawings gallery
-const drawings = $('#drawings'); let dwOut = false, dwAsk = null, dwSpin = false; // dwSpin: choosing one for the Spinner page
-async function openDrawings(toSpin) { dwSpin = toSpin === true; await glow.keepNow(); $('#dwTitle').textContent = 'My drawings'; dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
+const drawings = $('#drawings'); let dwOut = false, dwAsk = false, dwSpin = false; const dwPick = new Set(); // dwSpin: choosing one for the Spinner page
+async function openDrawings(toSpin) { dwSpin = toSpin === true; await glow.keepNow(); $('#dwTitle').textContent = 'My drawings'; dwOut = dwAsk = false; drawDrawings(); drawings.hidden = false; }
+// ticking several to delete: the same for drawings, playgrounds, boards and friends. Only the tick and the count change, so a long list stays where you scrolled to
+const them = n => n === 1 ? 'this one' : 'these ' + n;
+function tickable(b, key, set, del, most, full) {
+  const show = () => { b.classList.toggle('ticked', set.has(key)); b.setAttribute('aria-pressed', set.has(key)); }; b.classList.add('bye'); show();
+  b.addEventListener('click', () => { A.unlock(); if (set.has(key)) set.delete(key); else if (set.size >= most) { full(); return; } else set.add(key); show(); del(); A.tone({ f: set.has(key) ? 620 : 440, dur: 0.05, vol: 0.08 }); buzz(6); });
+}
+function delButton(row, set, word, fn) {
+  const b = document.createElement('button'); b.className = 'act del'; const show = () => { b.disabled = !set.size; b.textContent = word(set.size); }; show();
+  b.addEventListener('click', () => { A.unlock(); if (set.size) fn(); }); row.appendChild(b); return show;
+}
 function shutDrawings() { drawings.hidden = true; updateAct(); }
 function drawDrawings() {
   const el = $('#dwList'), row = $('#dwRow'), list = glow.metas; el.innerHTML = ''; row.innerHTML = '';
   const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'act'; b.textContent = t; b.addEventListener('click', () => { A.unlock(); fn(); }); row.appendChild(b); };
   const card = (m, tag) => { const b = document.createElement(tag); b.className = 'thumb'; const im = document.createElement('img'); im.alt = 'Drawing'; im.src = m.thumb; const sp = document.createElement('span'), d = new Date(m.made); sp.textContent = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); b.append(im, sp); el.appendChild(b); return b; };
-  if (dwAsk) {
-    $('#dwSub').textContent = "Take this one out? It can't be brought back."; card(dwAsk, 'div'); const id = dwAsk.id;
-    btn('Keep it', () => { dwAsk = null; dwOut = false; drawDrawings(); });
-    btn('Take it out', async () => { if (id === glow.did) { glow.dirty = false; glow.did = null; glow.setDid(); glow.clear(); } glow.metas = glow.metas.filter(m => m.id !== id); await STORE.drop(id); if (id === spin.mine) { spin.mine = spin.sheet = null; if (spin.design === 100) spin.design = SPIN_ORDER[0]; updateAct(); } dwAsk = null; dwOut = false; drawDrawings(); });
+  const picked = list.filter(m => dwPick.has(m.id));
+  if (dwAsk && picked.length) {
+    $('#dwSub').textContent = 'Delete ' + them(picked.length) + '? ' + (picked.length === 1 ? 'It' : 'They') + " can't be brought back."; picked.forEach(m => card(m, 'div'));
+    btn('Go back', () => { dwAsk = false; drawDrawings(); });
+    delButton(row, dwPick, n => 'Yes, delete ' + n, async () => {
+      const ids = picked.map(m => m.id); dwPick.clear(); dwOut = dwAsk = false;
+      if (ids.includes(glow.did)) { glow.dirty = false; glow.did = null; glow.setDid(); glow.clear(); }
+      if (ids.includes(spin.mine)) { spin.mine = spin.sheet = null; if (spin.design === 100) spin.design = SPIN_ORDER[0]; }
+      glow.metas = glow.metas.filter(m => !ids.includes(m.id)); drawDrawings(); updateAct(); for (const id of ids) await STORE.drop(id);
+    });
     return;
   }
-  $('#dwSub').textContent = dwOut ? 'Tap the drawing you want to take out.' : dwSpin ? (list.length ? 'Tap one to spin it.' : 'Nothing here yet. Draw something in Glow and it will be here to spin.') : list.length ? 'Drawings save by themselves. Tap one to carry on with it, spin it or replay it.' : 'Nothing here yet. Draw something and it will save by itself.';
+  $('#dwSub').textContent = dwOut ? 'Tap every drawing you want to delete.' : dwSpin ? (list.length ? 'Tap one to spin it.' : 'Nothing here yet. Draw something in Glow and it will be here to spin.') : list.length ? 'Drawings save by themselves. Tap one to carry on with it, spin it or replay it.' : 'Nothing here yet. Draw something and it will save by itself.';
   if (!dwOut && !dwSpin) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New page</span>'; b.addEventListener('click', () => { A.unlock(); shutDrawings(); glow.newPage(); updateAct(); }); el.appendChild(b); }
-  list.forEach(m => { const b = card(m, 'button'); if (!dwOut && (dwSpin ? spin.design === 100 && m.id === spin.mine : m.id === glow.did)) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', async () => { A.unlock(); if (dwOut) { dwAsk = m; drawDrawings(); return; } if (dwSpin) { await spin.useMine(m.id); drawDrawings(); return; } if (m.id !== glow.did) { if (!await glow.openOne(m.id)) { flashMsg("Sorry, that drawing wouldn't open."); } } shutDrawings(); }); });
+  if (dwOut) {
+    btn('Never mind', () => { dwOut = false; dwPick.clear(); drawDrawings(); }); const count = delButton(row, dwPick, n => n ? 'Delete ' + n : 'Delete', () => { dwAsk = true; drawDrawings(); });
+    list.forEach(m => tickable(card(m, 'button'), m.id, dwPick, count, Infinity)); return;
+  }
+  list.forEach(m => { const b = card(m, 'button'); if ((dwSpin ? spin.design === 100 && m.id === spin.mine : m.id === glow.did)) b.classList.add('on'); b.addEventListener('click', async () => { A.unlock(); if (dwSpin) { await spin.useMine(m.id); drawDrawings(); return; } if (m.id !== glow.did) { if (!await glow.openOne(m.id)) { flashMsg("Sorry, that drawing wouldn't open."); } } shutDrawings(); }); });
   if (!dwOut && !dwSpin && glow.did && glow.history.length) btn('Copy the one I am on', async () => { glow.did = null; glow.dirty = true; await glow.keepNow(); shutDrawings(); flashMsg('This is a copy now. The first one is safe.'); });
-  if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawDrawings(); });
+  if (list.length) btn('Choose some to delete', () => { dwOut = true; dwPick.clear(); drawDrawings(); });
   btn('Done', shutDrawings);
 }
 // saved marble playgrounds and fidget boards, in the same sheet. own: marble or kit
 let dwOwn = null;
-function openPlays(own = marble) { dwOwn = own; $('#dwTitle').textContent = own === kit ? 'My boards' : 'My playgrounds'; dwOut = false; dwAsk = null; drawPlays(); drawings.hidden = false; }
+function openPlays(own = marble) { dwOwn = own; $('#dwTitle').textContent = own === kit ? 'My boards' : 'My playgrounds'; dwOut = dwAsk = false; drawPlays(); drawings.hidden = false; }
 function drawPlays() {
   const one = dwOwn === kit ? 'board' : 'playground', el = $('#dwList'), row = $('#dwRow'), list = dwOwn.mine, on = list.find(m => m.id === dwOwn.from), changed = on && !dwOwn.same(on.t, dwOwn.dump()); el.innerHTML = ''; row.innerHTML = '';
   const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'act'; b.textContent = t; b.addEventListener('click', () => { A.unlock(); fn(); }); row.appendChild(b); };
   const card = (m, tag) => { const b = document.createElement(tag); b.className = 'thumb'; const im = document.createElement('img'); im.alt = one; im.src = m.thumb; const sp = document.createElement('span'); sp.textContent = new Date(m.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); b.append(im, sp); el.appendChild(b); return b; };
-  if (dwAsk) {
-    $('#dwSub').textContent = "Take this one out? It can't be brought back."; card(dwAsk, 'div'); const id = dwAsk.id;
-    btn('Keep it', () => { dwAsk = null; dwOut = false; drawPlays(); });
-    btn('Take it out', () => { dwOwn.putMine(dwOwn.mine.filter(m => m.id !== id)); dwAsk = null; dwOut = false; drawPlays(); }); return;
+  const picked = list.filter(m => dwPick.has(m.id));
+  if (dwAsk && picked.length) {
+    $('#dwSub').textContent = 'Delete ' + them(picked.length) + '? ' + (picked.length === 1 ? 'It' : 'They') + " can't be brought back."; picked.forEach(m => card(m, 'div'));
+    btn('Go back', () => { dwAsk = false; drawPlays(); });
+    delButton(row, dwPick, n => 'Yes, delete ' + n, () => { dwOwn.putMine(dwOwn.mine.filter(m => !picked.includes(m))); dwPick.clear(); dwOut = dwAsk = false; drawPlays(); }); return;
   }
-  $('#dwSub').textContent = dwOut ? 'Tap the ' + one + ' you want to take out.' : changed ? 'You have changed this one since you saved it.' : list.length ? 'Tap one to play it.' : 'Build a ' + one + ', then tap Save this one to keep it.';
+  $('#dwSub').textContent = dwOut ? 'Tap every ' + one + ' you want to delete.' : changed ? 'You have changed this one since you saved it.' : list.length ? 'Tap one to play it.' : 'Build a ' + one + ', then tap Save this one to keep it.';
   if (!dwOut && (!on || changed)) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>' + (changed ? 'Save as new' : 'Save this one') + '</span>'; b.addEventListener('click', () => { A.unlock(); if (dwOwn.keepMine()) { flashMsg('Saved in My ' + one + 's.'); drawPlays(); } else shutDrawings(); }); el.appendChild(b); }
-  list.forEach(m => { const b = card(m, 'button'); if (m === on && !dwOut) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', () => { A.unlock(); if (dwOut) { dwAsk = m; drawPlays(); return; } shutDrawings(); if (m !== on || changed) { dwOwn.openMine(m); updateAct(); } }); });
+  if (dwOut) {
+    btn('Never mind', () => { dwOut = false; dwPick.clear(); drawPlays(); }); const count = delButton(row, dwPick, n => n ? 'Delete ' + n : 'Delete', () => { dwAsk = true; drawPlays(); });
+    list.forEach(m => tickable(card(m, 'button'), m.id, dwPick, count, Infinity)); return;
+  }
+  list.forEach(m => { const b = card(m, 'button'); if (m === on) b.classList.add('on'); b.addEventListener('click', () => { A.unlock(); shutDrawings(); if (m !== on || changed) { dwOwn.openMine(m); updateAct(); } }); });
   if (!dwOut && changed) btn('Save my changes', () => { if (dwOwn.keepMine(on.id)) flashMsg('Changes saved.'); shutDrawings(); });
-  if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawPlays(); });
+  if (list.length) btn('Choose some to delete', () => { dwOut = true; dwPick.clear(); drawPlays(); });
   btn('Done', shutDrawings);
 }
 drawings.addEventListener('click', e => { if (e.target === drawings) shutDrawings(); });
@@ -4607,26 +4634,29 @@ $('#bkFile').addEventListener('change', async () => {
 });
 // the friends you have made
 const friends = $('#friends');
-let frBye = false, frAsk = -1;
-function openFriends() { pip.save(); frBye = false; frAsk = -1; drawFriends(); friends.hidden = false; }
+let frBye = false, frAsk = false; const frPick = new Set();
+function openFriends() { pip.save(); frBye = frAsk = false; frPick.clear(); drawFriends(); friends.hidden = false; }
 function shutFriends() { friends.hidden = true; updateAct(); accent(); }
 function drawFriends() {
   const el = $('#frList'), row = $('#frRow'); el.innerHTML = ''; row.innerHTML = '';
   const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'act'; b.textContent = t; b.addEventListener('click', () => { A.unlock(); fn(); }); row.appendChild(b); };
-  if (frAsk >= 0) {
-    const o = pip.list[frAsk], nm = o.fname || 'this friend'; $('#frSub').textContent = 'Say goodbye to ' + nm + '? They can\'t be brought back.';
-    const b = document.createElement('div'); b.className = 'thumb'; const im = document.createElement('img'); im.alt = ''; im.src = pip.portrait(o); const sp = document.createElement('span'); sp.textContent = o.fname; b.append(im, sp); el.appendChild(b);
-    btn('Keep ' + nm, () => { frAsk = -1; frBye = false; drawFriends(); });
-    btn('Goodbye', () => { const i = frAsk; pip.list.splice(i, 1); if (i < pip.at || pip.at >= pip.list.length) pip.at = Math.max(0, pip.at - 1); pip.wear(pip.list[pip.at]); pip.save(); frAsk = -1; frBye = false; drawFriends(); accent(); });
+  if (frAsk && frPick.size) {
+    const go = pip.list.filter((o, i) => frPick.has(i)), n = go.length; $('#frSub').textContent = 'Say goodbye to ' + (n === 1 ? go[0].fname || 'this friend' : 'these ' + n) + '? They can\'t be brought back.';
+    go.forEach(o => { const b = document.createElement('div'); b.className = 'thumb'; const im = document.createElement('img'); im.alt = ''; im.src = pip.portrait(o); const sp = document.createElement('span'); sp.textContent = o.fname || 'No name'; b.append(im, sp); el.appendChild(b); });
+    btn('Go back', () => { frAsk = false; drawFriends(); });
+    delButton(row, frPick, k => k === 1 ? 'Goodbye' : 'Goodbye to ' + k, () => { const gone = frPick.has(pip.at), at = pip.list.filter((o, i) => i < pip.at && !frPick.has(i)).length; pip.list = pip.list.filter((o, i) => !frPick.has(i)); pip.at = gone ? Math.max(0, at - 1) : at; pip.wear(pip.list[pip.at]); pip.save(); frPick.clear(); frBye = frAsk = false; drawFriends(); accent(); });
     return;
   }
-  $('#frSub').textContent = frBye ? 'Tap the friend you want to say goodbye to.' : 'Tap a friend to play with them. They are saved on this device.';
+  $('#frSub').textContent = frBye ? 'Tap every friend you want to say goodbye to.' : 'Tap a friend to play with them. They are saved on this device.';
+  let count = null; if (frBye) { btn('Never mind', () => { frBye = false; frPick.clear(); drawFriends(); }); count = delButton(row, frPick, n => n ? 'Say goodbye to ' + n : 'Say goodbye', () => { frAsk = true; drawFriends(); }); }
   pip.list.forEach((o, i) => {
-    const b = document.createElement('button'); b.className = 'thumb' + (i === pip.at && !frBye ? ' on' : '') + (frBye ? ' bye' : ''); const im = document.createElement('img'); im.alt = ''; im.src = pip.portrait(o); const sp = document.createElement('span'); sp.textContent = o.fname || 'No name'; b.append(im, sp);
-    b.addEventListener('click', () => { A.unlock(); if (frBye) { frAsk = i; drawFriends(); } else { pip.meet(i); if (pip.play === 3) pip.setPlay(3); shutFriends(); } }); el.appendChild(b);
+    const b = document.createElement('button'); b.className = 'thumb' + (i === pip.at && !frBye ? ' on' : ''); const im = document.createElement('img'); im.alt = ''; im.src = pip.portrait(o); const sp = document.createElement('span'); sp.textContent = o.fname || 'No name'; b.append(im, sp);
+    el.appendChild(b); if (frBye) { tickable(b, i, frPick, count, pip.list.length - 1, () => { $('#frSub').textContent = 'One friend always stays with you. Untick one if you want to change who.'; }); return; }
+    b.addEventListener('click', () => { A.unlock(); pip.meet(i); if (pip.play === 3) pip.setPlay(3); shutFriends(); });
   });
-  if (!frBye && pip.list.length < 40) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New friend</span>'; b.addEventListener('click', () => { A.unlock(); pip.save(); pip.list.push(Object.assign(pip.random(), { fname: pip.newName() })); pip.meet(pip.list.length - 1); shutFriends(); openDesigner(); }); el.appendChild(b); }
-  if (pip.list.length > 1) btn(frBye ? 'Never mind' : 'Say goodbye to one', () => { frBye = !frBye; drawFriends(); });
+  if (frBye) return;
+  if (pip.list.length < 40) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New friend</span>'; b.addEventListener('click', () => { A.unlock(); pip.save(); pip.list.push(Object.assign(pip.random(), { fname: pip.newName() })); pip.meet(pip.list.length - 1); shutFriends(); openDesigner(); }); el.appendChild(b); }
+  if (pip.list.length > 1) btn('Say goodbye to some', () => { frBye = true; frPick.clear(); drawFriends(); });
   btn('Done', shutFriends);
 }
 friends.addEventListener('click', e => { if (e.target === friends) shutFriends(); });
