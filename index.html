@@ -453,7 +453,7 @@ const A = {
     else { const f0 = 82 + e * 210; w.o1.frequency.setTargetAtTime(f0, now, T); w.o2.frequency.setTargetAtTime(f0 * 1.503, now, T); w.f.frequency.setTargetAtTime(420 + e * 900, now, T); w.g.gain.setTargetAtTime(sp < 0.002 ? 0.0001 : 0.045 + e * 0.07, now, T); }
   },
   whirrStop() { const w = this.wh; if (!w || !this.ctx) return; this.wh = null; try { w.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.06); setTimeout(() => w.src.forEach(s => { try { s.stop(); } catch (e) {} }), 400); } catch (e) {} },
-  // marbles rolling: light separate ticks, like a real one crossing a wooden table. Slow when it is slow, running together as it speeds up. Never a steady hiss: that sounds like water
+  // the patter of a ball rolling: slow when it is slow, quicker as it speeds up
   // list: one entry for each material that is moving, { name, v: speed from 0 to 1, k: size (1 is ordinary) }
   roll(list) {
     if (!this.ok()) { this.rollStop(); return; }
@@ -491,12 +491,9 @@ const A = {
   }
 };
 
-// one tick of each kind of marble rolling. v: how strong, m: pitch, lower for bigger ones. Bubbles float, so they have none
+// only the rubber ball makes a sound as it rolls, a soft low patter. Hard marbles roll silently: a steady hiss sounded like water and quick ticks like a Geiger counter
 const ROLLS = {
-  Glass(v, m) { A.tone({ f: 2500 * m, dur: 0.022, att: 0.001, vol: 0.055 * v }); A.tone({ type: 'triangle', f: 620 * m, to: 400 * m, dur: 0.02, att: 0.001, vol: 0.09 * v }); },
-  Steel(v, m) { A.tone({ f: 1480 * m, dur: 0.055, att: 0.001, vol: 0.05 * v }); A.tone({ f: 3350 * m, dur: 0.03, att: 0.001, vol: 0.022 * v }); A.tone({ type: 'triangle', f: 290 * m, to: 180 * m, dur: 0.035, att: 0.001, vol: 0.17 * v }); },
-  Bouncy(v, m) { A.tone({ f: 230 * m, to: 160 * m, dur: 0.045, att: 0.004, vol: 0.17 * v }); },
-  Zoomy(v, m) { A.tone({ f: 1500 * m, to: 2300 * m, dur: 0.02, att: 0.001, vol: 0.06 * v }); A.tone({ type: 'triangle', f: 480 * m, dur: 0.016, att: 0.001, vol: 0.07 * v }); }
+  Bouncy(v, m) { A.tone({ f: 230 * m, to: 160 * m, dur: 0.045, att: 0.004, vol: 0.17 * v }); }
 };
 
 /* ================= SOUND PACKS for the switchboard ================= */
