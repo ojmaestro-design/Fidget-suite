@@ -144,10 +144,12 @@ body.edge .under{display:none}body.edge main{margin-bottom:0}
 #gbar.edge .low{order:1}#gbar.edge .wipe{order:2;background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.55)}#gbar.edge .wipe.sure{background:#e11d48;border-color:#fff}
 #gbar.edge .sw{width:100%;height:100%;border-radius:11px;border-color:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}#gbar.edge .sw.on{border-color:#fff}#gbar.edge .sw small{font-size:10.5px;font-weight:700;line-height:12px}#gbar.edge .sw input[type=color]{inset:0;width:100%;height:100%}
 #gbar.edge.many .tb small{letter-spacing:-.3px}#gbar.edge.many .tb{padding:0;border-width:2px}#gbar.edge.many .tb .ic img{border-radius:6px}
+/* slime: the main tools in one line, and the choices for the one you tapped in the next */
+#gbar.edge.duo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:44px 44px}#gbar.edge.duo .grp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;width:auto;min-width:0;min-height:0;padding:0;border:0}
 body.big #gbar.edge{display:none}
 @media (min-aspect-ratio:6/5){
   body.edge main{flex-direction:row;align-items:stretch}body.edge .shell{width:auto;min-width:0;height:auto}
-  #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge.many{width:113px!important}#gbar.edge.few:not([hidden]){grid-auto-rows:72px;align-content:start}#gbar.edge .low,#gbar.edge .wipe{order:0}
+  #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge.many{width:113px!important}#gbar.edge.duo:not([hidden]){width:117px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}#gbar.edge.duo .grp{grid-auto-flow:row;grid-template-rows:repeat(10,minmax(0,1fr))}#gbar.edge.duo .grp.two{grid-template-columns:repeat(2,minmax(0,1fr))}#gbar.edge.duo .two .sw small{display:none}#gbar.edge.few:not([hidden]){grid-auto-rows:72px;align-content:start}#gbar.edge .low,#gbar.edge .wipe{order:0}
   #gbar.edge .tb .ic{height:36px;margin-bottom:3px}#gbar.edge .tb .ic svg{width:29px;height:29px}#gbar.edge .tb .ic svg.wv{width:54px;height:35px}#gbar.edge .tb .ic img{height:34px;max-width:50px}
   #gbar.edge.many .tb .ic{height:28px;margin-bottom:1px}#gbar.edge.many .tb .ic svg{width:25px;height:25px}#gbar.edge.many .tb .ic img{height:26px}
 }
@@ -4351,7 +4353,7 @@ window.__fs = { home, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && (!glow.spin || roomy()) || m === sand || m === marble && marble.kind() === 1;
 // These pages keep their tools in a tray at the edge. Phones still use the menu on the board
 function roomy() { return Math.min(innerWidth, innerHeight) >= 600; }
-const edged = () => (cur === sand || cur === glow) && roomy();
+const edged = () => (cur === sand || cur === glow || cur === slime) && roomy();
 function dockBar() {
   const e = edged(), home = e ? shell.parentNode : shell.querySelector('.screen'); document.body.classList.toggle('edge', e); gbar.classList.toggle('edge', e);
   if (gbar.parentNode !== home) { if (e) shell.after(gbar); else home.insertBefore(gbar, sayEl); }
@@ -4773,7 +4775,7 @@ function buildGbar() {
   const put = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (on) b.setAttribute('aria-pressed', 'true'); if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); if (!gbar.hidden) buildGbar(); }); grp.appendChild(b); return b; };
   const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
   const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
-  gbar.classList.toggle('many', edged() && cur === glow); gbar.classList.toggle('few', edged() && cur === glow && !!glow.spin); if (edged()) { if (cur === sand) { group(); gbar.style.setProperty('--n', 9); sandTray(tool, dotIc); } else glowTray(tool, group, dotIc, put); placeGbar(); return; }
+  gbar.classList.toggle('many', edged() && cur === glow); gbar.classList.toggle('duo', edged() && cur === slime); gbar.classList.toggle('few', edged() && cur === glow && !!glow.spin); if (edged()) { if (cur === sand) { group(); gbar.style.setProperty('--n', 9); sandTray(tool, dotIc); } else if (cur === slime) slimeTray(tool, group, put); else glowTray(tool, group, dotIc, put); placeGbar(); return; }
   group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
   if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === board) kitBar(tool, group); else if (cur === pip) petBar(tool, group, put); else if (cur === slime) slimeBar(tool, group, put); else glowBar(tool, group, dotIc, put);
   placeGbar();
@@ -4918,6 +4920,13 @@ function slimeBar(tool, group, put) {
     const pk = put('sw', '<span style="font-weight:900;color:#fff;font-size:18px;line-height:24px">+</span>', null, !L.includes(val), 'Make any colour'), ci = document.createElement('input'); pk.style.background = L.includes(val) ? 'conic-gradient(#ff2d95,#ffe600,#39ff14,#00f0ff,#b026ff,#ff2d95)' : val; ci.type = 'color'; ci.value = val; ci.setAttribute('aria-label', 'Make any colour');
     ci.addEventListener('input', () => { if (pour) S.pourCol = ci.value; else { S.colour = ci.value; accent(); } pk.style.background = ci.value; S.save(); }); ci.addEventListener('change', () => { if (pour) S.pour(ci.value); buildGbar(); }); pk.appendChild(ci);
   }
+}
+// the same menu in the edge tray, with the two page buttons at the end of the main tools
+function slimeTray(tool, group, put) {
+  group(); slimeBar(tool, group, put); const [main, pick] = gbar.children, [fresh, save] = slime.buttons(), end = (icon, name, q) => main.appendChild(tool(icon, name, q.fn, false, q.label));
+  end(ICO('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.500 14.500a2.500 2.500 0 0 0 2.500 2.500"/>'), 'Fresh', fresh); end(FILES.save, 'Save', save);
+  gbar.querySelectorAll('.big').forEach(b => b.classList.remove('big')); pick.classList.toggle('two', pick.children.length > 10);
+  if (pick.classList.contains('cols')) pick.lastChild.insertAdjacentHTML('beforeend', '<small>Own</small>');
 }
 function kitBar(tool, group) {
   const pc = kit.pics(), pic = k => `<img alt="" src="${pc[k]}">`, o = kit.sel;
