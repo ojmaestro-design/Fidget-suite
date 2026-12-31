@@ -138,15 +138,18 @@ body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .unde
 .tools .tbtn span{display:none}@media (min-width:600px) and (max-aspect-ratio:6/5){.tools{gap:12px}.tools .tbtn{min-width:44px}.tools .tbtn svg{width:42px;height:42px;padding:10px}.tools .tbtn span{display:block}}
 /* the edge tray: on iPads and bigger, the tools sit beside the toy and never over it. An even grid, two rows upright, two columns sideways */
 body.edge .under{display:none}body.edge main{margin-bottom:0}
-#gbar.edge:not([hidden]){position:static;flex:0 0 auto;box-sizing:border-box;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-auto-rows:44px;gap:3px 5px;width:100%;max-width:none;max-height:none;margin-top:7px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+#gbar.edge:not([hidden]){position:static;flex:0 0 auto;box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));grid-auto-rows:44px;gap:3px 5px;width:100%;max-width:none;max-height:none;margin-top:7px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
 #gbar.edge .tb{box-sizing:border-box;width:100%;height:100%;min-width:0;padding:0;justify-content:center;background:rgba(255,255,255,.08)}
 #gbar.edge .tb .ic{height:27px}#gbar.edge .tb .ic svg.wv{width:40px;height:25px}#gbar.edge .tb small{font-size:10.5px;line-height:12px}
 #gbar.edge .low{order:1}#gbar.edge .wipe{order:2;background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.55)}#gbar.edge .wipe.sure{background:#e11d48;border-color:#fff}
+#gbar.edge .sw{width:100%;height:100%;border-radius:11px;border-color:rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}#gbar.edge .sw.on{border-color:#fff}#gbar.edge .sw small{font-size:10.5px;font-weight:700;line-height:12px}#gbar.edge .sw input[type=color]{inset:0;width:100%;height:100%}
+#gbar.edge.many .tb small{letter-spacing:-.3px}#gbar.edge.many .tb{padding:0;border-width:2px}#gbar.edge.many .tb .ic img{border-radius:6px}
 body.big #gbar.edge{display:none}
 @media (min-aspect-ratio:6/5){
   body.edge main{flex-direction:row;align-items:stretch}body.edge .shell{width:auto;min-width:0;height:auto}
-  #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge .low,#gbar.edge .wipe{order:0}
+  #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge.many{width:113px!important}#gbar.edge.few:not([hidden]){grid-auto-rows:72px;align-content:start}#gbar.edge .low,#gbar.edge .wipe{order:0}
   #gbar.edge .tb .ic{height:36px;margin-bottom:3px}#gbar.edge .tb .ic svg{width:29px;height:29px}#gbar.edge .tb .ic svg.wv{width:54px;height:35px}#gbar.edge .tb .ic img{height:34px;max-width:50px}
+  #gbar.edge.many .tb .ic{height:28px;margin-bottom:1px}#gbar.edge.many .tb .ic svg{width:25px;height:25px}#gbar.edge.many .tb .ic img{height:26px}
 }
 /* big: nothing but the toy */
 #bSmall{display:none;position:absolute;z-index:5;right:10px;top:10px;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,10,22,.6);color:#fff;align-items:center;justify-content:center;cursor:pointer}
@@ -2481,7 +2484,7 @@ const glow = {
   spin: null,
   spinStart() {
     if (!this.history.length) { flashMsg('Draw something first, then press Spin it.'); return; }
-    this.settle(); this.replay = null; this.spin = { a: 0, v: 0, cruise: 0.0055, id: null, stop: false }; this.spinSheet(); gbar.hidden = true; flashMsg('Flick it to spin faster or the other way.'); A.tone({ f: 320, to: 640, glide: 0.4, dur: 0.5, vol: 0.1 }); buzz(10);
+    this.settle(); this.replay = null; this.spin = { a: 0, v: 0, cruise: 0.0055, id: null, stop: false }; this.spinSheet(); showBar(); flashMsg('Flick it to spin faster or the other way.'); A.tone({ f: 320, to: 640, glide: 0.4, dur: 0.5, vol: 0.1 }); buzz(10);
   },
   spinSheet() {
     const D = Math.hypot(W, H), k = Math.min(dpr, 2200 / D); if (!this.sc) this.sc = document.createElement('canvas');
@@ -4345,9 +4348,10 @@ const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble
 let cur = home;
 window.__fs = { home, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
-const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
-// Sand keeps its tools in a tray at the edge. Phones still use the menu on the board
-const edged = () => cur === sand && Math.min(innerWidth, innerHeight) >= 600;
+const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && (!glow.spin || roomy()) || m === sand || m === marble && marble.kind() === 1;
+// These pages keep their tools in a tray at the edge. Phones still use the menu on the board
+function roomy() { return Math.min(innerWidth, innerHeight) >= 600; }
+const edged = () => (cur === sand || cur === glow) && roomy();
 function dockBar() {
   const e = edged(), home = e ? shell.parentNode : shell.querySelector('.screen'); document.body.classList.toggle('edge', e); gbar.classList.toggle('edge', e);
   if (gbar.parentNode !== home) { if (e) shell.after(gbar); else home.insertBefore(gbar, sayEl); }
@@ -4403,6 +4407,7 @@ function updateAct() {
   const list = cur.buttons ? cur.buttons() : (cur.actLabel ? [{ label: cur.actLabel(), fn: () => cur.action() }] : []);
   btnsEl.innerHTML = '';
   list.forEach(bt => { const b = document.createElement('button'); b.className = 'act'; b.textContent = bt.label; b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
+  if (cur === glow && document.body.classList.contains('edge') && glowSig() !== trayWas) buildGbar();
 }
 let msgT = null;
 // what just happened is always said in the same place: on the board, next to the menu
@@ -4768,7 +4773,7 @@ function buildGbar() {
   const put = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (on) b.setAttribute('aria-pressed', 'true'); if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); if (!gbar.hidden) buildGbar(); }); grp.appendChild(b); return b; };
   const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
   const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
-  if (edged()) { group(); sandTray(tool, dotIc); placeGbar(); return; }
+  gbar.classList.toggle('many', edged() && cur === glow); gbar.classList.toggle('few', edged() && cur === glow && !!glow.spin); if (edged()) { if (cur === sand) { group(); gbar.style.setProperty('--n', 9); sandTray(tool, dotIc); } else glowTray(tool, group, dotIc, put); placeGbar(); return; }
   group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
   if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === board) kitBar(tool, group); else if (cur === pip) petBar(tool, group, put); else if (cur === slime) slimeBar(tool, group, put); else glowBar(tool, group, dotIc, put);
   placeGbar();
@@ -4832,6 +4837,36 @@ function glowBar(tool, group, dotIc, put) {
   pk.style.background = glowCols.includes(glow.one) ? 'rgba(255,255,255,.08)' : glow.one;
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = glow.one; ci.setAttribute('aria-label', 'Pick any colour');
   ci.addEventListener('input', () => { glow.one = ci.value; glow.pal = 5; col(); pk.style.background = ci.value; }); ci.addEventListener('change', () => buildGbar()); pk.appendChild(ci);
+}
+// Glow and Light board in the edge tray: the same tools as the menu above, plus the buttons that used to sit underneath, in one even grid.
+// It is only rebuilt when something it shows has changed, so saving in the background never swallows a tap
+let trayWas = '';
+const glowSig = () => [glow.door, !!glow.spin, !!(glow.spin && glow.spin.stop), !!glow.replay, glow.light, glow.look, glow.style, glow.shape, glow.grow, glow.erasing, glow.size, glow.smooth, glow.symI, glow.filled, glow.pal, glow.one].join();
+const FILES = {
+  draw: ICO('<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>'),
+  spin: ICO('<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4.500h-4.500"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>'), stop: ICO('<rect x="6" y="6" width="12" height="12" rx="2.500" fill="currentColor"/>'), play: ICO('<path d="M8 5l11 7-11 7z"/>'),
+  page: ICO('<path d="M6 3h8l5 5v13H6z"/><path d="M12.500 11v6M9.500 14h6"/>'), save: ICO('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/>'), set: ICO('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  sound: ICO('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.500 8.500a5 5 0 0 1 0 7"/>'), shift: ICO('<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>'), back: ICO('<path d="M14 6l-6 6 6 6"/>'),
+  fill: [ICO('<circle cx="12" cy="12" r="8"/>'), ICO('<circle cx="12" cy="12" r="8" fill="currentColor"/>'), ICO('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".35"/>')]
+};
+function glowTray(tool, group, dotIc, put) {
+  trayWas = glowSig(); const lite = glow.door === 'board', acts = glow.buttons(), N = n => gbar.style.setProperty('--n', n);
+  // the page buttons do just what they did underneath
+  const act = (icon, name, starts, on) => { const q = acts.find(b => b.label.startsWith(starts)); return q && tool(icon, name, () => { q.fn(); updateAct(); accent(); }, on, q.label.replace(/ *›$/, '')); };
+  const hue = BOARD_LIGHTS[glow.light][1], lamp = hue === null ? '#6b6480' : hue < 0 ? '#fff' : `hsl(${hue},90%,68%)`, lightIc = `<i style="display:block;box-sizing:border-box;width:22px;height:22px;border-radius:6px;background:#0b0814;border:3px solid ${lamp};${hue === null ? '' : 'box-shadow:0 0 8px ' + lamp}"></i>`;
+  const last = () => { act(FILES.draw, 'Drawings', 'My drawings'); if (!glow.spin) act(FILES.spin, 'Spin it', 'Spin it'); act(glow.replay ? FILES.stop : FILES.play, glow.replay ? 'Stop' : 'Replay', glow.replay ? 'Stop replay' : 'Replay', !!glow.replay); if (lite) act(lightIc, 'Light', 'Light:'); act(FILES.page, 'New', 'New page'); };
+  if (glow.spin) { group(); N(4); act(FILES.stop, 'Stop', 'Stop spinning', true); act(FILES.sound, 'Sound', 'Spin sound'); act(FILES.shift, 'Colours', 'Colour shift'); last(); if (!lite) act(FILES.set, 'Settings', 'More settings'); act(FILES.save, 'Save', 'Save'); return; }
+  group(); glowBar(tool, group, dotIc, put);
+  const [first, ...more] = [...gbar.children], cols = more.pop(), own = more[0], by = l => [...first.children].find(b => (b.getAttribute('aria-label') || '').startsWith(l)), name = (b, t) => { if (b) b.querySelector('small').textContent = t; };
+  name(by('Tidy my'), 'Tidy'); name(by('Mirror'), 'Mirror'); const pal = by('Choose a palette'), keep = own && [by('Mirror'), by('Undo')], tools = [...first.children].filter(b => b !== pal);
+  gbar.innerHTML = ''; group(); const G = gbar.firstChild; N(lite ? 11 : 13);
+  if (own) { [...own.children].forEach(b => { b.classList.remove('big'); if (b.innerText.trim() === 'Snowflake') b.querySelector('small').style.letterSpacing = '-.6px'; G.appendChild(b); }); keep.forEach(b => G.appendChild(b)); tool(FILES.back, 'Back', () => { glow.grow = 0; flashMsg('Back to drawing lines.'); }, false, 'Back to the drawing tools'); }
+  else {
+    tools.forEach(b => { G.appendChild(b); if (!lite && b.getAttribute('aria-label') === 'Shapes') tool(FILES.fill[glow.filled], 'Fill', () => { glow.filled = (glow.filled + 1) % 3; glow.keepSet(); flashMsg('Shapes are ' + ['just an outline', 'solid', 'see-through'][glow.filled] + '.'); }, false, 'Fill: ' + GLOW_FILLS[glow.filled]); });
+    last(); if (lite) act(FILES.save, 'Save', 'Save');
+  }
+  G.appendChild(pal); [...cols.children].forEach(b => G.appendChild(b)); G.lastChild.insertAdjacentHTML('beforeend', '<small>Own</small>');
+  if (!lite) { act(FILES.set, 'Settings', 'More settings'); act(FILES.save, 'Save', 'Save'); }
 }
 const VOICE_PICS = { own: '✨', ribbit: '🐸', meow: '🐱', squeak: '🐭', growl: '👹', bloop: '💧', quack: '🦆', woof: '🐶', tweet: '🐦', robot: '🤖' };
 function petBar(tool, group, put) {
