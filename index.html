@@ -123,6 +123,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 .thumb.plus{justify-content:center;border-style:dashed;min-height:106px}.thumb.plus b{font-size:30px;line-height:1}
 .thumb.bye{border-color:#fb7185;border-style:dashed}
 .drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:flex-end}
+#drawings .card{padding-bottom:0}#drawings .drow{position:sticky;bottom:0;margin:12px -16px 0;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:#1b1526;box-shadow:0 -8px 12px -8px rgba(0,0,0,.5)}
 /* phones held upright: one row of fidgets to swipe along, one row of buttons, and the toy gets everything else */
 @media (max-width:600px) and (max-aspect-ratio:6/5){
   .brand p,.hint{display:none}.brand{gap:8px}.brand h1{font-size:16px}.tools{gap:5px}.tbtn{min-width:34px;height:34px;padding:0 8px}.tbtn span{display:none!important}
@@ -2094,10 +2095,7 @@ const spin = {
   buttons() { return [{ label: 'Spinner: ' + (this.design === 100 ? 'My drawing' : SPIN_ALL[this.design]) + '  ›', fn: () => openPicker('Choose a spinner', SPINNERS, () => SPIN_ORDER.indexOf(this.design), i => { this.design = SPIN_ORDER[i]; this.av += 0.2; if (this.tc) this.wipeT(); A.tone({ f: 700, to: 1200, dur: 0.12, vol: 0.12 }); buzz(10); if (this.design === 12) flashMsg('Spin it really fast and watch the colours mix!'); if (this.design === 13) flashMsg('Spin it steadily: some people see faint colours in the black and white!'); }, spinThumbs()) }, { label: 'My drawings  ›', fn: () => this.pickMine() }, spinSnd.btn(), ...(this.design === 100 ? [spinHue.btn()] : [])]; },
   // your own Glow drawings, turned into spinners
   mine: null, sheet: null,
-  pickMine() {
-    const l = glow.metas; if (!l.length) { flashMsg('Draw something in Glow first, then it will be here to spin.'); return; }
-    openPicker('Choose one of your drawings', l.map(m => new Date(m.made).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })), () => this.design === 100 ? l.findIndex(m => m.id === this.mine) : -1, i => this.useMine(l[i].id), l.map(m => m.thumb));
-  },
+  pickMine() { if (!glow.metas.length) { flashMsg('Draw something in Glow first, then it will be here to spin.'); return; } openDrawings(true); },
   async useMine(id) {
     const d = await STORE.get(id); if (!d) { flashMsg("Sorry, that drawing wouldn't open."); return; }
     // paint it from its real lines, sized so all of it fits on the spinner
@@ -3630,17 +3628,32 @@ const sand = {
     const q = Math.min(dpr, 2, Math.sqrt(1.1e6 / (W * H))), gw = Math.round(W * q), gh = Math.round(H * q), was = this.h && this.snap(this.h);
     if (was && was.gw === gw && was.gh === gh && was.R === R) return;
     this.q = q; this.gw = gw; this.gh = gh; this.oR = R; this.oC = C; this.oX = OX; this.oY = OY; this.h = new Float32Array(gw * gh); this.b = new Float32Array(gw * gh); const past = this.past; this.wave = null; this.held.clear(); this.last.clear(); this.spin = this.bed = null;
-    this.past = past; if (was) this.h = this.fit(was);
+    this.past = past; if (was) this.turnTo(was);
     if (!this.nz) { const n = 256, a = this.nz = new Float32Array(n * n), gr = this.gr = new Float32Array(n * n); for (let i = 0; i < n * n; i++) { const X = i % n, Y = i / n | 0, wr = (s, p) => { const x = X / s, y = Y / s, P = n / s, i0 = Math.floor(x), j0 = Math.floor(y), u = x - i0, v = y - j0, c = (a2, b2) => hsh(a2 % P, b2 % P, p); return (c(i0, j0) * (1 - u) + c(i0 + 1, j0) * u) * (1 - v) + (c(i0, j0 + 1) * (1 - u) + c(i0 + 1, j0 + 1) * u) * v; }; a[i] = wr(8, 1) * 0.5 + wr(4, 2) * 0.32 + wr(2, 3) * 0.18 - 0.5; const z = Math.random(); gr[i] = (Math.random() - 0.5) * 0.13 + (z > 0.985 ? 0.2 : z < 0.02 ? -0.24 : 0); } }
     this.sc = this.sc || document.createElement('canvas'); this.sc.width = gw; this.sc.height = gh; this.sx = this.sc.getContext('2d'); this.im = this.sx.createImageData(gw, gh);
-    this.items.forEach(t => { t.spr = null; }); this.settle(); this.shade(0, 0, gw, gh);
+    this.items.forEach(t => { t.spr = null; }); this.items.forEach(t => { if (t.bare && this.whole(t)) { t.bare = false; this.press(t, true); } }); this.settle(); this.shade(0, 0, gw, gh);
   },
-  snap(h) { return { h, gw: this.gw, gh: this.gh, q: this.q, R: this.oR, C: this.oC, X: this.oX, Y: this.oY }; },
-  fit(was) {
-    const { gw, gh, q } = this, out = new Float32Array(gw * gh), k = was.R / R, z = was.h; if (was.gw === gw && was.gh === gh && was.R === R) return z;
-    for (let j = 0, i = 0; j < gh; j++) for (let m = 0; m < gw; m++, i++) { const x = ((m / q - OX - C) * k + was.C + was.X) * was.q, y = ((j / q - OY - C) * k + was.C + was.Y) * was.q, a = Math.floor(x), b = Math.floor(y); if (a < 0 || b < 0 || a >= was.gw - 1 || b >= was.gh - 1) continue; const u = x - a, v = y - b, n = b * was.gw + a; out[i] = ((z[n] * (1 - u) + z[n + 1] * u) * (1 - v) + (z[n + was.gw] * (1 - u) + z[n + was.gw + 1] * u) * v) / k; }
+  snap(h) { return { h, h0: this.h0, far: this.far, gw: this.gw, gh: this.gh, q: this.q, R: this.oR, C: this.oC, X: this.oX, Y: this.oY }; },
+  // the whole beach, bigger than any one way up, so turning the screen never throws a drawing away.
+  // Only what has changed since the last turn is added to it, so turning back and forth never blurs or trims anything
+  far: null, h0: null,
+  turnTo(was) { this.far = this.fold(was); this.h = this.far ? this.view(this.far) : new Float32Array(this.gw * this.gh); this.h0 = this.far && this.h.slice(); },
+  fold(w) {
+    const { h, h0, gw, gh, q } = w, s = w.R * q, X = (w.X + w.C) * q, Y = (w.Y + w.C) * q; let F = w.far;
+    if (!F && !h.some(v => v)) return null;
+    if (F && h0) { let i = 0; while (i < h.length && h[i] === h0[i]) i++; if (i === h.length) return F; }
+    if (F) F = Object.assign({}, F, { a: F.a.slice() }); else { const m = Math.ceil(Math.max(gw, gh) * 0.68), n = m * 2 + 1; F = { a: new Float32Array(n * n), n, s, cx: m + X - Math.floor(X), cy: m + Y - Math.floor(Y) }; }
+    const { a, n } = F, k = s / F.s, d = h0 ? (() => { const o = new Float32Array(h.length); for (let i = 0; i < o.length; i++) o[i] = h[i] - h0[i]; return o; })() : h;
+    for (let j = 0; j < n; j++) { const y = (j - F.cy) * k + Y; if (y < -0.5 || y > gh - 0.5) continue; for (let i = 0; i < n; i++) { const x = (i - F.cx) * k + X; if (x < -0.5 || x > gw - 0.5) continue; const v = this.mix(d, gw, gh, x, y); if (v) a[j * n + i] += v / w.R; } }
+    return F;
+  },
+  view(F) {
+    const { gw, gh, q } = this, out = new Float32Array(gw * gh), k = F.s / (R * q), X = (OX + C) * q, Y = (OY + C) * q;
+    for (let j = 0, o = 0; j < gh; j++) { const y = (j - Y) * k + F.cy; for (let i = 0; i < gw; i++, o++) { const x = (i - X) * k + F.cx; if (x >= 0 && y >= 0 && x <= F.n - 1 && y <= F.n - 1) out[o] = this.mix(F.a, F.n, F.n, x, y) * R; } }
     return out;
   },
+  mix(z, w, h, x, y) { x = Math.max(0, Math.min(w - 1, x)); y = Math.max(0, Math.min(h - 1, y)); const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, n = b * w + a, r = a < w - 1 ? 1 : 0, d = b < h - 1 ? w : 0; return (z[n] * (1 - u) + z[n + r] * u) * (1 - v) + (z[n + d] * (1 - u) + z[n + d + r] * u) * v; },
+  whole(t) { const [x, y] = this.at(t), m = t.r * R * 1.7; return x + OX > m && y + OY > m && x + OX < W - m && y + OY < H - m; },
   // soft dips and faint ripples, as the tide leaves them
   settle() {
     const { gw, gh, q, b } = this, s = R * q, p = [rand(0, 9), rand(0, 9), rand(0, 9), rand(0, 9)], amp = R * 0.012;
@@ -3677,7 +3690,7 @@ const sand = {
     for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * sp; this.carve(x1 + nx * o, y1 + ny * o, x2 + nx * o, y2 + ny * o, Math.max(2.8, sp * 0.3), 0.6); }
   },
   keep(marks) { this.past.push({ h: marks ? this.snap(this.h.slice()) : null, items: this.items.map(t => Object.assign({}, t)) }); if (this.past.length > 6) this.past.shift(); },
-  undo() { const u = this.past.pop(); if (!u) { flashMsg('Nothing to undo.'); return; } this.sel = this.spin = this.bed = null; this.held.clear(); this.last.clear(); this.items = u.items; this.items.forEach(t => { t.spr = null; }); if (u.h) { this.h = this.fit(u.h); this.shade(0, 0, this.gw, this.gh); } A.noise({ ft: 'lowpass', f: 900, dur: 0.16, vol: 0.12 }); buzz(8); },
+  undo() { const u = this.past.pop(); if (!u) { flashMsg('Nothing to undo.'); return; } this.sel = this.spin = this.bed = null; this.held.clear(); this.last.clear(); this.items = u.items; this.items.forEach(t => { t.spr = null; }); if (u.h) { const w = u.h; if (w.gw === this.gw && w.gh === this.gh && w.R === R) { this.h = w.h; this.h0 = w.h0; this.far = w.far; } else this.turnTo(w); this.shade(0, 0, this.gw, this.gh); } A.noise({ ft: 'lowpass', f: 900, dur: 0.16, vol: 0.12 }); buzz(8); },
   at(t) { return [C + t.x * R, C + t.y * R]; },
   sprite(t) { return t.spr || (t.spr = findSprite(t.k, t.r * R, t.rot, t.seed, Math.min(dpr, 2.5))); },
   // press a find into the sand, leaving a hollow in its own shape that stays when you move it
@@ -3743,7 +3756,7 @@ const sand = {
   sweep(all) {
     this.ready(); if (this.wave) return; this.turned(); this.sel = this.bed = null; [...this.held.keys()].forEach(id => this.drop(id)); this.keep(true);
     const c = this.old || (this.old = document.createElement('canvas')); c.width = this.gw; c.height = this.gh; c.getContext('2d').drawImage(this.sc, 0, 0);
-    this.h = new Float32Array(this.gw * this.gh); this.settle(); if (!all) this.items.forEach(t => this.press(t, true)); this.shade(0, 0, this.gw, this.gh);
+    this.h = new Float32Array(this.gw * this.gh); this.far = this.h0 = null; this.settle(); if (!all) this.items.forEach(t => { this.press(t, true); t.bare = !this.whole(t); }); this.shade(0, 0, this.gw, this.gh);
     const n = Math.ceil(W / 4); this.wave = { t: performance.now(), all, top: 0, p: [rand(0, 6), rand(0, 6), rand(0, 6)], fo: Array.from({ length: n * 5 }, (_, i) => ({ x: (i % n + rand(-0.6, 1.6)) / n * W, d: Math.pow(Math.random(), 1.8), r: rand(0.7, 2.2) + (Math.random() < 0.12 ? 2.5 : 0), a: rand(0.3, 0.9) })) };
     A.noise({ ft: 'lowpass', f: 380, to: 1500, dur: 1.9, att: 1.0, vol: 0.34 }); A.noise({ ft: 'bandpass', f: 1500, to: 3400, q: 0.6, dur: 2.6, att: 1.4, vol: 0.13, at: 0.5 }); buzz(16);
   },
@@ -4547,8 +4560,8 @@ function openDesigner() {
 }
 function shutDesigner(quiet) { if (!pip.making) return; pip.making = false; pip.save(); hintEl.textContent = cur.hint; updateAct(); accent(); showBar(); if (!quiet) { pip.restyle(); pip.hop = 1; pip.voice(); flashMsg((pip.fname || 'Your friend') + ' is ready to play!'); } }
 // ---- the drawings gallery
-const drawings = $('#drawings'); let dwOut = false, dwAsk = null;
-async function openDrawings() { await glow.keepNow(); $('#dwTitle').textContent = 'My drawings'; dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
+const drawings = $('#drawings'); let dwOut = false, dwAsk = null, dwSpin = false; // dwSpin: choosing one for the Spinner page
+async function openDrawings(toSpin) { dwSpin = toSpin === true; await glow.keepNow(); $('#dwTitle').textContent = 'My drawings'; dwOut = false; dwAsk = null; drawDrawings(); drawings.hidden = false; }
 function shutDrawings() { drawings.hidden = true; updateAct(); }
 function drawDrawings() {
   const el = $('#dwList'), row = $('#dwRow'), list = glow.metas; el.innerHTML = ''; row.innerHTML = '';
@@ -4557,13 +4570,13 @@ function drawDrawings() {
   if (dwAsk) {
     $('#dwSub').textContent = "Take this one out? It can't be brought back."; card(dwAsk, 'div'); const id = dwAsk.id;
     btn('Keep it', () => { dwAsk = null; dwOut = false; drawDrawings(); });
-    btn('Take it out', async () => { if (id === glow.did) { glow.dirty = false; glow.did = null; glow.setDid(); glow.clear(); } glow.metas = glow.metas.filter(m => m.id !== id); await STORE.drop(id); dwAsk = null; dwOut = false; drawDrawings(); });
+    btn('Take it out', async () => { if (id === glow.did) { glow.dirty = false; glow.did = null; glow.setDid(); glow.clear(); } glow.metas = glow.metas.filter(m => m.id !== id); await STORE.drop(id); if (id === spin.mine) { spin.mine = spin.sheet = null; if (spin.design === 100) spin.design = SPIN_ORDER[0]; updateAct(); } dwAsk = null; dwOut = false; drawDrawings(); });
     return;
   }
-  $('#dwSub').textContent = dwOut ? 'Tap the drawing you want to take out.' : list.length ? 'Drawings save by themselves. Tap one to carry on with it, spin it or replay it.' : 'Nothing here yet. Draw something and it will save by itself.';
-  if (!dwOut) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New page</span>'; b.addEventListener('click', () => { A.unlock(); shutDrawings(); glow.newPage(); updateAct(); }); el.appendChild(b); }
-  list.forEach(m => { const b = card(m, 'button'); if (m.id === glow.did && !dwOut) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', async () => { A.unlock(); if (dwOut) { dwAsk = m; drawDrawings(); return; } if (m.id !== glow.did) { if (!await glow.openOne(m.id)) { flashMsg("Sorry, that drawing wouldn't open."); } } shutDrawings(); }); });
-  if (!dwOut && glow.did && glow.history.length) btn('Copy the one I am on', async () => { glow.did = null; glow.dirty = true; await glow.keepNow(); shutDrawings(); flashMsg('This is a copy now. The first one is safe.'); });
+  $('#dwSub').textContent = dwOut ? 'Tap the drawing you want to take out.' : dwSpin ? (list.length ? 'Tap one to spin it.' : 'Nothing here yet. Draw something in Glow and it will be here to spin.') : list.length ? 'Drawings save by themselves. Tap one to carry on with it, spin it or replay it.' : 'Nothing here yet. Draw something and it will save by itself.';
+  if (!dwOut && !dwSpin) { const b = document.createElement('button'); b.className = 'thumb plus'; b.innerHTML = '<b>+</b><span>New page</span>'; b.addEventListener('click', () => { A.unlock(); shutDrawings(); glow.newPage(); updateAct(); }); el.appendChild(b); }
+  list.forEach(m => { const b = card(m, 'button'); if (!dwOut && (dwSpin ? spin.design === 100 && m.id === spin.mine : m.id === glow.did)) b.classList.add('on'); if (dwOut) b.classList.add('bye'); b.addEventListener('click', async () => { A.unlock(); if (dwOut) { dwAsk = m; drawDrawings(); return; } if (dwSpin) { await spin.useMine(m.id); drawDrawings(); return; } if (m.id !== glow.did) { if (!await glow.openOne(m.id)) { flashMsg("Sorry, that drawing wouldn't open."); } } shutDrawings(); }); });
+  if (!dwOut && !dwSpin && glow.did && glow.history.length) btn('Copy the one I am on', async () => { glow.did = null; glow.dirty = true; await glow.keepNow(); shutDrawings(); flashMsg('This is a copy now. The first one is safe.'); });
   if (list.length) btn(dwOut ? 'Never mind' : 'Take one out', () => { dwOut = !dwOut; drawDrawings(); });
   btn('Done', shutDrawings);
 }
