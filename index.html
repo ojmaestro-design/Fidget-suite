@@ -236,7 +236,8 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <li><b>Just start:</b> pop a window to go in. The round bubble with a house on it brings you back. You can't break anything.</li>
       <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
       <li><b>On iPhone or iPad:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
-      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. Hold it flat like a tray, or press <b>Level it here</b> to use the angle you like. If the marbles roll uphill, tap <b>Tilt is backwards</b>.</li>
+      <li><b>Bubbles</b> in Marbles pop when you tap them, and a new one always floats in.</li>
+      <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. However you are holding it when tilt comes on is level; press <b>Level it here</b> any time to set it again. If the marbles ever roll the wrong way, tap <b>Fix tilt</b> and tip the bottom edge towards you.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
@@ -488,6 +489,13 @@ const A = {
   },
   rollOff(n) { const w = this.rl[n]; delete this.rl[n]; try { w.g.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05); setTimeout(() => { try { w.s.stop(); w.g.disconnect(); } catch (e) {} }, 350); } catch (e) {} },
   rollStop() { clearTimeout(this.rlT); if (this.rl) { Object.keys(this.rl).forEach(n => this.rollOff(n)); this.rl = null; } },
+  // a wet pop, a few little bubbles after it, and a fine spray
+  burst(k = 1) {
+    this.tone({ f: 150 / k, to: 60, dur: 0.1, vol: 0.3 }); this.noise({ f: 1700 / k, q: 0.8, dur: 0.022, vol: 0.5 });
+    this.tone({ f: 480 / k, to: 1250 / k, dur: 0.05, vol: 0.2, at: 0.004 });
+    for (let i = 0; i < 3; i++) { const f = rand(420, 700) / k; this.tone({ f, to: f * 1.6, dur: 0.05, att: 0.008, vol: rand(0.05, 0.1), at: 0.05 + i * rand(0.04, 0.07) }); }
+    for (let i = 0; i < 5; i++) this.noise({ f: rand(3500, 7000), q: 3, dur: 0.012, vol: rand(0.02, 0.05), at: rand(0.04, 0.3) });
+  },
   // a marble meeting a wooden edge. v: how hard, from 0 to 1
   knock(name, v, k = 1) {
     const deep = Math.pow(k, -1.4), a = 0.08 + v * 0.3, m = rand(0.94, 1.06) * deep;
@@ -508,8 +516,8 @@ const A = {
 
 // how each kind of marble sounds as it rolls. lo and up: how low the rumble starts and how far it brightens, f, q and ring: the note of the material itself
 const ROLLS = {
-  Glass: { lo: 420, up: 1500, f: 2100, q: 3, ring: 0.7, vol: 0.17 }, Steel: { lo: 260, up: 620, f: 1250, q: 9, ring: 0.9, vol: 0.3 }, Bouncy: { lo: 200, up: 260, f: 300, q: 1, ring: 0.2, vol: 0.2 },
-  Zoomy: { lo: 520, up: 2400, f: 2900, q: 2, ring: 0.8, vol: 0.15 }, Bubble: { lo: 700, up: 500, f: 1100, q: 2, ring: 0.2, vol: 0.04 }
+  Glass: { lo: 420, up: 1500, f: 2700, q: 3, ring: 1.3, vol: 0.15 }, Steel: { lo: 260, up: 620, f: 1250, q: 14, ring: 2.2, vol: 0.28 }, Bouncy: { lo: 200, up: 260, f: 300, q: 1, ring: 0.2, vol: 0.2 },
+  Zoomy: { lo: 520, up: 2400, f: 2900, q: 2, ring: 0.8, vol: 0.15 } // bubbles float, so they make no rolling sound
 };
 
 /* ================= SOUND PACKS for the switchboard ================= */
@@ -3827,10 +3835,10 @@ const now2 = () => performance.now();
 const BAR_NOTES = [['C', 523.25], ['D', 587.33], ['E', 659.25], ['F', 698.46], ['G', 783.99], ['A', 880], ['B', 987.77], ['C', 1046.5]], BAR_HUES = [0, 28, 50, 105, 165, 205, 265, 320];
 const PLAY_KINDS = [['bar', 'Note bar'], ['pole', 'Pole'], ['hoop', 'Hoop'], ['tramp', 'Bouncer'], ['bump', 'Bumper'], ['mill', 'Windmill'], ['saw', 'Seesaw'], ['funnel', 'Funnel'], ['zoom', 'Zoomer']];
 const PLAY_SETS = ['Poles and hoops', 'Xylophone steps', 'Bounce house', 'Empty'];
-// rest: bounciness, g: how hard it falls, drag: how well it keeps going, cap: top speed, m: weight
+// rest: bounciness, g: how hard it falls, drag: how well it keeps going, cap: top speed, m: weight, wall and hit: how well it springs off the sides and off other marbles in Free roll, fling: how far a flick sends it
 const BALL_TYPES = [
-  { name: 'Glass', rest: 0, g: 1, drag: 0.997, free: 0.988, cap: 1, m: 1 }, { name: 'Bouncy', rest: 0.8, g: 1, drag: 0.998, free: 0.992, cap: 1.15, m: 0.8 },
-  { name: 'Steel', rest: 0, g: 1.3, drag: 0.999, free: 0.994, cap: 1.1, m: 3 }, { name: 'Zoomy', rest: 0.5, g: 1.35, drag: 1, free: 0.998, cap: 1.8, m: 1 }, { name: 'Bubble', rest: 0.45, g: 0.34, drag: 0.984, free: 0.972, cap: 0.7, m: 0.35 }
+  { name: 'Glass', rest: 0, g: 1, drag: 0.997, free: 0.988, cap: 1, m: 1, wall: 0.6, hit: 0.64, fling: 1 }, { name: 'Bouncy', rest: 0.8, g: 1, drag: 0.998, free: 0.995, cap: 1.7, m: 0.8, wall: 0.9, hit: 0.85, fling: 1.3 },
+  { name: 'Steel', rest: 0, g: 1.3, drag: 0.999, free: 0.994, cap: 1.1, m: 3, wall: 0.6, hit: 0.64, fling: 1 }, { name: 'Zoomy', rest: 0.5, g: 1.35, drag: 1, free: 0.9985, cap: 3, m: 1, wall: 0.97, hit: 0.96, fling: 2 }, { name: 'Bubble', rest: 0.45, g: 0.34, drag: 0.984, free: 0.975, cap: 0.8, m: 0.35, wall: 0.5, hit: 0.5, fling: 0.8 }
 ], BALL_NAMES = BALL_TYPES.map(t => t.name).concat('Mixed');
 const NOTE_NAMES = ['C (low)', 'D', 'E', 'F', 'G', 'A', 'B', 'C (high)'], PLAY_SPEEDS = [['Slow', 0.4], ['Medium', 0.7], ['Fast', 1]], BALL_COUNTS = [1, 2, 3, 4, 5, 6, 8, 10];
 const MARBLE_MODES = ['Free roll', 'Playground', 'Maze'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
@@ -3852,7 +3860,7 @@ const marble = {
       : [{ label: 'New maze', fn: () => { this.newMaze(); buzz(10); } }, { label: 'Size: ' + MAZE_SIZES[this.size][0] + '  ›', fn: () => openPicker('Maze size', MAZE_SIZES.map(q => q[0]), () => this.size, i => { this.size = i; this.newMaze(); }) }, kinds];
     return [mode, ...own,
       { label: tiltOn ? 'Tilt: on' : 'Tilt: off', fn: async () => { await toggleTilt(); updateAct(); } }
-    ].concat(tiltOn ? [{ label: tiltZero ? 'Back to real tilt' : 'Level it here', fn: () => { if (tiltZero) { tiltZero = null; flashMsg('Real tilt: flat like a tray is level again.'); } else { tiltZero = tiltNow.slice(); flashMsg('How you are holding it now is level.'); } buzz(8); } }, { label: 'Tilt is backwards', fn: flipTilt }] : []);
+    ].concat(tiltOn ? [{ label: 'Level it here', fn: () => { if (!tiltAsk) { levelTilt(0); flashMsg('How you are holding it now is level.'); } buzz(8); } }, { label: 'Fix tilt', fn: fixTilt }] : []);
   },
   // the playground lives in the space the menu leaves free, so nothing hides behind it
   get X0() { return -OX + barSide; }, get Y0() { return -OY + barTop; }, get PW() { return W - barSide; }, get PH() { return H - barTop; },
@@ -3874,7 +3882,7 @@ const marble = {
   kind() { return this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
-    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
+    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.gone = b.full = 0; b.lx = null; b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
     if (this.play === 2) this.newMaze();
     this.hint = this.say(); hintEl.textContent = this.hint; if (cur === this) showBar();
   },
@@ -3965,7 +3973,7 @@ const marble = {
   runPlay() {
     const n = now2(), dt = Math.min(50, n - (this.lastT || n)); this.lastT = n; if (this.paused) return;
     this.acc += dt * 0.06 * PLAY_SPEEDS[this.pace][1] * (calm ? 0.6 : 1);
-    while (this.acc >= 1) { this.acc--; this.tick++; this.letOut(); const out = this.balls.filter(b => !b.wait); out.forEach(b => { b.px = b.x; b.py = b.y; }); this.stepPlay(out); this.clack(out.filter(b => !b.wait), 0.8, R * 0.0042); }
+    while (this.acc >= 1) { this.acc--; this.tick++; this.letOut(); const out = this.balls.filter(b => !b.wait); out.forEach(b => { b.px = b.x; b.py = b.y; }); this.stepPlay(out); out.forEach(b => this.track(b)); this.clack(out.filter(b => !b.wait), 0.8, R * 0.0042); }
   },
   // where poles and hoops sit on this screen
   poleAt(p) { const L = Math.min(this.PW * 0.23, S * 0.27), x = this.X0 + p.x * this.PW, y = this.Y0 + p.y * this.PH, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - s, bx: x + c, by: y + s }; },
@@ -4009,7 +4017,7 @@ const marble = {
     this.sparks(x, y, 46, 1.6);
   },
   sparks(x, y, n, k) { if (calm) n = Math.ceil(n / 4); for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(1, 5) * k * R / 160; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: rand(0, 360), l: 1, s: rand(2, 4.5) * R / 170 }); } },
-  drawBits() { this.bits = this.bits.filter(b => (b.l -= 0.018) > 0); this.bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.97; b.vy = b.vy * 0.97 + 0.04; g.globalAlpha = b.l; g.fillStyle = `hsl(${b.h | 0},95%,68%)`; g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); }); g.globalAlpha = 1; },
+  drawBits() { this.bits = this.bits.filter(b => (b.l -= 0.018) > 0); this.bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vx *= 0.97; b.vy = b.vy * 0.97 + 0.04; g.globalAlpha = b.l; g.fillStyle = `hsl(${b.h | 0},95%,${b.wet ? 86 : 68}%)`; g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); }); g.globalAlpha = 1; },
   star(x, y, r, col) { g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? r * 0.48 : r, a = k / 10 * TAU - Math.PI / 2; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = col; g.fill(); },
   drawMaze() {
     if (!this.maze) this.newMaze();
@@ -4018,12 +4026,13 @@ const marble = {
       let ax = this.hasTilt ? this.tx * M.c * 0.011 : 0, ay = this.hasTilt ? this.ty * M.c * 0.011 : 0;
       const P = this.pid !== null && ptrs.get(this.pid);
       if (P) { const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / (M.c * 0.8)) * M.c * 0.012; ax += dx / d * f; ay += dy / d * f; }
-      const Z = this.mat(b), zg = Z.name === 'Zoomy' ? 1.5 : Z.name === 'Bubble' ? 0.7 : 1; ax *= zg; ay *= zg;
-      b.vx = (b.vx + ax) * 0.95; b.vy = (b.vy + ay) * 0.95;
-      const sp = Math.hypot(b.vx, b.vy), cap = r * 1.6; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+      const Z = this.mat(b), zg = Z.name === 'Zoomy' ? 2.6 : Z.name === 'Bubble' ? 1.2 : 1; this.blow(b); if (b.gone) ax = ay = 0; ax *= zg; ay *= zg;
+      b.vx = (b.vx + ax) * 0.95; b.vy = (b.vy + ay) * 0.95; this.track(b);
+      const sp = Math.hypot(b.vx, b.vy), cap = r * (Z.name === 'Zoomy' ? 2.2 : 1.6); if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
       let imp = 0; for (let s = 0; s < 4; s++) { b.x += b.vx / 4; b.y += b.vy / 4; M.walls.forEach(w => { imp = Math.max(imp, this.bar(b, r, M.x + w[0] * M.c, M.y + w[1] * M.c, M.x + w[2] * M.c, M.y + w[3] * M.c, M.t, Math.max(0.35, Z.rest))); }); }
-      if (imp > M.c * 0.02) { A.knock(Z.name, clamp(imp / M.c * 4, 0, 0.8)); buzz(6, false); }
-      this.rumble([b], M.c * 0.2, 1);
+      if (Z.name === 'Bubble' && imp > M.c * 0.13) this.pop(b);
+      else if (imp > M.c * 0.02 && this.moving(b)) { A.knock(Z.name, clamp(imp / M.c * 4, 0, 0.8)); buzz(6, false); }
+      this.rumble(b.gone ? [] : [b], M.c * 0.2, 1);
       const L = M.path[M.path.length - 1]; if (!L || Math.hypot(L[0] * M.c + M.x - b.x, L[1] * M.c + M.y - b.y) > M.c * 0.12) { M.path.push([(b.x - M.x) / M.c, (b.y - M.y) / M.c]); if (M.path.length > 900) M.path.shift(); }
       if (Math.hypot(b.x - gx, b.y - gy) < M.c * 0.3) { this.won = now; this.tada(gx, gy); flashMsg('You did it! Here comes another one.'); }
     } else { b.x += (gx - b.x) * 0.2; b.y += (gy - b.y) * 0.2; if (now - this.won > 1900) { this.newMaze(); return this.drawMaze(); } }
@@ -4035,7 +4044,7 @@ const marble = {
     g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = M.t * 2; g.save(); g.translate(0, M.t * 0.9); path(); g.stroke(); g.restore();
     g.strokeStyle = `hsl(${M.hue},70%,66%)`; path(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = M.t * 0.5; g.save(); g.translate(0, -M.t * 0.4); path(); g.stroke(); g.restore();
-    this.paintBalls([b]); this.drawBits();
+    if (!b.gone) this.paintBalls([b]); this.drawBits();
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
   thingAt(o) { return { x: this.X0 + o.x * this.PW, y: this.Y0 + o.y * this.PH }; },
@@ -4165,6 +4174,11 @@ const marble = {
   },
   down(P) {
     const kd = this.kind();
+    const on = (b, k) => !b.gone && !b.wait && this.isBubble(b) && Math.hypot(P.x - b.x, P.y - b.y) < Math.max(R * b.k * k, 24);
+    // a tap pops a bubble. In the maze and the playground you can also drag them, so there it waits to see which you meant
+    if (kd === 0) { const b = this.balls.find(q => on(q, 1.15)); if (b) { this.pop(b); return; } }
+    else { const b = (kd === 2 ? [this.maze.ball] : this.balls).find(q => on(q, 1.4)); if (b) this.tap = { b, id: P.id, x: P.x, y: P.y, t: now2() }; }
+    this.flick = { x: P.x, y: P.y, t: now2(), vx: 0, vy: 0 };
     if (kd === 2) { if (this.pid === null) this.pid = P.id; return; }
     if (kd === 1) {
       const tol = Math.max(26, R * 0.12); let best = null, bd = tol;
@@ -4181,7 +4195,7 @@ const marble = {
       if (best) { best.sx = P.x; best.sy = P.y; best.t = now2(); this.hold.set(P.id, best); buzz(8, false); return; }
     }
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
-    let best = null, bd = Infinity; this.balls.forEach(b => { if (kd === 1 && b.wait) return; const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
+    let best = null, bd = Infinity; this.balls.forEach(b => { if (b.gone || kd === 1 && b.wait) return; const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
     if (!best || kd === 1 && bd > R * 0.4) { this.pid = null; return; }
     this.grab = best; this.aim = { x: P.x, y: P.y }; if (kd === 1) { buzz(6, false); return; }
     const dx = P.x - best.x, dy = P.y - best.y, d = Math.hypot(dx, dy) || 1;
@@ -4196,11 +4210,14 @@ const marble = {
       else { o.x = clamp((P.x + h.dx - this.X0) / this.PW, 0.05, 0.95); o.y = clamp((P.y + h.dy - this.Y0) / this.PH, 0.05, 0.95); const n = this.bin(), hot = Math.hypot(P.x - n.x, P.y - n.y) < n.r * 1.5; if (hot && !h.bin) buzz(10); h.bin = hot; }
       return;
     }
+    if (this.tap && this.tap.id === P.id && Math.hypot(P.x - this.tap.x, P.y - this.tap.y) > 12) this.tap = null;
     if (P.id !== this.pid || !this.grab) return;
+    const q = this.flick, n = now2(), dt = Math.max(4, n - q.t); q.vx += ((P.x - q.x) / dt * 16.7 - q.vx) * 0.5; q.vy += ((P.y - q.y) / dt * 16.7 - q.vy) * 0.5; q.x = P.x; q.y = P.y; q.t = n;
     if (this.kind() === 1 && this.paused) { const b = this.grab; b.x = b.px = P.x; b.y = b.py = P.y; b.vx = b.vy = 0; b.trail = []; return; }
     if (this.kind() === 1) { this.aim = { x: P.x, y: P.y }; return; }
     this.grab.vx += (P.x - this.grab.x) * 0.018; this.grab.vy += (P.y - this.grab.y) * 0.018; },
   up(P) {
+    const tp = this.tap; if (tp && tp.id === P.id) { this.tap = null; if (now2() - tp.t < 300) { if (this.pid === P.id) this.pid = this.grab = this.aim = null; this.hold.delete(P.id); this.pop(tp.b); return; } }
     const h = this.hold.get(P.id);
     if (h) {
       this.hold.delete(P.id);
@@ -4209,12 +4226,32 @@ const marble = {
       else if (h.thing && h.o.k === 'mill' && !h.moved && now2() - h.t < 450) { h.o.dir = -(h.o.dir || 1); flashMsg('The windmill turns the other way now.'); buzz(8); }
       this.savePlay(); return;
     }
-    if (P.id === this.pid) { const b = this.grab; if (b && this.kind() === 1) { const l = Math.hypot(b.vx, b.vy), m = R * 0.028; if (l > m) { b.vx *= m / l; b.vy *= m / l; } } this.pid = null; this.grab = null; this.aim = null; }
+    // let go while flicking and the marble flies off the way your finger was going
+    const fl = this.flick; if (P.id === this.pid && this.grab && this.kind() === 0 && now2() - fl.t < 70) { const b = this.grab, k = this.mat(b).fling; if (Math.hypot(fl.vx, fl.vy) * k > Math.hypot(b.vx, b.vy)) { b.vx = fl.vx * k; b.vy = fl.vy * k; } }
+    if (P.id === this.pid) { const b = this.grab; if (b && this.kind() === 1) { const l = Math.hypot(b.vx, b.vy), m = R * 0.028 * (this.mat(b).name === 'Zoomy' ? 2.2 : this.mat(b).name === 'Bouncy' ? 1.4 : 1); if (l > m) { b.vx *= m / l; b.vy *= m / l; } } this.pid = null; this.grab = null; this.aim = null; }
   },
   // the rolling sound: the fastest marble of each kind leads, and a few together are a little louder
   rumble(bs, top, k) {
-    const m = {}; bs.forEach(b => { const n = this.mat(b).name, v = Math.min(1, Math.hypot(b.vx, b.vy) / top), o = m[n] || (m[n] = { name: n, v: 0, k: 1, sum: 0 }); o.sum += v; if (v > o.v) { o.v = v; o.k = k || b.k / 0.1; } });
+    const m = {}; bs.forEach(b => { const n = this.mat(b).name, v = Math.min(1, Math.min(Math.hypot(b.vx, b.vy), b.go || 0) / top), o = m[n] || (m[n] = { name: n, v: 0, k: 1, sum: 0 }); o.sum += v; if (v > o.v) { o.v = v; o.k = k || b.k / 0.1; } });
     A.roll(Object.values(m).map(o => ({ name: o.name, k: o.k, v: Math.min(1, o.v + (o.sum - o.v) * 0.12) })).filter(o => o.v > 0.01));
+  },
+  // where a marble has really been going lately, so one that is only jostling on the spot counts as still
+  track(b) { if (b.lx == null) { b.lx = b.x; b.ly = b.y; } b.lx += (b.x - b.lx) * 0.1; b.ly += (b.y - b.ly) * 0.1; b.go = Math.hypot(b.x - b.lx, b.y - b.ly) / 9; },
+  moving(b) { return b.go > R * 0.0022; },
+  isBubble(b) { return this.mat(b).name === 'Bubble'; },
+  // pop! then another is blown: in the maze it grows back where it was, so popping never sends you back to the start
+  pop(b) {
+    if (b.gone || b.wait) return; const kd = this.kind(), r = R * b.k * (kd === 1 ? 0.8 : 1);
+    A.burst(clamp(b.k / 0.1, 0.8, 1.25)); buzz(16); if (kd !== 2) this.rip.push({ x: b.x, y: b.y, r, a: 0.8, h: b.hue });
+    for (let i = 0, n = calm ? 8 : 26; i < n; i++) { const a = i / n * TAU + rand(0, 0.2), v = rand(0.6, 3.4) * R / 300; this.bits.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: (b.hue + rand(-60, 60) + 360) % 360, l: rand(0.6, 1), s: (0.8 + rand(0, 1) ** 2 * 3) * R / 300, wet: 1 }); }
+    this.balls.forEach(o => { if (o === b || o.gone) return; const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - d / (r * 5)) * 3; if (kd === 0) { o.vx += dx / d * k; o.vy += dy / d * k; } });
+    b.trail = []; b.vx = b.vy = 0; if (this.grab === b) this.grab = this.pid = this.aim = null; if (kd === 1) { this.refill(b); return; }
+    b.full = b.k; b.k = 0.001; b.gone = 26;
+    if (kd === 0) { b.x = rand(-OX + R * 0.2, S + OX - R * 0.2); b.y = S + OY - R * 0.03; b.hue = rand(0, 360); }
+  },
+  blow(b) {
+    if (b.gone) { if (--b.gone) return; b.k = b.full * 0.12; b.lx = null; if (this.kind() === 0) { b.vx = rand(-1.5, 1.5); b.vy = -rand(3, 6) * R / 380; } A.tone({ f: 320, to: 620, dur: 0.16, att: 0.04, vol: 0.05 }); }
+    if (b.full) { b.k += (b.full - b.k) * 0.09; if (b.full - b.k < b.full * 0.02) { b.k = b.full; b.full = 0; } }
   },
   chime(imp, frac) {
     const sc = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
@@ -4225,19 +4262,32 @@ const marble = {
     const kd = this.kind(); if (kd === 2) return this.drawMaze();
     const bs = this.balls, sz = kd === 1 ? 0.8 : 1;
     if (kd === 1) this.runPlay();
-    else bs.forEach(b => {
-      const r = R * b.k;
-      const M = this.mat(b), wr = Math.max(0.6, M.rest + 0.12); b.vx += this.tx * 0.45 * M.g; b.vy += this.ty * 0.45 * M.g; b.vx *= M.free; b.vy *= M.free; const sp = Math.hypot(b.vx, b.vy), cap = R * 0.075 * M.cap; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; } b.x += b.vx; b.y += b.vy;
-      const x0 = -OX + r, x1 = S + OX - r, y0 = -OY + r, y1 = S + OY - r;
-      const hit = (imp, wx, wy) => { if (imp > 0.8) { A.knock(M.name, clamp(imp / (R * 0.06), 0, 1), b.k / 0.1); buzz(Math.min(16, Math.round(imp * 2)), imp > 2.5); this.rip.push({ x: wx, y: wy, r: 4, a: Math.min(0.95, imp / 8), h: b.hue }); } };
-      if (b.x < x0) { const imp = -b.vx; b.x = x0; b.vx = Math.abs(b.vx) * wr; hit(imp, x0 - r, b.y); }
-      else if (b.x > x1) { const imp = b.vx; b.x = x1; b.vx = -Math.abs(b.vx) * wr; hit(imp, x1 + r, b.y); }
-      if (b.y < y0) { const imp = -b.vy; b.y = y0; b.vy = Math.abs(b.vy) * wr; hit(imp, b.x, y0 - r); }
-      else if (b.y > y1) { const imp = b.vy; b.y = y1; b.vy = -Math.abs(b.vy) * wr; hit(imp, b.x, y1 + r); }
-    });
-    if (kd !== 1) { this.clack(bs, 1, 0.6); this.rumble(bs, R * 0.06); }
+    else {
+      bs.forEach(b => this.blow(b)); const act = bs.filter(b => !b.gone); let top = 0;
+      act.forEach(b => {
+        // with tilt off, bubbles drift upwards
+        const M = this.mat(b), bub = M.name === 'Bubble', up = bub && !this.hasTilt ? -1.6 : bub ? 1.7 : 1; b.vx += this.tx * 0.45 * M.g * up; b.vy += this.ty * 0.45 * M.g * up;
+        if (bub) b.vx += Math.sin(now2() / 900 + b.hue) * 0.025 * R / 380;
+        b.vx *= M.free; b.vy *= M.free; const sp = Math.hypot(b.vx, b.vy), cap = R * 0.075 * M.cap; if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; } top = Math.max(top, Math.min(sp, cap)); b.shut = 0;
+      });
+      // fast ones move in several small steps, so nothing jumps through anything
+      const n = clamp(Math.ceil(top / (R * 0.06)), 1, 5), rest = Math.max(1.1, R * 0.004), dead = [];
+      for (let s = 0; s < n; s++) {
+        act.forEach(b => {
+          if (b.gone) return; const r = R * b.k, M = this.mat(b); b.x += b.vx / n; b.y += b.vy / n;
+          const x0 = -OX + r, x1 = S + OX - r, y0 = -OY + r, y1 = S + OY - r, wr = v => v < rest ? 0 : M.wall;
+          const hit = (imp, wx, wy) => { b.shut = 1; if (M.name === 'Bubble' && imp > R * 0.03) dead.push(b); else if (imp > 0.8 && this.moving(b)) { A.knock(M.name, clamp(imp / (R * 0.06), 0, 1), b.k / 0.1); buzz(Math.min(16, Math.round(imp * 2)), imp > 2.5); this.rip.push({ x: wx, y: wy, r: 4, a: Math.min(0.95, imp / 8), h: b.hue }); } };
+          if (b.x < x0) { const v = Math.max(0, -b.vx); b.x = x0; b.vx = v * wr(v); hit(v, x0 - r, b.y); } else if (b.x > x1) { const v = Math.max(0, b.vx); b.x = x1; b.vx = -v * wr(v); hit(v, x1 + r, b.y); }
+          if (b.y < y0) { const v = Math.max(0, -b.vy); b.y = y0; b.vy = v * wr(v); hit(v, b.x, y0 - r); } else if (b.y > y1) { const v = Math.max(0, b.vy); b.y = y1; b.vy = -v * wr(v); hit(v, b.x, y1 + r); }
+        });
+        this.clack(act, 1, 0.6, rest);
+      }
+      // squashed against something and going nowhere: let it settle
+      act.forEach(b => { this.track(b); if (b.shut && !this.moving(b) && this.grab !== b) { b.vx *= 0.9; b.vy *= 0.9; } });
+      dead.forEach(b => this.pop(b)); this.rumble(act.filter(b => !b.gone), R * 0.06);
+    }
     // in the playground a marble only rumbles while it is touching something
-    else this.rumble(this.paused ? [] : bs.filter(b => !b.wait && b.on > 0 && b.on--), R * 0.045);
+    if (kd === 1) this.rumble(this.paused ? [] : bs.filter(b => !b.wait && b.on > 0 && b.on--), R * 0.045);
     radialBg('#0d1f2a', '#04080c');
     g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; rr(-OX + 4, -OY + 4, W - 8, H - 8, 16); g.stroke();
     for (let i = this.rip.length - 1; i >= 0; i--) {
@@ -4249,19 +4299,20 @@ const marble = {
       if (this.floor) { const h = R * 0.045, y = S + OY - h; g.fillStyle = '#64748b'; g.fillRect(-OX, y, W, h + 1); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-OX, y, W, h * 0.25); }
       // draw between steps, so slow marbles still glide
       const f = this.acc, out = bs.filter(b => !b.wait), at = out.map(b => [b.x, b.y]); if (!this.paused) out.forEach(b => { b.x = b.px + (b.x - b.px) * f; b.y = b.py + (b.y - b.py) * f; }); this.paintBalls(out, sz); out.forEach((b, i) => { [b.x, b.y] = at[i]; }); this.drawHoops(true); this.drawBits(); this.drawBin(); }
-    else this.paintBalls(bs);
+    else { this.paintBalls(bs.filter(b => !b.gone)); this.drawBits(); }
   },
-  clack(bs, sz, loud) {
+  clack(bs, sz, loud, rest = 0) {
     // marbles click off each other
     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
-      const a = bs[i], b = bs[j], ra = R * a.k * sz, rb = R * b.k * sz, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      const a = bs[i], b = bs[j]; if (a.gone || b.gone) continue; const ra = R * a.k * sz, rb = R * b.k * sz, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < ra + rb) {
         const nx = dx / d, ny = dy / d, ov = (ra + rb - d) / 2;
         a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
         const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (vr > 0) {
-          const A1 = this.mat(a), B1 = this.mat(b), e = 1.64 * vr / (A1.m + B1.m); a.vx -= nx * e * B1.m; a.vy -= ny * e * B1.m; b.vx += nx * e * A1.m; b.vy += ny * e * A1.m;
-          if (vr > loud) {
+          const A1 = this.mat(a), B1 = this.mat(b), e = (rest && vr < rest ? 1 : 1 + (rest ? Math.max(A1.hit, B1.hit) : 0.64)) * vr / (A1.m + B1.m); a.shut = b.shut = 1; a.vx -= nx * e * B1.m; a.vy -= ny * e * B1.m; b.vx += nx * e * A1.m; b.vy += ny * e * A1.m;
+          if (rest && vr > R * 0.034 && (A1.name === 'Bubble') !== (B1.name === 'Bubble')) { this.pop(A1.name === 'Bubble' ? a : b); continue; }
+          if (vr > loud && (this.moving(a) || this.moving(b))) {
             const nm = A1.m > B1.m ? A1.name : B1.name, v = Math.min(0.18, vr * 0.035);
             if (nm === 'Steel') { A.tone({ f: rand(3000, 3500), dur: 0.16, vol: v * 0.7 }); A.tone({ f: rand(1200, 1400), dur: 0.05, vol: v }); } else if (nm === 'Bouncy') A.tone({ f: rand(230, 280), to: 430, dur: 0.09, vol: v * 1.3 }); else if (nm === 'Bubble') A.tone({ f: rand(700, 900), to: 1300, dur: 0.06, vol: v * 0.7 });
             else { A.tone({ f: rand(1900, 2600), dur: 0.05, vol: v }); A.noise({ f: 4000, q: 2, dur: 0.01, vol: Math.min(0.12, vr * 0.02) }); } if (vr > 2) buzz(8, false);
@@ -4279,6 +4330,12 @@ const marble = {
       disc(`hsl(${h},85%,58%)`); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.rotate(b.rot || 0); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(-r, -r * 0.2, r * 2, r * 0.4); g.fillStyle = `hsl(${(h + 180) % 360},85%,60%)`; g.beginPath(); g.arc(0, 0, r * 0.3, 0, TAU); g.fill(); g.restore(); disc(gr([0, 'rgba(255,255,255,.45)'], [0.35, 'rgba(255,255,255,0)'], [0.7, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.42)']));
     } else if (kind === 'Zoomy') {
       g.save(); g.shadowColor = `hsl(${h},100%,60%)`; g.shadowBlur = r * 1.1; disc(gr([0, '#ffffff'], [0.4, `hsl(${h},100%,74%)`], [1, `hsl(${h},100%,48%)`])); g.restore(); g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,10,30,.8)'; g.beginPath(); [[0.12, -0.62], [-0.4, 0.12], [-0.04, 0.12], [-0.14, 0.62], [0.4, -0.14], [0.05, -0.14]].forEach(q => g.lineTo(q[0] * r, q[1] * r)); g.closePath(); g.fill(); g.restore();
+    } else if (g.createConicGradient) {
+      // the soap film from Bubble Bath: clear in the middle, a rainbow turning slowly round the rim
+      const t = performance.now() / 2600 + h, z = g.createConicGradient(t, x, y); ['#ff9ed2', '#ffe08a', '#9cf0cf', '#86d5ff', '#bfa2ff', '#ff9ed2', '#a5f2e4', '#8fc4ff', '#e2a5ff', '#ff9ed2'].forEach((c, i) => z.addColorStop(i / 9, c));
+      const m = g.createRadialGradient(x, y, r * 0.5, x, y, r); m.addColorStop(0, `hsla(${h},90%,80%,.07)`); m.addColorStop(0.7, `hsla(${h},90%,82%,.16)`); m.addColorStop(1, 'rgba(255,255,255,.42)'); disc(m);
+      g.strokeStyle = z; [[0.2, 0.22], [0.12, 0.45], [0.055, 1]].forEach(([w, a]) => { g.globalAlpha = a; g.lineWidth = r * w; g.beginPath(); g.arc(x, y, r * (1 - w / 2), 0, TAU); g.stroke(); }); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x + r * 0.4, y + r * 0.5, r * 0.15, r * 0.06, -0.7, 0, TAU); g.fill();
     } else {
       disc(gr([0, 'rgba(255,255,255,.28)'], [0.6, `hsla(${h},80%,75%,.1)`], [0.88, `hsla(${(h + 60) % 360},90%,75%,.3)`], [1, `hsla(${(h + 140) % 360},90%,78%,.65)`])); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(1, r * 0.05); g.beginPath(); g.arc(x, y, r * 0.97, 0, TAU); g.stroke();
     }
@@ -4288,7 +4345,7 @@ const marble = {
     const still = this.paused && this.kind() === 1;
     bs.forEach(b => {
       const r = R * b.k * sz, l = b.trail[b.trail.length - 1]; if (l && !still) b.rot = (b.rot || 0) + clamp((b.x - l.x) / r, -1, 1);
-      if (!still) { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 7) b.trail.shift(); }
+      if (!still) { b.trail.push({ x: b.x, y: b.y }); while (b.trail.length > (this.mat(b).name === 'Zoomy' ? 13 : 7)) b.trail.shift(); }
       if (b.trail.length > 2 && Math.hypot(b.x - b.trail[0].x, b.y - b.trail[0].y) > r * 0.8) { const t = b.trail[0], gr = g.createLinearGradient(t.x, t.y, b.x, b.y); gr.addColorStop(0, `hsla(${b.hue},80%,65%,0)`); gr.addColorStop(1, `hsla(${b.hue},80%,65%,${this.mat(b).name === 'Zoomy' || b.fast ? 0.5 : 0.16})`); g.strokeStyle = gr; g.lineWidth = r * 1.1; g.lineCap = 'butt'; g.lineJoin = 'round'; g.beginPath(); b.trail.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q.x, q.y)); g.stroke(); }
     });
     bs.forEach(b => {
@@ -4513,7 +4570,7 @@ function setMode(m) {
   ptrs.clear(); A.sandStop(); A.slimeStop(); A.whirrStop(); A.rollStop();
   cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
   gbar.hidden = !hasBar(m); dockBar(); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
-  if (m === marble) levelTilt();
+  tiltAsk = null; if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id)); titles(); if (m === home) home.enter(from);
   if (m !== home && !told.has(m.id) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(m.id); flashMsg(m.hint); }
   buzz(10);
@@ -4521,28 +4578,41 @@ function setMode(m) {
 
 // tilt
 // Works out where down really is from how the screen is being held, so lying flat means no pull at all and marbles always roll downhill.
-// Some iPads report one way up backwards. That can't be told apart from someone tipping the far edge down, so it is never guessed: the "Tilt is backwards" button swaps it, for the way up the screen is now.
-let tiltZero = null, tiltFlip = {}, tiltNow = [0, 0];
-try { localStorage.removeItem('fs-tiltflip'); tiltFlip = JSON.parse(localStorage.getItem('fs-tiltback') || '{}') || {}; } catch (e) {} // fs-tiltflip held the old guesses, which could be wrong
-function flipTilt() {
-  const ang = screenAngle(); tiltFlip[ang] = !tiltFlip[ang]; tiltZero = null; tiltNow = [-tiltNow[0], -tiltNow[1]];
-  try { localStorage.setItem('fs-tiltback', JSON.stringify(tiltFlip)); } catch (e) {}
-  flashMsg('Tilt is turned round. Tap again to turn it back.'); buzz(8);
-}
+// Which way up the screen is can be reported wrongly, by half a turn or a quarter turn, and that can't be worked out from the readings alone. So the first time tilt is used each way up,
+// it asks for the bottom edge to be tipped down once, which shows for certain which way is down, and remembers it.
+let tiltZero = null, tiltTurn = {}, tiltNow = [0, 0], tiltAsk = null, tiltLevelAt = 0;
+try { ['fs-tiltflip', 'fs-tiltback'].forEach(k => localStorage.removeItem(k)); tiltTurn = JSON.parse(localStorage.getItem('fs-tiltturn') || '{}') || {}; } catch (e) {}
 function screenAngle() { const a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0); return ((a % 360) + 360) % 360; }
-function levelTilt() { tiltZero = null; }
+const tiltKey = () => screenAngle() + '/' + (window.orientation || 0) + '/' + (innerWidth > innerHeight ? 'side' : 'up');
+// however it is being held is level, once it has been still for a moment
+function levelTilt(wait = 350) { tiltZero = null; tiltLevelAt = performance.now() + (typeof wait === 'number' ? wait : 350); }
+function fixTilt() { if (!tiltOn) return; tiltAsk = { t: performance.now(), said: -9999 }; tiltZero = null; buzz(8); }
 addEventListener('orientationchange', levelTilt);
 if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', levelTilt);
 let tiltOn = false, tiltGranted = false;
-function tiltOff() { tiltOn = false; marble.hasTilt = false; marble.tx = 0; marble.ty = 0.15; pip.tlx = pip.tly = 0; }
+function tiltOff() { tiltOn = false; tiltAsk = null; marble.hasTilt = false; marble.tx = 0; marble.ty = 0.15; pip.tlx = pip.tly = 0; }
 function onOri(e) {
   if (!tiltOn || e.gamma == null || e.beta == null) return;
+  if (cur !== marble) return;
   marble.hasTilt = true;
-  const ang = screenAngle(), b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180, dx = Math.cos(b) * Math.sin(c), dy = Math.sin(b);
+  const ang = screenAngle(), b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180, dx = Math.cos(b) * Math.sin(c), dy = Math.sin(b), now = performance.now(), key = tiltKey();
   let x = dx, y = dy; if (ang === 90) { x = dy; y = -dx; } else if (ang === 270) { x = -dy; y = dx; } else if (ang === 180) { x = -dx; y = -dy; }
-  if (tiltFlip[ang]) { x = -x; y = -y; }
-  tiltNow = [x, y]; if (tiltZero) { x -= tiltZero[0]; y -= tiltZero[1]; }
-  const f = v => Math.abs(v) < 0.02 ? 0 : clamp(v * 1.1, -0.8, 0.8); marble.tx += (f(x) - marble.tx) * 0.35; marble.ty += (f(y) - marble.ty) * 0.35;
+  if (!tiltAsk && !(key in tiltTurn)) fixTilt();
+  if (tiltAsk) {
+    marble.tx = marble.ty = 0; const q = tiltAsk;
+    if (now - q.said > 5000) { q.said = now; flashMsg('Tip the bottom edge of the screen down, towards you.'); }
+    // wait until it has clearly been tipped one way, and held there
+    const k = ((Math.round(Math.atan2(x, y) / (TAU / 4)) % 4) + 4) % 4, off = Math.abs(Math.atan2(Math.sin(Math.atan2(x, y) - k * TAU / 4), Math.cos(Math.atan2(x, y) - k * TAU / 4)));
+    if (now - q.t < 1200 || Math.hypot(x, y) < 0.3 || off > 0.5 || k !== q.k) { q.k = k; q.since = now; return; }
+    if (now - q.since < 450) return;
+    tiltTurn[key] = k; tiltAsk = null; try { localStorage.setItem('fs-tiltturn', JSON.stringify(tiltTurn)); } catch (e) {}
+    levelTilt(1800); flashMsg('Got it! Now hold it how you like to play.'); buzz(12); A.tone({ f: 660, to: 990, dur: 0.14, vol: 0.1 }); return;
+  }
+  for (let k = tiltTurn[key] || 0; k > 0; k--) [x, y] = [-y, x];
+  tiltNow = [tiltNow[0] + (x - tiltNow[0]) * 0.4, tiltNow[1] + (y - tiltNow[1]) * 0.4];
+  if (!tiltZero) { marble.tx *= 0.8; marble.ty *= 0.8; if (now < tiltLevelAt) return; tiltZero = tiltNow.slice(); }
+  x -= tiltZero[0]; y -= tiltZero[1];
+  const f = v => Math.abs(v) < 0.02 ? 0 : clamp(v * 1.4, -0.8, 0.8); marble.tx += (f(x) - marble.tx) * 0.35; marble.ty += (f(y) - marble.ty) * 0.35;
 }
 const needPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 if (!needPerm && 'DeviceOrientationEvent' in window) { tiltGranted = true; tiltOn = true; addEventListener('deviceorientation', onOri); }
@@ -4551,7 +4621,7 @@ async function askTilt() {
     try { if ((await DeviceOrientationEvent.requestPermission()) === 'granted') { tiltGranted = true; addEventListener('deviceorientation', onOri); } } catch (e) {}
     if (!tiltGranted) { flashMsg('Tilt was not allowed. You can still drag the marbles.'); return; }
   }
-  tiltOn = true; levelTilt(); flashMsg('Tilt is on. Hold it flat like a tray, then tip it. Turn on rotation lock so the screen stays still.');
+  tiltOn = true; levelTilt(); if (tiltKey() in tiltTurn) flashMsg('Tilt is on. How you are holding it now is level.');
 }
 function toggleTilt() { if (tiltOn) { tiltOff(); flashMsg('Tilt is off. Drag to roll.'); } else return askTilt(); }
 // tilt belongs to Marbles, which has its own on and off button
@@ -4688,7 +4758,7 @@ $('#bkFile').addEventListener('change', async () => {
     const art = (Array.isArray(d.art) ? d.art : []).map(o => ({ meta: o.meta, strokes: o.strokes.map(q => { const z = Object.assign({}, q); Object.keys(PARTS).forEach(k => { z[k] = un64(q[k], PARTS[k]); }); return z; }) })).filter(o => o.meta && typeof o.meta.id === 'string' && /^data:image\/jpeg;base64,/.test(o.meta.thumb));
     let nd = 0, nf = 0; for (const o of art) { const have = glow.metas.find(m => m.id === o.meta.id); if (have && have.up >= o.meta.up) continue; if (await STORE.put(o.meta, o.strokes)) { nd++; glow.metas = [o.meta, ...glow.metas.filter(m => m.id !== o.meta.id)].sort((a, b) => b.up - a.up); } }
     pip.save(); try { const fr = JSON.parse(d.keep['fs-friends'] || 'null'), have = new Set(pip.list.map(q => JSON.stringify(q))); (fr && fr.list || []).forEach(o => { const was = pip.look(); pip.wear(o); const c = pip.look(); pip.wear(was); if (!have.has(JSON.stringify(c)) && pip.list.length < 40) { pip.list.push(c); have.add(JSON.stringify(c)); nf++; } }); pip.save(); } catch (e) {}
-    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm', 'fs-tiltflip', 'fs-tiltback', 'fs-playgrounds', 'fs-boards'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
+    Object.keys(d.keep).forEach(k => { if (/^fs-[a-z-]+$/.test(k) && !['fs-friends', 'fs-friend', 'fs-drawing', 'fs-calm', 'fs-tiltflip', 'fs-tiltback', 'fs-tiltturn', 'fs-playgrounds', 'fs-boards'].includes(k) && typeof d.keep[k] === 'string') localStorage.setItem(k, d.keep[k]); });
     const more = (own, key) => { try { const got = marble.goodMine(JSON.parse(d.keep[key] || '[]')).filter(o => { const h = own.mine.find(m => m.id === o.id); return !h || h.up < o.up; }); return got.length && own.putMine([...got, ...own.mine.filter(m => !got.some(o => o.id === m.id))].sort((a, b) => b.up - a.up)) ? got.length : 0; } catch (e) { return 0; } }, np = more(marble, 'fs-playgrounds'), nb = more(kit, 'fs-boards');
     slime.load(); marble.loadPlay(); kit.load(); updateAct(); say('Done: added ' + nf + ' friends, ' + nd + ' drawings, ' + np + ' playgrounds and ' + nb + ' boards, and put back the marble layout, fidget board and slime recipe.');
   } catch (e) { console.error(e); say("Sorry, that file couldn't be read, so nothing more was changed."); }
