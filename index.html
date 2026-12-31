@@ -144,6 +144,18 @@ body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .unde
 .tools .tbtn.off:active svg,#bCalm[aria-pressed=false]:active svg{transform:scale(.8)}
 #bSound{--k:345!important}#bBuzz{--k:32!important}#bCalm{--k:262!important}#bBig{--k:205!important}#bInfo{--k:150!important}
 .tools .tbtn span{display:none}@media (min-width:600px) and (max-aspect-ratio:6/5){.tools{gap:12px}.tools .tbtn{min-width:44px}.tools .tbtn svg{width:42px;height:42px;padding:10px}.tools .tbtn span{display:block}}
+/* the edge tray: on iPads and bigger, the tools sit beside the toy and never over it. An even grid, two rows upright, two columns sideways */
+body.edge .under{display:none}body.edge main{margin-bottom:0}
+#gbar.edge:not([hidden]){position:static;flex:0 0 auto;box-sizing:border-box;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-auto-rows:44px;gap:3px 5px;width:100%;max-width:none;max-height:none;margin-top:7px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+#gbar.edge .tb{box-sizing:border-box;width:100%;height:100%;min-width:0;padding:0;justify-content:center;background:rgba(255,255,255,.08)}
+#gbar.edge .tb .ic{height:27px}#gbar.edge .tb .ic svg.wv{width:40px;height:25px}#gbar.edge .tb small{font-size:10.5px;line-height:12px}
+#gbar.edge .low{order:1}#gbar.edge .wipe{order:2;background:rgba(251,113,133,.16);border-color:rgba(251,113,133,.55)}#gbar.edge .wipe.sure{background:#e11d48;border-color:#fff}
+body.big #gbar.edge{display:none}
+@media (min-aspect-ratio:6/5){
+  body.edge main{flex-direction:row;align-items:stretch}body.edge .shell{width:auto;min-width:0;height:auto}
+  #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge .low,#gbar.edge .wipe{order:0}
+  #gbar.edge .tb .ic{height:36px;margin-bottom:3px}#gbar.edge .tb .ic svg{width:29px;height:29px}#gbar.edge .tb .ic svg.wv{width:54px;height:35px}#gbar.edge .tb .ic img{height:34px;max-width:50px}
+}
 /* big: nothing but the toy */
 #bSmall{display:none;position:absolute;z-index:5;right:10px;top:10px;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,10,22,.6);color:#fff;align-items:center;justify-content:center;cursor:pointer}
 #bSmall svg{width:20px;height:20px}
@@ -4350,14 +4362,20 @@ let cur = home;
 window.__fs = { home, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && !glow.spin || m === sand || m === marble && marble.kind() === 1;
-function showBar() { gbar.hidden = !hasBar(cur); if (!gbar.hidden) buildGbar(); }
+// Sand keeps its tools in a tray at the edge. Phones and the watch preview still use the menu on the board
+const edged = () => cur === sand && Math.min(innerWidth, innerHeight) >= 600 && !shell.classList.contains('watch');
+function dockBar() {
+  const e = edged(), home = e ? shell.parentNode : shell.querySelector('.screen'); document.body.classList.toggle('edge', e); gbar.classList.toggle('edge', e);
+  if (gbar.parentNode !== home) { if (e) shell.after(gbar); else home.insertBefore(gbar, sayEl); }
+}
+function showBar() { gbar.hidden = !hasBar(cur); dockBar(); if (!gbar.hidden) buildGbar(); }
 function resize() {
   const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
   W = r.width; H = r.height; S = Math.min(W, H); OX = (W - S) / 2; OY = (H - S) / 2;
   C = S / 2; R = S * 0.47; dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   MODES.forEach(m => m.init && m.init()); home.init();
-  if (typeof placeGbar === 'function' && hasBar(cur)) placeGbar();
+  if (typeof placeGbar === 'function' && hasBar(cur)) { if (edged() !== gbar.classList.contains('edge')) showBar(); else placeGbar(); }
 }
 if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else addEventListener('resize', resize);
 
@@ -4406,7 +4424,7 @@ let msgT = null;
 // what just happened is always said in the same place: on the board, next to the menu
 const sayEl = $('#say');
 function placeSay() {
-  const bar = !gbar.hidden, v = bar && gbar.classList.contains('vert'); sayEl.style.left = v ? (gbar.offsetWidth + 18) + 'px' : '50%'; sayEl.style.transform = v ? 'none' : ''; sayEl.style.maxWidth = v ? `min(420px, calc(100% - ${gbar.offsetWidth + 34}px))` : ''; sayEl.style.top = (bar && !v ? gbar.offsetHeight + 18 : 12) + 'px';
+  const bar = !gbar.hidden && !gbar.classList.contains('edge'), v = bar && gbar.classList.contains('vert'); sayEl.style.left = v ? (gbar.offsetWidth + 18) + 'px' : '50%'; sayEl.style.transform = v ? 'none' : ''; sayEl.style.maxWidth = v ? `min(420px, calc(100% - ${gbar.offsetWidth + 34}px))` : ''; sayEl.style.top = (bar && !v ? gbar.offsetHeight + 18 : 12) + 'px';
 }
 function flashMsg(t) {
   sayEl.textContent = t; placeSay();
@@ -4440,10 +4458,10 @@ function setMode(m) {
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
   ptrs.clear(); A.sandStop(); A.slimeStop(); A.whirrStop();
   cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
-  gbar.hidden = !hasBar(m); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
+  gbar.hidden = !hasBar(m); dockBar(); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
   if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id)); titles(); if (m === home) home.enter(from);
-  if (m !== home && !told.has(m.id) && getComputedStyle(hintEl).display === 'none') { told.add(m.id); flashMsg(m.hint); }
+  if (m !== home && !told.has(m.id) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(m.id); flashMsg(m.hint); }
   buzz(10);
 }
 
@@ -4511,7 +4529,7 @@ bWatch.addEventListener('click', () => {
   showBar();
   board.init(); updateAct();
 });
-const setBig = on => { document.body.classList.toggle('big', on); if (on) { if (!gbar.hidden && !gbarMin) { gbarMin = true; buildGbar(); } flashMsg('Full size. The button in the corner brings everything back.'); } else dockTo(); buzz(8); };
+const setBig = on => { document.body.classList.toggle('big', on); if (on) { if (!gbar.hidden && !gbarMin && !edged()) { gbarMin = true; buildGbar(); } flashMsg('Full size. The button in the corner brings everything back.'); } else dockTo(); buzz(8); };
 $('#bBig').addEventListener('click', () => { A.unlock(); shell.classList.contains('watch') || setBig(true); }); $('#bSmall').addEventListener('click', e => { e.stopPropagation(); setBig(false); });
 $('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
@@ -4774,16 +4792,39 @@ function buildGbar() {
   const put = (cls, html, fn, on, label) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); if (html) b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; if (on) b.setAttribute('aria-pressed', 'true'); if (fn) b.addEventListener('click', e => { e.stopPropagation(); A.unlock(); fn(); if (!gbar.hidden) buildGbar(); }); grp.appendChild(b); return b; };
   const tool = (icon, name, fn, on, label) => put('tb', `<span class="ic">${icon}</span><small>${name}</small>`, fn, on, label || name);
   const dotIc = d => `<i style="display:block;width:${d}px;height:${d}px;border-radius:50%;background:#fff"></i>`;
+  if (edged()) { group(); sandTray(tool, dotIc); placeGbar(); return; }
   group(); const fold = tool(gbarMin ? '☰' : '✕', gbarMin ? 'Menu' : 'Hide', () => { gbarMin = !gbarMin; }, false, gbarMin ? 'Show the menu' : 'Hide the menu'); fold.classList.add('mintog');
   if (cur === sand) sandBar(tool, group, dotIc); else if (cur === marble) playBar(tool, group); else if (cur === board) kitBar(tool, group); else if (cur === pip) petBar(tool, group, put); else if (cur === slime) slimeBar(tool, group, put); else glowBar(tool, group, dotIc, put);
   placeGbar();
 }
-function sandBar(tool, group, dotIc) {
-  const th = sandThumbs(), CAP = ['Finger', 'Stick', 'Rake', 'Wide rake', 'Pebble', 'Scallop', 'Spiral', 'Mussel', 'Starfish', 'Sea glass', 'Wood', 'Remove'];
-  SAND_TOOLS.forEach((t, i) => { if (i === 4 || i === 11) group(); tool(i === 11 ? ICON.bin : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, CAP[i], () => { sand.tool = i; flashMsg(i < 4 ? t[1] + ': draw in the sand.' : i === 11 ? 'Remove: tap something to take it off the beach.' : t[1] + ': tap the sand to add one. Drag to move it.' + (t[0] === 'wood' ? ' Tap a piece if you want to turn it.' : '')); }, sand.tool === i, t[1]); });
+const SAND_CAP = ['Finger', 'Stick', 'Rake', 'Wide rake', 'Pebble', 'Scallop', 'Spiral', 'Mussel', 'Starfish', 'Sea glass', 'Wood', 'Remove'];
+function sandPick(i) { const t = SAND_TOOLS[i]; sand.tool = i; flashMsg(i < 4 ? t[1] + ': draw in the sand.' : i === 11 ? 'Remove: tap something to take it off the beach.' : t[1] + ': tap the sand to add one. Drag to move it.' + (t[0] === 'wood' ? ' Tap a piece if you want to turn it.' : '')); }
+function sandSets(tool, dotIc, rings) {
   tool(ICON.undo, 'Undo', () => sand.undo());
   tool(dotIc([8, 14, 20][sand.size]), 'Size', () => { sand.size = (sand.size + 1) % 3; flashMsg('Size: ' + ['small', 'medium', 'big'][sand.size] + '. This is for lines and for things you add.'); }, false, 'Size');
-  tool(ICON.rings, sand.rings ? 'Rings on' : 'Rings off', () => { sand.rings = !sand.rings; flashMsg(sand.rings ? 'Rings on: things you add get raked rings round them.' : 'Rings off.'); }, sand.rings, 'Raked rings');
+  tool(ICON.rings, rings, () => { sand.rings = !sand.rings; flashMsg(sand.rings ? 'Rings on: things you add get raked rings round them.' : 'Rings off.'); }, sand.rings, 'Raked rings');
+}
+function sandBar(tool, group, dotIc) {
+  const th = sandThumbs();
+  SAND_TOOLS.forEach((t, i) => { if (i === 4 || i === 11) group(); tool(i === 11 ? ICON.bin : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, SAND_CAP[i], () => sandPick(i), sand.tool === i, t[1]); });
+  sandSets(tool, dotIc, sand.rings ? 'Rings on' : 'Rings off');
+}
+// a wave coming in over a shell. Crossed out when the shell goes too
+const wavePic = (img, gone) => `<svg class="wv" viewBox="0 0 48 31" aria-hidden="true"><rect width="48" height="31" rx="6" fill="#d9b67f"/><path d="M6 0h36q6 0 6 6v3q-4 5-8 0t-8 0-8 0-8 0-8 0-8 0V6q0-6 6-6z" fill="#38a3dc"/><path d="M0 9q4-5 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#fff" stroke-width="2.6"/><image href="${img}" x="13.500" y="9" width="21" height="21"/>${gone ? '<path d="M12 28L36 10" stroke="#fff" stroke-width="6.500" stroke-linecap="round"/><path d="M12 28L36 10" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>' : ''}</svg>`;
+// Clear all needs a second tap, and forgets the first one after a few seconds or as soon as you do anything else
+let sandSure = 0;
+function unsure() { if (!sandSure) return; clearTimeout(sandSure); sandSure = 0; if (cur === sand && !gbar.hidden) buildGbar(); }
+cv.addEventListener('pointerdown', unsure);
+function sandTray(tool, dotIc) {
+  const th = sandThumbs(), T = (icon, name, fn, on, label) => tool(icon, name, () => { clearTimeout(sandSure); sandSure = 0; fn(); }, on, label);
+  SAND_TOOLS.forEach((t, i) => { const b = T(i === 11 ? ICO('<circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/>') : ICON[t[0]] || `<img alt="" src="${th[t[0]]}">`, SAND_CAP[i], () => sandPick(i), sand.tool === i, t[1]); if (i > 3) b.classList.add('low'); });
+  sandSets(T, dotIc, 'Rings');
+  T(ICO('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/>'), 'Save', () => sand.buttons()[2].fn(), false, 'Save picture');
+  T(wavePic(th.scallop), 'Wash lines', () => sand.sweep(false), false, 'Wash the lines away and keep the shells');
+  const c = tool(wavePic(th.scallop, true), sandSure ? 'Sure?' : 'Clear all', () => {
+    if (sandSure) { clearTimeout(sandSure); sandSure = 0; sand.sweep(true); return; }
+    sandSure = setTimeout(unsure, 4000); flashMsg('Tap again to wash everything away, shells too.');
+  }, false, sandSure ? 'Tap again to clear everything' : 'Clear everything'); c.classList.add('wipe'); if (sandSure) c.classList.add('sure');
 }
 function glowBar(tool, group, dotIc, put) {
   const col = () => { glow.erasing = false; }, ink = () => { col(); if (glow.grow) glow.lastGrow = glow.grow; }, line = () => glow.style;
@@ -4892,6 +4933,7 @@ function dragOut(b, k) {
   b.addEventListener('click', e => { if (out) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 function placeGbar() {
+  if (gbar.classList.contains('edge')) { gbar.classList.remove('vert', 'min'); barTop = barSide = 0; barFull = [0, 0]; placeSay(); return; }
   const v = W > H * 1.1; gbar.classList.toggle('vert', v); gbar.classList.toggle('min', gbarMin);
   if (v) for (let c = cur === pip && pip.part === 'name' ? 3 : 1; c <= 5; c++) { gbar.style.setProperty('--cols', gbarMin ? 1 : c); if (gbarMin || gbar.scrollHeight <= H - 16) break; }
   barFull = gbar.hidden ? [0, 0] : v ? [gbar.offsetWidth + 12, 0] : [0, gbarMin ? 0 : gbar.offsetHeight + 12];
