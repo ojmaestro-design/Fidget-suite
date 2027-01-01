@@ -231,7 +231,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
 <div class="sheet" id="info" hidden>
   <div class="card">
     <h2>Fidget Suite</h2>
-    <p class="sub">Twelve fidgets in your pocket · prototype by OJ Maestro</p>
+    <p class="sub">Thirteen fidgets in your pocket · prototype by OJ Maestro</p>
     <ul>
       <li><b>Just start:</b> pop a window to go in. The round bubble with a house on it brings you back. You can't break anything.</li>
       <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
@@ -240,7 +240,8 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. However you are holding it when tilt comes on is level; press <b>Level it here</b> any time to set it again. If the marbles ever roll the wrong way, tap <b>Fix tilt</b> and tip the bottom edge towards you.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
-      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
+      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: Keyboard</b> for big clicky keys with a screen to type on. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
+      <li><b>Darts</b>: flick a dart upwards at the board. A faster flick lands higher. The maths at the top shows what you scored, and you can switch it off.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
       <li><b>Pop</b> has a galaxy you can spin from its middle, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
       <li><b>Friends</b>: design your own creature (frog, cat, bunny, monster or blob), pick its colour, eyes, hat, voice and name. Make as many as you like and call them back from My friends. Give them snacks, or play ball, bubbles or dance. Poke, stroke, tickle fast, or rest your finger for a nap.</li>
@@ -597,20 +598,22 @@ function radialBg(c1, c2, cy) {
 /* ================= MODE 1: SWITCHBOARD (fills the screen like a fidget board) ================= */
 const board = {
   id: 'switches', name: 'Switches', col: '#fb7185',
-  own: false, get hint() { return !this.own ? 'Flick, press, slide, spin the cogs, twang the spring, turn the dial.' : kit.building ? 'Tap or drag parts in. Tap one to change it.' : 'Your own board. Press Build to change it.'; },
+  own: false, kb: false, get hint() { return this.kb ? 'Type anything you like. Clear wipes the screen.' : !this.own ? 'Flick, press, slide, spin the cogs, twang the spring, turn the dial.' : kit.building ? 'Tap or drag parts in. Tap one to change it.' : 'Your own board. Press Build to change it.'; },
   pack: 0, toggles: [], side: [], small: [], big: null, slider: null, held: new Map(), confetti: [], chase: 0,
   gears: [], ga: 0, gv: 0, gTooth: 0, lastTick: 0, dial: null, spring: null, u: 100,
-  accent() { return PACKS[this.pack].col; },
+  accent() { return this.kb ? '#a78bfa' : PACKS[this.pack].col; },
   buttons() {
     const snd = { label: 'Sounds: ' + PACKS[this.pack].name + '  ›', fn: () => this.action() };
-    const which = { label: 'Board: ' + (this.own ? 'My own' : 'Classic') + '  ›', fn: () => openPicker('Which board?', ['Classic', 'My own'], () => this.own ? 1 : 0, i => { setTimeout(closePicker, 0); this.choose(i === 1); }) };
+    const which = { label: 'Board: ' + BOARD_NAMES[this.which()] + '  ›', fn: () => openPicker('Which board?', BOARD_NAMES, () => this.which(), i => { setTimeout(closePicker, 0); this.choose(i); }) };
+    if (this.kb) return [which, { label: 'Sounds: ' + KEY_VOICES[keys.voice].name + '  ›', fn: () => keys.nextVoice() }, { label: 'New colours', fn: () => keys.nextCols() }];
     if (!this.own) return [which, snd];
     return [which, { label: kit.building ? '▶\uFE0E Play' : 'Build', fn: () => kit.build(!kit.building) }, snd, { label: 'My boards (' + kit.mine.length + ')  ›', fn: () => openPlays(kit) }, { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made board', KIT_SETS, () => -1, i => { setTimeout(closePicker, 0); kit.ready(i); }) }];
   },
-  choose(own) { if (own === this.own) return; this.leave(); kit.building = false; this.own = own; try { localStorage.setItem('fs-boardmode', own ? '1' : '0'); } catch (e) {} kit.fit(); showBar(); hintEl.textContent = this.hint; },
+  which() { return this.kb ? 2 : this.own ? 1 : 0; },
+  choose(i) { if (i === this.which()) return; this.leave(); keys.letGo(); kit.building = false; this.own = i === 1; this.kb = i === 2; try { localStorage.setItem('fs-boardmode', String(i)); } catch (e) {} kit.fit(); showBar(); hintEl.textContent = this.hint; sayEl.classList.remove('show'); },
   action() { this.pack = (this.pack + 1) % PACKS.length; PACKS[this.pack].btn(0); buzz(12); },
   init() {
-    let bx = -OX, by = -OY, bw = W, bh = H;
+    keys.init(); let bx = -OX, by = -OY, bw = W, bh = H;
     if (kit.saved == null) kit.load(); else { if (kit.fresh) { kit.set(0); kit.saved = kit.dump(); } kit.fit(); }
     const port = bh > bw * 1.05, u = this.u = port ? Math.min(bw, bh * 0.62) : Math.min(bh * 0.86, bw * 0.56);
     const X = f => bx + f * bw, Y = f => by + f * bh;
@@ -662,6 +665,7 @@ const board = {
     return null;
   },
   down(P) {
+    if (this.kb) { keys.down(P); return; }
     if (this.own) { kit.down(P); return; }
     const h = this.hit(P); if (!h) { this.held.set(P.id, { k: 'free' }); return; }
     this.held.set(P.id, h);
@@ -674,6 +678,7 @@ const board = {
     else if (h.k === 's') this.slideTo(P.x);
   },
   move(P) {
+    if (this.kb) return;
     if (this.own) { kit.move(P); return; }
     const h = this.held.get(P.id); if (!h) return;
     if (h.k === 't' && !h.flipped) {
@@ -702,6 +707,7 @@ const board = {
     }
   },
   up(P) {
+    if (this.kb) { keys.up(P); return; }
     if (this.own) { kit.up(P); return; }
     const h = this.held.get(P.id); if (!h) return;
     this.held.delete(P.id);
@@ -769,6 +775,7 @@ const board = {
   },
   plate(x, y, w, h) { rr(x, y, w, h, this.u * 0.05); g.fillStyle = 'rgba(255,255,255,.035)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.stroke(); },
   draw() {
+    if (this.kb) { keys.draw(); return; }
     if (this.own) { kit.draw(); return; }
     radialBg('#2c2340', '#120d1a', this.big ? this.big.y : C);
     const u = this.u, t0 = this.toggles[0], tl = this.toggles[this.toggles.length - 1], sl = this.slider;
@@ -1140,6 +1147,100 @@ const kit = {
     if (this.pc) return this.pc; const was = g; this.pc = {};
     KIT_KEYS.forEach((k, i) => { const c = document.createElement('canvas'); c.width = c.height = 96; g = c.getContext('2d'); const o = { k, s: 0, c: k === 'star' ? 6 : i % 7, a: 0, n: k === 'bar' ? 3 : 0, on: k !== 'motor', an: 1, r: k === 'spinner' ? 0.3 : undefined }, p = KIT[k], m = isCog(o) ? this.rp(o) + KIT_M : Math.max(p.w, p.h); g.translate(48, 48); if (k === 'light') o.on = true; try { this.paint(o, 45 / m); } catch (e) {} this.pc[k] = c.toDataURL(); });
     g = was; return this.pc;
+  }
+};
+
+/* ================= THE KEYBOARD, one of the boards in Switches ================= */
+const BOARD_NAMES = ['Classic', 'My own', 'Keyboard'];
+// one hue for each row, then the space bar row, then the two special keys
+const KEY_COLS = [[350, 24, 140, 195, 265], [205, 265, 320, 45, 165], [45, 90, 165, 200, 330], [285, 320, 350, 20, 200], [180, 205, 235, 275, 340]];
+// each row sounds different, and every key in a row is very slightly different from the one beside it. r: row 0 to 3, or 4 for Clear and rub out. c: how far along
+const KEY_VOICES = [
+  { name: 'Clicky',
+    down(r, c) { const [n, q, b, d, v] = [[4300, 2.5, 620, 0.03, 0.17], [3000, 2, 400, 0.038, 0.22], [1900, 1.6, 265, 0.05, 0.28], [1100, 1, 150, 0.085, 0.36], [3600, 3, 320, 0.04, 0.22]][r], k = 1 + (c - 4.5) * 0.012; A.noise({ f: n * k, q, dur: 0.012 + d * 0.25, vol: v }); A.tone({ type: 'triangle', f: b * k, to: b * 0.5, dur: d, vol: v * 1.1 }); },
+    up(r) { A.noise({ f: [5200, 3900, 2700, 1700, 4400][r], q: 3, dur: 0.01, vol: 0.09 }); } },
+  { name: 'Typewriter',
+    down(r, c) { const k = 1 + (c - 4.5) * 0.015, f = [2300, 1850, 1450, 700, 1700][r] * k; A.noise({ f: [3800, 3100, 2400, 1000, 3000][r], q: 1.2, dur: 0.018, vol: 0.3 }); A.tone({ f, dur: 0.045, vol: 0.05 }); A.tone({ type: 'triangle', f: [210, 180, 150, 95, 160][r], to: 70, dur: 0.05, vol: 0.3, at: 0.006 }); },
+    up(r) { A.noise({ f: 2200, q: 2, dur: 0.012, vol: 0.08 }); },
+    clear() { for (let i = 0; i < 9; i++) A.noise({ f: 2600, q: 4, dur: 0.01, vol: 0.13, at: i * 0.024 }); A.tone({ f: 2093, dur: 0.9, vol: 0.13, at: 0.25 }); A.tone({ f: 5274, dur: 0.35, vol: 0.035, at: 0.25 }); } },
+  { name: 'Bubbles',
+    down(r, c) { const f = [760, 520, 350, 190, 440][r] * (1 + c * 0.025); A.tone({ f, to: f * 2.3, glide: 0.05, dur: 0.075, att: 0.004, vol: 0.24 }); A.noise({ f: f * 4, q: 1.5, dur: 0.012, vol: 0.1 }); },
+    up() {} },
+  { name: 'Musical',
+    down(r, c) { c = Math.floor(c); const n = PENTA[c % 5] * (c > 4 ? 2 : 1); if (r === 0) { A.tone({ f: n, dur: 0.6, vol: 0.13 }); A.tone({ f: n * 2.76, dur: 0.18, vol: 0.035 }); } else if (r === 1) PACKS[1].note(n / 2, 0, 0.2); else if (r === 2) { A.tone({ type: 'triangle', f: n / 4, dur: 0.3, vol: 0.3 }); A.tone({ f: n, dur: 0.05, vol: 0.07 }); } else if (r === 3) { A.tone({ f: 130.8, to: 98, dur: 0.45, vol: 0.42 }); } else { A.tone({ f: 880, to: 587, dur: 0.14, vol: 0.12 }); } },
+    up() {} }
+];
+const keys = {
+  list: [], text: '', fall: [], voice: 0, cols: 0, art: null, held: new Map(), at: 0,
+  init() {
+    try { this.voice = clamp(localStorage.getItem('fs-keyvoice') | 0, 0, KEY_VOICES.length - 1); this.cols = clamp(localStorage.getItem('fs-keycols') | 0, 0, KEY_COLS.length - 1); } catch (e) {}
+    this.letGo(); this.art = null; this.list = []; const M = Math.min(W, H), side = W > H * 1.05, m = this.m = clamp(M * 0.035, 7, 30), pad = this.pad = clamp(M * 0.03, 7, 24), iw = W - 2 * m - 2 * pad, gap = this.gap = clamp(iw * 0.01, 3, 10), u = (iw - 9 * gap) / 10;
+    const room = H - 3 * m - 2 * pad, sh0 = Math.max(H * (side ? 0.24 : 0.2), 46), kh = Math.min(u * (side ? 1.15 : 1.5), (room - sh0) / 4 - gap), dh = this.dh = 4 * (kh + gap) - gap + 2 * pad, sh = this.sh = Math.min(H - 3 * m - dh, H * 0.34), top = this.top = -OY + (H - dh - sh - m) / 2, X = -OX + m; this.kh = kh;
+    this.sx = X; this.sw = W - 2 * m; this.dy = top + sh + m; const Y = this.dy + pad, x0 = X + pad, put = (t, r, c, i, x, w) => this.list.push({ t, r, c, i, x, y: Y + i * (kh + gap), w, h: kh, d: 0, on: 0, lit: 0 });
+    [...'QWERTYUIOP'].forEach((t, i) => put(t, 0, i, 0, x0 + i * (u + gap), u)); [...'ASDFGHJKL'].forEach((t, i) => put(t, 1, i + 0.5, 1, x0 + (i + 0.5) * (u + gap), u)); [...'ZXCVBNM'].forEach((t, i) => put(t, 2, i + 1.5, 2, x0 + (i + 1.5) * (u + gap), u));
+    const sp = 1.5 * u + 0.5 * gap; put('Clear', 4, 0, 2, x0, sp); put('back', 4, 9, 2, x0 + iw - sp, sp);
+    const q = u * 1.25, w = iw * 0.86, sx = x0 + iw * 0.07; put('!', 3, 1, 3, sx, q); put(' ', 3, 4.5, 3, sx + q + gap, w - 2 * q - 2 * gap); put('?', 3, 8, 3, sx + w - q, q);
+    // the screen: as big as will give two lines or more, and at least ten letters across
+    const inw = this.sw - sh * 0.24 - m; this.fs = Math.min((sh - sh * 0.24) / (side ? 2.5 : 3), inw / 10 / 0.61, 78); this.font = `800 ${this.fs}px ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace`;
+  },
+  nextVoice() { this.voice = (this.voice + 1) % KEY_VOICES.length; try { localStorage.setItem('fs-keyvoice', this.voice); } catch (e) {} const v = KEY_VOICES[this.voice]; [0, 1, 2].forEach(r => setTimeout(() => v.down(r, 4), r * 130)); buzz(10); },
+  nextCols() { this.cols = (this.cols + 1) % KEY_COLS.length; try { localStorage.setItem('fs-keycols', this.cols); } catch (e) {} this.art = null; A.tone({ f: 500, to: 900, dur: 0.12, vol: 0.1 }); buzz(8); },
+  hue(k) { return KEY_COLS[this.cols][k.r]; },
+  // ---- touch. Every finger can hold its own key, and the nearest key counts, so small misses still type
+  find(P) { let b = null, bd = this.gap * 0.5 + 9; this.list.forEach(k => { const d = Math.hypot(Math.max(k.x - P.x, 0, P.x - k.x - k.w), Math.max(k.y - P.y, 0, P.y - k.y - k.h)); if (d < bd) { bd = d; b = k; } }); return b; },
+  down(P) {
+    const k = this.find(P); if (!k) return; const h = { k, rep: 0 }; this.held.set(P.id, h); k.on++; k.lit = 1; buzz(k.r === 3 ? 16 : 10); this.press(k);
+    if (k.t === 'back') { const go = () => { if (this.held.get(P.id) !== h || cur !== board || !this.text) return; this.press(k); k.lit = 1; h.rep = setTimeout(go, 95); }; h.rep = setTimeout(go, 480); }
+  },
+  up(P) { const h = this.held.get(P.id); if (!h) return; clearTimeout(h.rep); this.held.delete(P.id); h.k.on = Math.max(0, h.k.on - 1); KEY_VOICES[this.voice].up(h.k.r); },
+  letGo() { this.held.forEach(h => { clearTimeout(h.rep); }); this.held.clear(); this.list.forEach(k => { k.on = 0; }); },
+  press(k) {
+    const v = KEY_VOICES[this.voice];
+    if (k.t === 'Clear') { if (this.text) this.drop(); if (v.clear) v.clear(); else { v.down(4, 0); A.noise({ f: 900, to: 3200, q: 1, dur: 0.16, vol: 0.06, at: 0.03 }); } this.text = ''; return; }
+    v.down(k.r, k.c);
+    if (k.t === 'back') { this.text = this.text.slice(0, -1); return; }
+    this.text = (this.text + k.t).slice(-400); this.at = performance.now();
+  },
+  // whole words stay together where they fit; the newest lines are the ones you see
+  lines() {
+    const n = this.across, out = ['']; this.text.split(/( )/).forEach(w => { if (!w) return; let l = out[out.length - 1]; if (w !== ' ' && l.length + w.length > n && l) { out.push(''); l = ''; } while (l.length + w.length > n) { const k = n - l.length; out[out.length - 1] = l + w.slice(0, k); w = w.slice(k); out.push(''); l = ''; } out[out.length - 1] = l + w; });
+    return out.slice(-this.rows);
+  },
+  spot() { const b = this.sh * 0.1 + 4; return { x: this.sx + b + this.m * 0.8, y: this.top + this.sh / 2 }; },
+  drop() { const L = this.lines(), q = this.spot(), lh = this.fs * 1.2, y0 = q.y - (L.length - 1) * lh / 2; L.forEach((l, j) => [...l].forEach((t, i) => { if (t !== ' ' && this.fall.length < (calm ? 20 : 80)) this.fall.push({ t, x: q.x + (i + 0.5) * this.cw, y: y0 + j * lh, vx: rand(-1, 1), vy: rand(-3, -0.5), a: 0, va: rand(-0.08, 0.08) }); })); },
+  // ---- looks
+  key(k, d) {
+    const h = this.hue(k), e = this.kh * 0.1, y = k.y + d * e * 0.85, H2 = k.h - e, r = Math.min(k.w, H2) * 0.2;
+    g.fillStyle = 'rgba(0,0,0,.28)'; rr(k.x - 1, k.y + e * 1.5, k.w + 2, H2, r); g.fill(); g.fillStyle = `hsl(${h},66%,35%)`; rr(k.x, k.y + e, k.w, H2, r); g.fill();
+    const q = g.createLinearGradient(0, y, 0, y + H2), b = k.lit * 10; q.addColorStop(0, `hsl(${h},95%,${73 + b}%)`); q.addColorStop(0.45, `hsl(${h},88%,${61 + b}%)`); q.addColorStop(1, `hsl(${h},80%,${53 + b}%)`); g.fillStyle = q; rr(k.x, y, k.w, H2, r); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = Math.max(1, e * 0.22); rr(k.x + e * 0.2, y + e * 0.2, k.w - e * 0.4, H2 - e * 0.4, r * 0.9); g.stroke();
+    if (k.lit > 0.05) { g.strokeStyle = `hsla(${h},100%,80%,${k.lit * 0.8})`; g.lineWidth = e * 0.5; rr(k.x - e * 0.1, y - e * 0.1, k.w + e * 0.2, H2 + e * 0.2, r); g.stroke(); }
+    const cx = k.x + k.w / 2, cy = y + H2 / 2, f = Math.min(k.w * (k.t === 'Clear' ? 0.25 : 0.52), H2 * 0.5); if (k.t === ' ') return;
+    if (k.t === 'back') { const a = Math.min(k.w * 0.22, H2 * 0.24); [['rgba(0,0,0,.35)', f * 0.05], ['#fff', 0]].forEach(([c, o]) => { g.strokeStyle = c; g.lineWidth = a * 0.24; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx - a * 1.4, cy + o); g.lineTo(cx - a * 0.6, cy - a * 0.8 + o); g.lineTo(cx + a * 1.3, cy - a * 0.8 + o); g.lineTo(cx + a * 1.3, cy + a * 0.8 + o); g.lineTo(cx - a * 0.6, cy + a * 0.8 + o); g.closePath(); g.moveTo(cx, cy - a * 0.32 + o); g.lineTo(cx + a * 0.64, cy + a * 0.32 + o); g.moveTo(cx + a * 0.64, cy - a * 0.32 + o); g.lineTo(cx, cy + a * 0.32 + o); g.stroke(); }); return; }
+    g.font = `900 ${f}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillText(k.t, cx, cy + f * 0.11); g.fillStyle = '#fff'; g.fillText(k.t, cx, cy + f * 0.05);
+  },
+  slab(x, y, w, h, r, a, b, e) { const d = Math.max(4, this.m * 0.3); g.fillStyle = 'rgba(0,0,0,.35)'; rr(x + 2, y + d * 1.9, w - 4, h, r); g.fill(); g.fillStyle = e; rr(x, y + d, w, h, r); g.fill(); const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; rr(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.5; rr(x + 1, y + 1, w - 2, h - 2, r); g.stroke(); },
+  glass() { const b = this.sh * 0.07 + 3; return [this.sx + b, this.top + b, this.sw - 2 * b, this.sh - 2 * b, Math.min(18, this.sh * 0.12)]; },
+  // the still parts are painted once: everything without its keys, and everything with them
+  paint() {
+    const was = g, mk = on => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); radialBg('#2c2340', '#120d1a', C);
+      const R1 = Math.min(28, this.sh * 0.18); this.slab(this.sx, this.top, this.sw, this.sh, R1, '#8f7bff', '#5b45c9', '#37288a'); this.slab(this.sx, this.dy, this.sw, this.dh, Math.min(28, this.dh * 0.08), '#4b3a86', '#2c2158', '#1b1340');
+      const [x, y, w, h, r] = this.glass(), q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#061d2c'); q.addColorStop(1, '#0c3650'); g.fillStyle = q; rr(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; rr(x, y, w, h, r); g.stroke();
+      if (on) this.list.forEach(k => this.key(k, 0)); return c; };
+    try { this.bare = mk(false); this.art = mk(true); } finally { g = was; }
+  },
+  draw() {
+    if (!this.art) this.paint(); const now = performance.now(), put = (c, x, y, w, h) => { const X = Math.floor((x + OX) * dpr), Y = Math.floor((y + OY) * dpr), w2 = Math.ceil(w * dpr), h2 = Math.ceil(h * dpr); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, X, Y, w2, h2, X, Y, w2, h2); g.restore(); };
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.art, 0, 0); g.restore(); const e = this.kh * 0.1;
+    this.list.forEach(k => { k.d += ((k.on ? 1 : 0) - k.d) * (k.on ? 0.6 : 0.3); k.lit = Math.max(k.on ? 0.55 : 0, k.lit - 0.05); if (k.d < 0.02 && k.lit < 0.02) { k.d = 0; return; } const p = this.gap * 0.45; put(this.bare, k.x - p, k.y - p, k.w + p * 2, k.h + p + e * 0.5); this.key(k, k.d); });
+    // what you typed
+    g.font = this.font; g.textBaseline = 'middle'; g.textAlign = 'left'; this.cw = g.measureText('M').width; const [x, y, w, h, r] = this.glass(), q = this.spot(), lh = this.fs * 1.2; this.across = Math.max(6, Math.floor((x + w - q.x - this.cw * 0.5) / this.cw)); this.rows = Math.max(1, Math.floor(h / lh));
+    const L = this.lines(), y0 = q.y - (L.length - 1) * lh / 2, big = Math.max(0, 1 - (now - this.at) / 160); g.save(); rr(x, y, w, h, r); g.clip();
+    const glow = (t, a, b) => { g.lineJoin = 'round'; g.strokeStyle = 'rgba(63,231,255,.045)'; for (let k = 6; k > 0; k--) { g.lineWidth = this.fs * 0.07 * k; g.strokeText(t, a, b); } g.fillStyle = '#9dfbff'; g.fillText(t, a, b); };
+    L.forEach((l, j) => { const last = j === L.length - 1 && big > 0 && l.length; glow(last ? l.slice(0, -1) : l, q.x, y0 + j * lh); if (last) { const a = q.x + (l.length - 0.5) * this.cw; g.save(); g.translate(a, y0 + j * lh); g.scale(1 + big * 0.5, 1 + big * 0.5); g.textAlign = 'center'; glow(l.slice(-1), 0, 0); g.restore(); } });
+    if ((now - this.at) % 1100 < 620) { g.fillStyle = '#9dfbff'; const c = L[L.length - 1].length * this.cw + this.fs * 0.06; g.fillRect(q.x + c, y0 + (L.length - 1) * lh - this.fs * 0.46, Math.max(3, this.fs * 0.1), this.fs * 0.9); }
+    for (let i = this.fall.length - 1; i >= 0; i--) { const f = this.fall[i]; f.vy += 0.55; f.x += f.vx; f.y += f.vy; f.a += f.va; if (f.y > y + h + this.fs) { this.fall.splice(i, 1); continue; } g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.textAlign = 'center'; glow(f.t, 0, 0); g.restore(); }
+    const s = g.createLinearGradient(x, y, x + h * 0.55, y + h * 0.85); s.addColorStop(0, 'rgba(255,255,255,.13)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(x, y, w, h); g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   }
 };
 
@@ -4344,8 +4445,122 @@ const marble = {
 };
 
 /* ================= WIRING ================= */
+/* ================= DARTS ================= */
+const DART_NUMS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], DART_HUES = [195, 48, 320], DART_FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif';
+const darts = {
+  id: 'darts', name: 'Darts', col: '#fbbf24', hint: 'Flick a dart at the board.', maths: true, stuck: [], air: [], out: [], bits: [], hold: null, flash: null, art: null, jolt: 0, wow: 0,
+  buttons() { return [{ label: 'Take the darts out', fn: () => this.clear() }, { label: 'Maths: ' + (this.maths ? 'on' : 'off'), fn: () => { this.maths = !this.maths; try { localStorage.setItem('fs-dartmaths', this.maths ? '1' : '0'); } catch (e) {} this.init(); buzz(8); } }]; },
+  init() {
+    try { this.maths = localStorage.getItem('fs-dartmaths') !== '0'; } catch (e) {}
+    this.art = null; this.hold = null; this.air = []; this.out = []; this.bits = []; const side = this.side = W > H * 1.05, m = clamp(Math.min(W, H) * 0.02, 6, 16);
+    const ph = this.maths ? clamp(H * (side ? 0.115 : 0.14), 40, side ? 90 : 150) : 0, low = H * (side ? 0.17 : 0.2), room = H - ph - low - m * (ph ? 3 : 2), r = this.r = Math.min(room / 2, W * 0.44); this.ph = ph; this.py = -OY + m; this.pw = Math.min(W - 2 * m, side ? 820 : 760); this.m = m;
+    this.x = C; this.y = -OY + m * (ph ? 2 : 1) + ph + r + Math.max(0, room / 2 - r) * 0.7; this.low = this.y + r + m * 1.4; this.sc = Math.min((-OY + H - this.low - m * 0.6) / 118, 1.9, W / 330);
+  },
+  leave() { this.hold = null; },
+  // ---- what a spot on the board is worth. Spots are kept in board sizes, so turning the screen moves nothing
+  score(x, y) {
+    const d = Math.hypot(x, y), n = DART_NUMS[((Math.round(Math.atan2(x, -y) / (TAU / 20)) % 20) + 20) % 20]; if (d > 0.84) return null;
+    if (d <= 0.05) return { lab: 'Bullseye!', eq: '', pts: 50, k: 0, n: 0, ring: [0, 0.05] }; if (d <= 0.1) return { lab: 'Outer bull', eq: '', pts: 25, k: 0, n: 0, ring: [0.05, 0.1] };
+    if (d >= 0.78) return { lab: 'Double ' + n, eq: '2 × ' + n + ' = ', pts: n * 2, k: 2, n, ring: [0.78, 0.84] }; if (d >= 0.46 && d <= 0.52) return { lab: 'Treble ' + n, eq: '3 × ' + n + ' = ', pts: n * 3, k: 3, n, ring: [0.46, 0.52] };
+    return { lab: 'Single ' + n, eq: '', pts: n, k: 1, n, ring: d < 0.46 ? [0.1, 0.46] : [0.52, 0.78] };
+  },
+  // ---- throwing. The way you flick is the way it goes, and a faster flick lands higher
+  home() { return { x: this.x, y: this.low }; },
+  clear() { if (!this.stuck.length) return; this.stuck.forEach(d => this.out.push({ x: this.x + d.x * this.r, y: this.y + d.y * this.r, a: d.a, hue: d.hue, s: this.r / 235, vx: rand(-2, 2), vy: rand(-4, -1), va: rand(-5, 5), l: 1 })); A.tone({ f: 300, to: 520, dur: 0.07, vol: 0.14 }); A.noise({ f: 1500, q: 1.5, dur: 0.03, vol: 0.14 }); this.stuck = []; this.flash = null; this.missed = false; this.wow = 0; buzz(10); },
+  down(P) {
+    if (this.hold || this.stuck.length + this.air.length >= 3 && this.air.length) return; if (this.stuck.length >= 3) this.clear();
+    const h = this.home(); this.hold = { id: P.id, x0: P.x, y0: P.y, t0: now2(), x: h.x, y: h.y, px: P.x, py: P.y, trail: [[P.x, P.y, now2()]] }; A.tone({ f: 420, to: 560, dur: 0.05, vol: 0.06 }); buzz(6);
+  },
+  move(P) { const q = this.hold; if (!q || q.id !== P.id) return; q.px = P.x; q.py = P.y; const t = now2(); q.trail.push([P.x, P.y, t]); while (q.trail.length > 2 && t - q.trail[0][2] > 90) q.trail.shift(); },
+  up(P) {
+    const q = this.hold; if (!q || q.id !== P.id) return; this.hold = null; const t = now2(), a = q.trail[0], dt = Math.max(12, t - a[2]), T = Math.max(40, t - q.t0);
+    // the last moment of the flick counts, but a flick that slows down at the end still goes
+    let vx = (P.x - a[0]) / dt, vy = (P.y - a[1]) / dt; const wx = (P.x - q.x0) / T, wy = (P.y - q.y0) / T; if (-wy > -vy) { vx = wx; vy = wy; }
+    if (-vy < H * 0.0004 || q.y0 - P.y < 14) { if (Math.hypot(P.x - q.x0, P.y - q.y0) > 8) flashMsg('Flick it upwards, towards the board.'); this.back = { x: q.x, y: q.y, t }; return; }
+    this.throwIt(q.x, q.y, vx, vy);
+  },
+  aim(x, y, vx, vy) {
+    const fast = Math.log2(Math.max(0.01, -vy) / (H * 0.0021)), ty = clamp(-fast / 1.7, -1.3, 1.3) * 0.86, sl = clamp(vx / Math.max(0.05, -vy), -1.2, 1.2) * 0.8, tx = ((x - this.x) * 0.5 + sl * (y - this.y)) / this.r;
+    return { x: clamp(tx, -1.5, 1.5) + rand(-0.025, 0.025), y: ty + rand(-0.025, 0.025) };
+  },
+  throwIt(x, y, vx, vy) {
+    const q = this.aim(x, y, vx, vy), i = this.stuck.length + this.air.length; this.back = null; this.missed = false;
+    this.air.push({ x0: x, y0: y, to: q, t: now2(), len: calm ? 480 : clamp(430 - Math.log2(-vy / (H * 0.0021)) * 90, 260, 560), hue: DART_HUES[i], a: clamp(q.x - (x - this.x) / this.r, -1, 1) * 16 });
+    A.noise({ f: 700, to: 1900, q: 1.2, dur: 0.16, att: 0.05, vol: 0.07 }); buzz(8);
+  },
+  land(f) {
+    const q = f.to, s = this.score(q.x, q.y), X = this.x + q.x * this.r, Y = this.y + q.y * this.r;
+    if (!s) { this.missed = true; A.tone({ type: 'triangle', f: 240, to: 120, dur: 0.09, vol: 0.3 }); A.tone({ f: 1900, dur: 0.05, vol: 0.05, at: 0.02 }); A.tone({ f: 1500, dur: 0.05, vol: 0.04, at: 0.3 }); this.out.push({ x: X, y: Y, a: f.a, hue: f.hue, s: this.r / 235, vx: q.x * 2.5, vy: -3, va: rand(-7, 7), l: 1 }); if (!this.maths) flashMsg('Just missed! Have that one again.'); buzz(14); return; }
+    this.missed = false; this.stuck.push({ ...q, ...s, a: f.a + rand(-9, 9), hue: f.hue, w: 1, t: now2() }); this.flash = { ...s, t: now2() }; this.jolt = 1;
+    // a soft deep thunk, then one ping for a double's first and second, three for a treble, so you can hear it too
+    A.tone({ f: 165, to: 62, glide: 0.05, dur: 0.13, vol: 0.6 }); A.noise({ ft: 'lowpass', f: 1400, dur: 0.035, vol: 0.4 }); A.tone({ type: 'triangle', f: 340, to: 210, dur: 0.05, vol: 0.18 }); A.tone({ f: 92, dur: 0.22, vol: 0.12, vib: [24, 14], at: 0.02 }); buzz(s.k === 1 ? 20 : 32);
+    if (s.k > 1) for (let i = 0; i < s.k; i++) A.tone({ f: 784 * [1, 1.26, 1.5][i], dur: 0.28, vol: 0.12, at: 0.12 + i * 0.1 }); if (!s.k) (s.pts === 50 ? [523, 659, 784, 1047] : [523, 784]).forEach((n, i) => { A.tone({ f: n, dur: 0.5, vol: 0.13, at: 0.1 + i * 0.08 }); A.tone({ f: n * 2, dur: 0.2, vol: 0.03, at: 0.1 + i * 0.08 }); });
+    const sum = this.stuck.reduce((a, d) => a + d.pts, 0); if (sum === 180) { this.wow = now2(); [523, 659, 784, 1047, 1319, 1568].forEach((n, i) => A.tone({ f: n, dur: 0.5, vol: 0.12, at: 0.45 + i * 0.09 })); }
+    const n = (calm ? 0.4 : 1) * (sum === 180 ? 90 : s.pts === 50 ? 60 : s.k === 1 ? 6 : 26); for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = rand(1, s.k === 1 ? 2.5 : 6.5) * this.r / 250; this.bits.push({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, l: rand(0.7, 1), s: rand(1.6, 4.6) * this.r / 250, h: s.k === 1 ? f.hue : rand(0, 360) }); }
+  },
+  // ---- looks
+  wedge(a, r0, r1) { const b = TAU / 40, c = -TAU / 4 + a * TAU / 20; g.beginPath(); g.arc(this.x, this.y, r1 * this.r, c - b, c + b); g.arc(this.x, this.y, r0 * this.r, c + b, c - b, true); g.closePath(); },
+  paint() {
+    const c = document.createElement('canvas'), was = g, r = this.r, x = this.x, y = this.y, disc = (k, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r * k, 0, TAU); g.fill(); }; c.width = cv.width; c.height = cv.height;
+    try {
+      g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); radialBg('#3b2a4a', '#140d1c', y); const q = g.createRadialGradient(x, y, r * 0.9, x, y, r * 1.35); q.addColorStop(0, 'rgba(0,0,0,.5)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-OX, -OY, W, H);
+      const e = g.createRadialGradient(x, y, r * 0.84, x, y, r); e.addColorStop(0, '#0f0e11'); e.addColorStop(0.8, '#211f25'); e.addColorStop(0.95, '#4b4752'); e.addColorStop(1, '#1b191e'); disc(1, e);
+      for (let i = 0; i < 20; i++) { const o = i % 2; this.wedge(i, 0.1, 0.84); g.fillStyle = o ? '#f1e3c0' : '#1e1c20'; g.fill(); [[0.46, 0.52], [0.78, 0.84]].forEach(([a, b]) => { this.wedge(i, a, b); g.fillStyle = o ? '#128a4a' : '#d8232f'; g.fill(); }); }
+      disc(0.1, '#128a4a'); disc(0.05, '#d8232f'); g.strokeStyle = '#c9ccd6'; g.lineWidth = Math.max(0.8, r * 0.0065); [0.05, 0.1, 0.46, 0.52, 0.78, 0.84].forEach(k => { g.beginPath(); g.arc(x, y, r * k, 0, TAU); g.stroke(); });
+      for (let i = 0; i < 20; i++) { const a = (i + 0.5) * TAU / 20; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.1, y + Math.sin(a) * r * 0.1); g.lineTo(x + Math.cos(a) * r * 0.84, y + Math.sin(a) * r * 0.84); g.stroke(); }
+      const s = g.createRadialGradient(x - r * 0.35, y - r * 0.45, 0, x, y, r); s.addColorStop(0, 'rgba(255,255,255,.1)'); s.addColorStop(0.6, 'rgba(255,255,255,0)'); s.addColorStop(1, 'rgba(0,0,0,.18)'); disc(0.84, s);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${r * 0.1}px ${DART_FONT}`; DART_NUMS.forEach((n, i) => { const a = -TAU / 4 + i * TAU / 20; g.fillText(n, x + Math.cos(a) * r * 0.915, y + Math.sin(a) * r * 0.915 + r * 0.006); });
+      if (this.ph) { const w = this.pw, X = x - w / 2, b = Math.max(3, this.ph * 0.06); g.fillStyle = '#a9773f'; rr(X, this.py, w, this.ph, this.ph * 0.2); g.fill(); g.fillStyle = '#16241f'; rr(X + b, this.py + b, w - 2 * b, this.ph - 2 * b, this.ph * 0.15); g.fill(); }
+    } finally { g = was; }
+    this.art = c;
+  },
+  // a dart with its point at x, y. s: size. stuck: the point is in the board
+  dart(x, y, a, s, hue, stuck) {
+    if (stuck) { g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(x + 15 * s, y + 24 * s, 22 * s, 7 * s, 0.9, 0, TAU); g.fill(); }
+    g.save(); g.translate(x, y); g.rotate(a * Math.PI / 180); g.scale(s, s); g.fillStyle = '#dfe3ee'; if (!stuck) { g.beginPath(); g.moveTo(0, 0); g.lineTo(-2.2, 20); g.lineTo(2.2, 20); g.closePath(); g.fill(); } else g.fillRect(-1.8, 0, 3.6, 20);
+    const q = g.createLinearGradient(-6.5, 0, 6.5, 0); q.addColorStop(0, '#767d90'); q.addColorStop(0.4, '#f4f6fb'); q.addColorStop(1, '#666c7e'); g.fillStyle = q; rr(-6.5, 18, 13, 38, 5); g.fill(); g.strokeStyle = 'rgba(0,0,0,.38)'; g.lineWidth = 2; g.beginPath(); [27, 33, 39, 45].forEach(k => { g.moveTo(-6.5, k); g.lineTo(6.5, k); }); g.stroke();
+    g.fillStyle = `hsl(${hue},70%,40%)`; rr(-3, 55, 6, 26, 2); g.fill(); g.fillStyle = `hsl(${hue},92%,62%)`; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, 74); g.bezierCurveTo(-20, 82, -22, 100, -19, 116); g.lineTo(0, 106); g.lineTo(19, 116); g.bezierCurveTo(22, 100, 20, 82, 0, 74); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.32)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 77); g.lineTo(0, 105); g.stroke(); g.restore();
+  },
+  // coloured words on one line, shrunk if they would not fit
+  say(parts, x, y, size, max, align) {
+    g.font = `900 ${size}px ${DART_FONT}`; g.textBaseline = 'middle'; g.textAlign = 'left'; let w = parts.reduce((a, p) => a + g.measureText(p[0]).width, 0); if (w > max) { size *= max / w; w = max; g.font = `900 ${size}px ${DART_FONT}`; }
+    let X = align === 'left' ? x : align === 'right' ? x - w : x - w / 2; parts.forEach(([t, c]) => { g.fillStyle = c; g.fillText(t, X, y + size * 0.04); X += g.measureText(t).width; });
+  },
+  words() {
+    const L = this.stuck, d = L[L.length - 1], tint = h => `hsl(${h},100%,72%)`, one = this.missed ? [['Just missed! Have that one again.', '#fff']] : d ? [[d.lab + '   ', tint(d.hue)], [d.eq + d.pts, '#fff']] : [['Flick a dart!', '#fff']];
+    const sum = []; if (L.length > 1) { L.forEach((q, i) => { if (i) sum.push([' + ', '#fff']); sum.push([String(q.pts), tint(q.hue)]); }); const t = L.reduce((a, q) => a + q.pts, 0); sum.push([' = ' + t + (t === 180 ? '!' : ''), '#fff']); } return { one, sum };
+  },
+  board() {
+    if (!this.ph) return; const { one, sum } = this.words(), w = this.pw, x = this.x, y = this.py, h = this.ph;
+    if (!sum.length) this.say(one, x, y + h / 2, h * (this.side ? 0.42 : 0.3), w * 0.88);
+    else if (this.side) { this.say(one, x - w / 2 + h * 0.34, y + h / 2, h * 0.38, w * 0.47, 'left'); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + w * 0.035, y + h * 0.22, 2, h * 0.56); this.say(sum, x + w / 2 - h * 0.34, y + h / 2, h * 0.4, w * 0.4, 'right'); }
+    else { this.say(one, x, y + h * 0.31, h * 0.28, w * 0.9); this.say(sum, x, y + h * 0.69, h * 0.28, w * 0.9); }
+  },
+  draw() {
+    if (!this.art) this.paint(); const now = now2(), r = this.r; this.jolt *= 0.8; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.art, 0, 0); g.restore();
+    const f = this.flash; if (f) { const k = 1 - (now - f.t) / (f.k === 1 ? 700 : 1600); if (k <= 0) this.flash = null; else { if (f.n) this.wedge(DART_NUMS.indexOf(f.n), f.ring[0], f.ring[1]); else { g.beginPath(); g.arc(this.x, this.y, r * f.ring[1], 0, TAU); } g.fillStyle = `rgba(255,236,140,${k * (f.k === 1 ? 0.4 : 0.55 + Math.sin(now / 60) * 0.25)})`; g.fill(); } }
+    this.stuck.forEach(d => { d.w *= 0.9; this.dart(this.x + d.x * r, this.y + d.y * r, d.a + Math.sin(now / 17) * d.w * 7, r / 235, d.hue, true); });
+    for (let i = this.air.length - 1; i >= 0; i--) { const a = this.air[i], k = clamp((now - a.t) / a.len, 0, 1), e = 1 - (1 - k) * (1 - k), X = this.x + a.to.x * r, Y = this.y + a.to.y * r; if (k >= 1) { this.air.splice(i, 1); this.land(a); updateAct(); continue; } const big = this.sc * 1.5, s = big + (r / 235 - big) * e; this.dart(a.x0 + (X - a.x0) * e, a.y0 + (Y - a.y0) * e - Math.sin(k * Math.PI) * r * 0.1, a.a * e, s, a.hue, false); }
+    for (let i = this.out.length - 1; i >= 0; i--) { const o = this.out[i]; o.vy += 0.6; o.x += o.vx; o.y += o.vy; o.a += o.va; if (o.y > -OY + H + 120 * o.s) { this.out.splice(i, 1); continue; } this.dart(o.x, o.y, o.a, o.s, o.hue, false); }
+    // the next dart, and the ones after it
+    const n = this.stuck.length + this.air.length, h = this.home(), left = n >= 3 ? 3 : 3 - n, first = n >= 3 ? 0 : n, wide = Math.min(95, W * 0.11);
+    for (let i = left - 1; i > 0; i--) { g.globalAlpha = 0.6; this.dart(h.x + wide * i, h.y + 118 * this.sc * 0.2, 0, this.sc * 0.8, DART_HUES[first + i], false); g.globalAlpha = 1; }
+    if (!(n >= 3 && this.air.length)) {
+      const q = this.hold, hue = DART_HUES[first]; if (q) { const tx = h.x + clamp(q.px - q.x0, -W * 0.4, W * 0.4), ty = clamp(h.y + q.py - q.y0, this.y + r * 0.55, h.y + 30); q.x += (tx - q.x) * 0.5; q.y += (ty - q.y) * 0.5; this.dart(q.x, q.y, 0, this.sc * 1.12, hue, false); }
+      else { let x = h.x, y = h.y + (calm ? 0 : Math.sin(now / 500) * 3); const b = this.back; if (b) { const k = clamp((now - b.t) / 220, 0, 1); x = b.x + (x - b.x) * k; y = b.y + (y - b.y) * k; if (k >= 1) this.back = null; } this.dart(x, y, 0, this.sc, hue, false); if (!this.stuck.length && !this.air.length) { const X = h.x - wide, l = 118 * this.sc, o = calm ? 0 : Math.sin(now / 350) * 4; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(X, h.y + l * 0.85 + o); g.lineTo(X, h.y + l * 0.2 + o); g.moveTo(X - 13, h.y + l * 0.2 + 14 + o); g.lineTo(X, h.y + l * 0.2 + o); g.lineTo(X + 13, h.y + l * 0.2 + 14 + o); g.stroke(); } }
+    }
+    for (let i = this.bits.length - 1; i >= 0; i--) { const p = this.bits[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy = p.vy * 0.96 + 0.08; p.l -= 0.018; if (p.l <= 0) { this.bits.splice(i, 1); continue; } oval(g, p.x, p.y, p.s, p.s, `hsla(${p.h},100%,72%,${Math.min(1, p.l * 1.6)})`); }
+    this.board(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+  }
+};
+
 /* ================= HOME (one big rubber popper. Each big bubble is a window into a fidget; the little ones are just for popping) ================= */
 const SCENES = {
+  darts(c, t) {
+    c.fillStyle = '#4a2f5e'; c.fillRect(-1, -1, 2, 2); oval(c, 0, 0, 0.84, 0.84, '#17151a'); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, w = TAU / 24; [[0.74, i % 2 ? '#128a4a' : '#d8232f'], [0.64, i % 2 ? '#f1e3c0' : '#232026'], [0.42, i % 2 ? '#128a4a' : '#d8232f'], [0.34, i % 2 ? '#f1e3c0' : '#232026']].forEach(([r, f]) => { c.fillStyle = f; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, a - w, a + w); c.closePath(); c.fill(); }); } oval(c, 0, 0, 0.15, 0.15, '#128a4a'); oval(c, 0, 0, 0.075, 0.075, '#d8232f');
+    const k = (t * 0.32) % 1, n = Math.floor(t * 0.32), to = [[0.02, 0], [-0.36, -0.12], [0.3, -0.24]][n % 3], f = clamp(k / 0.16, 0, 1), e = 1 - (1 - f) * (1 - f), z = 2.1 - e * 1.1, h = [48, 195, 320][n % 3]; c.save(); c.globalAlpha = k > 0.9 ? (1 - k) * 10 : 1; c.translate(to[0] * e + 0.1 * (1 - e), to[1] + (1 - e) * 1.3); c.rotate(-0.32 + Math.sin(t * 40) * 0.14 * Math.max(0, 1 - Math.abs(k - 0.2) * 14)); c.scale(z, z);
+    c.fillStyle = '#e6e9f2'; c.fillRect(-0.014, 0, 0.028, 0.14); c.fillStyle = '#aab0c0'; c.fillRect(-0.045, 0.12, 0.09, 0.22); c.fillStyle = `hsl(${h},95%,62%)`; c.beginPath(); c.moveTo(0, 0.34); c.quadraticCurveTo(-0.17, 0.42, -0.14, 0.62); c.lineTo(0, 0.55); c.lineTo(0.14, 0.62); c.quadraticCurveTo(0.17, 0.42, 0, 0.34); c.fill(); c.restore();
+  },
   switches(c, t) {
     c.fillStyle = '#3b2f78'; c.fillRect(-1, -1, 2, 2); const on = Math.sin(t * 1.3) > 0, k = clamp(Math.sin(t * 1.3) * 5, -1, 1), rnd = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fill(); };
     c.fillStyle = '#241a52'; rnd(-0.62, -0.58, 0.86, 0.44, 0.22); c.fillStyle = on ? '#34d399' : '#6b5fa8'; rnd(-0.58, -0.54, 0.78, 0.36, 0.18); c.save(); c.translate(-0.19 + k * 0.21, -0.36); popBall(c, 0.2, 40, 20); c.restore();
@@ -4396,7 +4611,7 @@ const SCENES = {
     c.fillStyle = '#17685a'; c.fillRect(-1, -1, 2, 2); c.lineCap = 'round'; const R3 = [[-0.9, -0.52, 0.42, -0.3], [0.9, 0.06, -0.42, 0.28], [-0.9, 0.62, 0.9, 0.82]]; R3.forEach((r, i) => { c.strokeStyle = '#0c3f37'; c.lineWidth = 0.13; c.beginPath(); c.moveTo(r[0], r[1] + 0.03); c.lineTo(r[2], r[3] + 0.03); c.stroke(); c.strokeStyle = ['#facc15', '#fb7185', '#38bdf8'][i]; c.lineWidth = 0.085; c.beginPath(); c.moveTo(r[0], r[1]); c.lineTo(r[2], r[3]); c.stroke(); }); [[0, 265], [0.36, 28], [0.7, 185]].forEach(([o, h]) => { const f = (t * 0.17 + o) % 1 * 3, i = Math.floor(f), u = f - i, r = R3[i], e = u * u * 0.6 + u * 0.4; let x = r[0] + (r[2] - r[0]) * e, y = r[1] + (r[3] - r[1]) * e - 0.19; c.save(); c.translate(x, y); popBall(c, 0.145, h, 90); c.rotate((i === 1 ? -1 : 1) * u * 9); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 0.035; c.beginPath(); c.arc(0, 0, 0.08, 0.3, 2.4); c.stroke(); c.restore(); });
   }
 };
-const DOORS = [['Switches', 'switches', () => board], ['Pop', 'pop', () => pop], ['Zipper', 'zipper', () => zip], ['Friends', 'friends', () => pip], ['Slime', 'slime', () => slime], ['Sand', 'sand', () => sand], ['Spinner', 'spinner', () => spin], ['Glow', 'glow', () => glow, 'mirror'], ['Light board', 'lights', () => glow, 'board'], ['Marbles', 'marbles', () => marble], ['Crackle', 'crackle', () => wax], ['Strum', 'strum', () => strum]];
+const DOORS = [['Switches', 'switches', () => board], ['Pop', 'pop', () => pop], ['Zipper', 'zipper', () => zip], ['Friends', 'friends', () => pip], ['Slime', 'slime', () => slime], ['Sand', 'sand', () => sand], ['Spinner', 'spinner', () => spin], ['Glow', 'glow', () => glow, 'mirror'], ['Light board', 'lights', () => glow, 'board'], ['Marbles', 'marbles', () => marble], ['Darts', 'darts', () => darts], ['Crackle', 'crackle', () => wax], ['Strum', 'strum', () => strum]];
 POP_BACK.Home = ['#1c6f7e', '#1b1546'];
 const home = {
   id: 'home', name: 'Fidget Suite', col: '#2dd4bf', nm: 'Home', hint: 'Pop a window to go in. The little ones are just for popping.', b: [], bits: [], go: null, back: null, last: 0, pal: null, shells: null,
@@ -4404,9 +4619,9 @@ const home = {
   init() {
     const was = new Map(this.b.filter(b => !b.door).map(b => [b.id, b])); this.b = []; this.art = null; this.bits = []; this.go = null;
     const M = Math.min(W, H), n = DOORS.length, fit = k => Math.min(W / k, H / Math.ceil(n / k) * 0.86) - (Math.ceil(n / k) * k - n) * 0.01, cols = [2, 3, 4, 5, 6, 7].reduce((a, k) => fit(k) > fit(a) ? k : a, 2), rows = Math.ceil(n / cols), m = M * 0.025, pad = M * 0.03, X = -OX + m, Y = -OY + m, w = W - m * 2, h = H - m * 2, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows, lab = this.lab = clamp(Math.min(cw * 0.115, ch * 0.12), 11, 25), r = Math.min(cw * 0.45, (ch - lab * 1.75) * 0.47);
-    DOORS.forEach((d, i) => { const x = X + pad + cw * (i % cols + 0.5), y = Y + pad + ch * Math.floor(i / cols) + ch / 2 - lab * 0.85; this.b.push({ id: i, door: d, x, y, r, w: 0, wv: 0, t: i * 1.7, ex: 0 }); });
+    DOORS.forEach((d, i) => { const j0 = Math.floor(i / cols), gapL = j0 === rows - 1 ? (rows * cols - n) / 2 : 0, x = X + pad + cw * (i % cols + 0.5 + gapL), y = Y + pad + ch * Math.floor(i / cols) + ch / 2 - lab * 0.85; this.b.push({ id: i, door: d, x, y, r, w: 0, wv: 0, t: i * 1.7, ex: 0 }); });
     // little bubbles in the gaps, where four windows meet
-    let id = 100; for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) { const x = X + pad + cw * i, y = j < rows - 1 ? Y + pad + ch * (j + 1) - lab * 0.85 : Y + pad + ch * rows - lab * 1.2; let sr = Math.min(...this.b.filter(b => b.door).map(b => Math.hypot(b.x - x, b.y - y) - b.r)) - M * 0.014; sr = Math.min(sr, M * 0.047, cw * 0.15, j < rows - 1 ? 1e3 : lab * 1.15); if (sr < 9) continue; const o = was.get(id); this.b.push({ id, x, y, r: sr, w: 0, wv: 0, hue: (id * 47) % 360, popped: o ? o.popped : false, an: o ? o.an : 0, rip: 0, at: o ? o.at : 0, z: Math.random(), k: this.pick() }); id++; }
+    let id = 100; for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) { const x = X + pad + cw * i, y = j < rows - 1 ? Y + pad + ch * (j + 1) - lab * 0.85 : Y + pad + ch * rows - lab * 1.2; let sr = Math.min(...this.b.filter(b => b.door).map(b => Math.hypot(b.x - x, b.y - y) - b.r)) - M * 0.014; sr = Math.min(sr, M * 0.047, cw * 0.15, j < rows - 1 ? 1e3 : lab * 1.15); if (sr < 9 || j === rows - 1 && this.b.some(b => b.door && Math.floor(b.id / cols) === j && Math.abs(b.x - x) < cw * 0.25)) continue; const o = was.get(id); this.b.push({ id, x, y, r: sr, w: 0, wv: 0, hue: (id * 47) % 360, popped: o ? o.popped : false, an: o ? o.an : 0, rip: 0, at: o ? o.at : 0, z: Math.random(), k: this.pick() }); id++; }
     const cr = Math.min(cw, ch) * 0.2; this.mat = { rim: M * 0.026, draw: c => { c.beginPath(); c.moveTo(X + cr, Y); c.arcTo(X + w, Y, X + w, Y + h, cr); c.arcTo(X + w, Y + h, X, Y + h, cr); c.arcTo(X, Y + h, X, Y, cr); c.arcTo(X, Y, X + w, Y, cr); c.closePath(); c.fill(); }, tint: c => { const gr = c.createLinearGradient(X, Y, X + w, Y + h); gr.addColorStop(0, '#35c9ba'); gr.addColorStop(0.5, '#5c86dd'); gr.addColorStop(1, '#8a55d8'); c.fillStyle = gr; c.fillRect(-OX, -OY, W, H); } };
   },
   // the little bubbles borrow things from the Pop boards
@@ -4443,10 +4658,10 @@ const home = {
   }
 };
 
-try { board.own = localStorage.getItem('fs-boardmode') === '1'; } catch (e) {}
-const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble];
+try { const b = localStorage.getItem('fs-boardmode'); board.own = b === '1'; board.kb = b === '2'; } catch (e) {}
+const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble, darts];
 let cur = home;
-window.__fs = { home, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow && (!glow.spin || roomy()) || m === sand || m === marble && marble.kind() === 1;
 // These pages keep their tools in a tray at the edge. Phones still use the menu on the board
