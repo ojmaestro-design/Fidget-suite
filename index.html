@@ -1935,21 +1935,21 @@ const pop = {
   layout: null, b: [], resetting: false, last: null, capH: 0, table: 7, seed: 4, bits: [], party: 0,
   hides() { const n = POP_LAYOUTS[this.layout]; return { Galaxy: SKY, 'Rock pool': POOL, Woodland: WOOD, Flower: BUGS, 'Dig site': DIG }[n] || null; },
   buttons() {
-    const nm = POP_LAYOUTS[this.layout], l = [{ label: 'Board: ' + nm + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; this.init(); hintEl.textContent = this.hint; A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); updateAct(); }, this.thumbs()) }];
+    const nm = POP_LAYOUTS[this.layout], l = [{ label: 'Board: ' + nm + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; try { localStorage.setItem('fs-popboard', POP_LAYOUTS[i]); } catch (e) {} this.init(); hintEl.textContent = this.hint; A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); updateAct(); }, this.thumbs()) }];
     if (nm === 'Pop the answers') l.push({ label: 'Table: ' + this.table + '  ›', fn: () => openPicker('Which times table?', Array.from({ length: 12 }, (_, i) => String(i + 1)), () => this.table - 1, i => { this.table = i + 1; this.init(); buzz(10); updateAct(); }) });
     if (this.hides()) l.push({ label: { Galaxy: 'New galaxy', 'Rock pool': 'New rock pool', Woodland: 'New tree', Flower: 'New visitors', 'Dig site': 'New dig' }[nm], fn: () => { this.seed = 1 + Math.floor(Math.random() * 1e6); this.init(); A.tone({ f: 320, to: 760, dur: 0.16, vol: 0.14 }); buzz(12); } });
     return l;
   },
   // little pictures for the board menu, drawn by the boards themselves
   thumbs() {
-    if (this.th) return this.th; const was = [g, W, H, S, C, R, OX, OY, dpr], keep = { layout: this.layout, b: this.b, art: this.art, last: this.last, capH: this.capH, resetting: this.resetting, bits: this.bits, party: this.party, mat: this.mat, wheel: this.wheel, seed: this.seed, table: this.table, screen: this.screen };
+    if (this.th) return this.th; const was = [g, W, H, S, C, R, OX, OY, dpr], keep = { layout: this.layout, b: this.b, art: this.art, last: this.last, capH: this.capH, resetting: this.resetting, bits: this.bits, party: this.party, mat: this.mat, wheel: this.wheel, seed: this.seed, table: this.table, screen: this.screen, zoom: this.zoom };
     const c = document.createElement('canvas'), n = 132; c.width = c.height = n * 2; g = c.getContext('2d'); W = H = S = n; C = n / 2; R = n * 0.47; OX = OY = 0; dpr = 2; this.th = []; this.th.heads = POP_HEADS; this.seed = 4;
     try { POP_LAYOUTS.forEach((_, i) => { this.layout = i; this.init(); if (this.hides()) this.b.forEach((b, k) => { if (k % 5 < 2) { b.popped = true; b.an = 1; } }); this.last = null; g.setTransform(2, 0, 0, 2, 0, 0); this.capH = 0; this.draw(); this.th.push(c.toDataURL()); }); }
     finally { [g, W, H, S, C, R, OX, OY, dpr] = was; Object.assign(this, keep); } return this.th;
   },
   init() {
-    if (this.layout == null) this.layout = 0;
-    this.b = []; this.resetting = false; this.last = null; this.capH = 0; this.art = null; this.bits = []; this.party = 0; this.wheel = null; this.screen = null;
+    if (this.layout == null) { let was = -1; try { was = POP_LAYOUTS.indexOf(localStorage.getItem('fs-popboard')); } catch (e) {} this.layout = Math.max(0, was); }
+    this.b = []; this.resetting = false; this.last = null; this.capH = 0; this.art = null; this.bits = []; this.party = 0; this.wheel = null; this.screen = null; this.zoom = null;
     const x0 = -OX, y0 = -OY, NM = POP_LAYOUTS[this.layout], M = Math.min(W, H), cy0 = C;
     const add = (x, y, r, extra) => this.b.push(Object.assign({ x, y, r, popped: false, an: 0, rip: 0, w: 0, wv: 0 }, extra || {}));
     const card = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -2049,7 +2049,7 @@ const pop = {
     } else {
       let cols, rows, size, ox, oy; const pad = clamp(M * 0.022, 6, 16);
       if (NM === 'Pop the answers') { const port = H > W; cols = port ? 3 : 4; rows = port ? 4 : 3; this.capH = M * 0.12; }
-      else { cols = rows = NM === 'Times tables' ? 13 : 10; this.capH = Math.min((W - 6) / cols, (H - 10) / (rows + 1.3)) * 1.35; }
+      else { cols = rows = NM === 'Times tables' ? 13 : 10; this.capH = Math.min((W - 6) / cols, (H - 10) / (rows + 1.3)) * 1.35; if (W < 600 && H > W * 1.25) this.capH = clamp((H - W) * 0.3, this.capH, 96); }
       size = Math.min((W - pad * 2 - 8) / cols, (H - this.capH - pad * 2 - 8) / rows); ox = x0 + (W - cols * size) / 2 + size / 2; oy = y0 + this.capH + (H - this.capH - rows * size) / 2 + size / 2;
       const r = size * (NM === 'Pop the answers' ? 0.42 : 0.45);
       if (NM === 'Pop the answers') for (let n = 1; n <= 12; n++) add(ox + (n - 1) % cols * size, oy + Math.floor((n - 1) / cols) * size, r, { q: this.table + '×' + n, ans: this.table * n, label: this.table * n, row: this.table, col: n, hue: (n - 1) * 28 });
@@ -2146,6 +2146,7 @@ const pop = {
       t.restore(); if (b.sh) { b.dn = popLight(false, Math.min(n, 170), b.sh); t.drawImage(popLight(true, Math.min(n, 170), b.sh), 0, 0, n, n); } else t.drawImage(this.art.up, 0, 0, n, n);
     });
   },
+  sparkle(b, n) { if (calm || this.bits.length > 160) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), v = b.r * rand(0.03, 0.085); this.bits.push({ x: b.x + Math.cos(a) * b.r * 0.7, y: b.y + Math.sin(a) * b.r * 0.7, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rand(0.8, 1.25), s: b.r * rand(0.025, 0.07), h: [46, 330, 190, 280][i % 4] }); } },
   toggle(b, force) {
     if (b.header || b.gone) return;
     const nx = force != null ? force : !b.popped; if (b.popped === nx) return;
@@ -2154,7 +2155,8 @@ const pop = {
     if (nx) {
       // a soft rubbery thup: a low bump, a quick rising blip and a tiny click
       A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.05, dur: 0.09, vol: 0.24 }); A.tone({ f: 150 * b.tone, to: 70, glide: 0.05, dur: 0.08, vol: 0.26 }); A.noise({ f: 1500, q: 1, dur: 0.015, vol: 0.1 }); buzz(12); if (b.label != null) this.last = { b, t: performance.now() };
-      if (b.big) { [5, 7, 8, 9].forEach((k, i) => A.tone({ f: POP_NOTES[k], dur: 0.45, vol: 0.06, at: 0.06 + i * 0.06 })); if (!calm) for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + rand(-0.1, 0.1), v = b.r * rand(0.03, 0.085); this.bits.push({ x: b.x + Math.cos(a) * b.r * 0.7, y: b.y + Math.sin(a) * b.r * 0.7, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rand(0.8, 1.25), s: b.r * rand(0.025, 0.07), h: [46, 330, 190, 280][i % 4] }); } }
+      if (b.big) { [5, 7, 8, 9].forEach((k, i) => A.tone({ f: POP_NOTES[k], dur: 0.45, vol: 0.06, at: 0.06 + i * 0.06 })); this.sparkle(b, 34); }
+      if (b.q != null) this.sparkle(b, 16);
       if (T === SKY) { const n = POP_NOTES[(b.id * 3) % 10] * 2; A.tone({ f: n, dur: 0.5, vol: 0.045, at: 0.05 }); A.tone({ f: n * 1.5, dur: 0.4, vol: 0.028, at: 0.11 }); }
       if (T === POOL) A.wet(3, 620 * b.tone, 0.075, 0.12);
       if (T === WOOD) { A.noise({ f: 3000, q: 0.7, dur: 0.11, vol: 0.05, at: 0.02 }); if (b.k === 'owl') { A.tone({ f: 392, to: 370, dur: 0.16, att: 0.03, vol: 0.07, at: 0.14 }); A.tone({ f: 370, to: 330, dur: 0.4, att: 0.05, vol: 0.07, at: 0.36 }); } }
@@ -2180,7 +2182,14 @@ const pop = {
     const w = this.wheel, now = performance.now(), a = this.grip(P), far = Math.hypot(P.x - C, P.y - C) > Math.min(W, H) * 0.025; if (Math.hypot(P.x - P.gx, P.y - P.gy) > 8) P.turned = true;
     if (P.turned && far && P.ga != null) { const d = Math.atan2(Math.sin(a - P.ga), Math.cos(a - P.ga)), dt = Math.max(0.004, (now - P.gt) / 1000); w.th += d; w.om += (clamp(d / dt, -13, 13) - w.om) * 0.4; } P.ga = far ? a : null; P.gt = now;
   },
-  up(P) { if (P.key) { this.letGo(P.key); P.key = null; return; } const w = this.wheel; if (!w || w.id !== P.id) return; w.id = null; if (!P.turned) { w.om = 0; if (P.core && !this.resetting) this.toggle(P.core); } else if (performance.now() - P.gt > 150) w.om = 0; },
+  // where the bubbles are small, a big copy of the one being touched sits just above the finger
+  look(P, q) { const b = this.b.find(b => !b.header && !b.key && b.q == null && b.label != null && b.r < 20 && Math.hypot(q.x - b.x, q.y - b.y) <= b.r * 1.15); if (!b) return; this.zoom = { b, id: P.id }; this.last = { b, t: performance.now() }; },
+  magnify(z) {
+    const t = performance.now(), al = z.off ? 1 - (t - z.off - 200) / 200 : 1; if (al <= 0) { this.zoom = null; return; }
+    const b = z.b, k = 36, lo = -OY + k + 5; let x = b.x, y = b.y - k - 34; if (y < lo) { y = Math.max(lo, b.y - k * 0.6); x += (b.x > C === W > H ? 1 : -1) * (k + 34); } x = clamp(x, -OX + k + 5, -OX + W - k - 5);
+    const h = b.hue % 360, dark = h > 212 && h < 305, tx = String(b.label); g.save(); g.globalAlpha = Math.min(1, al); g.beginPath(); g.arc(x + 2, y + 5, k + 2, 0, TAU); g.fillStyle = 'rgba(10,6,40,.4)'; g.fill(); g.beginPath(); g.arc(x, y, k, 0, TAU); g.fillStyle = `hsl(${h},84%,${dark ? 52 : 63}%)`; g.fill(); const e = k * 1.12; g.drawImage(this.art.up, x - e, y - e, e * 2, e * 2); g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, k, 0, TAU); g.stroke(); g.fillStyle = dark ? '#fff' : '#170f24'; g.font = `800 ${tx.length > 2 ? 27 : 34}px ui-rounded, system-ui, sans-serif`; g.fillText(tx, x, y + 1); g.restore();
+  },
+  up(P) { if (this.zoom && this.zoom.id === P.id) { this.zoom.off = performance.now(); } if (P.key) { this.letGo(P.key); P.key = null; return; } const w = this.wheel; if (!w || w.id !== P.id) return; w.id = null; if (!P.turned) { w.om = 0; if (P.core && !this.resetting) this.toggle(P.core); } else if (performance.now() - P.gt > 150) w.om = 0; },
   whirl() {
     const w = this.wheel, now = performance.now(), dt = Math.min(0.05, (now - w.last) / 1000); w.last = now; if (w.id == null) { w.th += w.om * dt; w.om *= Math.exp(-dt * (calm ? 1.5 : 0.62)); if (Math.abs(w.om) < 0.05) w.om = 0; }
     const moving = w.id != null || w.om !== 0; if (moving) { w.still = now; w.place(w.th); const n = Math.floor(w.th / (TAU / 10)); if (n !== w.click) { w.click = n; if (cur === this) { A.tone({ f: POP_NOTES[((n % 10) + 10) % 10] * 1.5, dur: 0.16, vol: 0.035 }); buzz(4, false); } } }
@@ -2190,7 +2199,7 @@ const pop = {
     lay(w.pic, 1); if (w.old) { const f = (now - w.old.t) / 350; if (f >= 1) w.old = null; else lay(w.old.pic, 1 - f); }
     this.b.forEach(b => { const t = Math.max(1, b.r * 0.07); g.lineWidth = t * 1.6; g.strokeStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.arc(b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, 0, TAU); g.stroke(); g.lineWidth = t; g.strokeStyle = 'rgba(255,255,255,.36)'; g.beginPath(); g.arc(b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, 0, TAU); g.stroke(); });
   },
-  down(P) { if (this.isCalc()) { const b = this.b.map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (!b || b[0] > 10) return; if (b[1].key) { P.key = b[1]; b[1].hold = (b[1].hold || 0) + 1; b[1].popped = false; this.toggle(b[1], true); this.press(b[1].key); return; } } let hit = this.under(P, 1.05); if (!hit.length) { const n = this.b.filter(b => !b.header).map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (n && n[0] < 12) hit = [n[1]]; } const w = this.wheel; if (w && w.id == null && (!hit.length || hit[0].home)) { w.id = P.id; P.core = hit[0]; P.gx = P.x; P.gy = P.y; P.ga = null; P.gt = performance.now(); P.turned = false; P.seen = new Set(); this.spinBy(P); return; } P.seen = new Set(hit.map(b => b.id)); if (this.party && this.resetting) return; hit.forEach(b => this.toggle(b)); },
+  down(P) { if (this.isCalc()) { const b = this.b.map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (!b || b[0] > 10) return; if (b[1].key) { P.key = b[1]; b[1].hold = (b[1].hold || 0) + 1; b[1].popped = false; this.toggle(b[1], true); this.press(b[1].key); return; } } let hit = this.under(P, 1.05); if (!hit.length) { const n = this.b.filter(b => !b.header).map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (n && n[0] < 12) hit = [n[1]]; } const w = this.wheel; if (w && w.id == null && (!hit.length || hit[0].home)) { w.id = P.id; P.core = hit[0]; P.gx = P.x; P.gy = P.y; P.ga = null; P.gt = performance.now(); P.turned = false; P.seen = new Set(); this.spinBy(P); return; } P.seen = new Set(hit.map(b => b.id)); if (this.party && this.resetting) return; hit.forEach(b => this.toggle(b)); if (hit[0]) this.look(P, hit[0]); },
   move(P) {
     if (this.wheel && this.wheel.id === P.id) { this.spinBy(P); return; }
     if (P.key) return; if (!P.seen) P.seen = new Set(); if (this.party && this.resetting) return;
@@ -2199,6 +2208,7 @@ const pop = {
       const q = { x: P.px + P.vx * s / steps, y: P.py + P.vy * s / steps };
       this.under(q, 0.95).forEach(b => { if (!b.key && !P.seen.has(b.id)) { P.seen.add(b.id); this.toggle(b, true); } });
     }
+    this.look(P, P);
   },
   draw() {
     if (!this.art) this.paint(); const T = this.hides(), t = performance.now(), sec = t / (calm ? 1800 : 1000), M = Math.min(W, H), L = this.art, last = this.last && this.last.b, joy = this.party ? Math.sin(Math.min(1, (t - this.party) / 3400) * Math.PI) : 0;
@@ -2232,9 +2242,10 @@ const pop = {
     for (let i = this.bits.length - 1; i >= 0; i--) { const p = this.bits[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy = p.vy * 0.94 + (T === POOL ? M * 0.0005 : 0); p.l -= 0.032; if (p.l <= 0) { this.bits.splice(i, 1); continue; } g.fillStyle = T === POOL ? `rgba(214,250,255,${p.l * 0.9})` : `hsla(${p.h},100%,86%,${p.l})`; g.beginPath(); g.arc(p.x, p.y, p.s * (0.4 + p.l * 0.6), 0, TAU); g.fill(); }
     if (this.capH) {
       const nm = POP_LAYOUTS[this.layout]; g.fillStyle = '#fff';
-      if (last) { g.font = `800 ${Math.round(this.capH * 0.62)}px ui-rounded, system-ui, sans-serif`; g.fillText(nm === '100 square' ? String(last.label) : `${last.row} × ${last.col} = ${last.label}`, C, -OY + this.capH * 0.55); }
+      if (last) { const tx = nm === '100 square' ? String(last.label) : `${last.row} × ${last.col} = ${last.label}`; let px = Math.round(this.capH * 0.62); g.font = `800 ${px}px ui-rounded, system-ui, sans-serif`; px *= Math.min(1, W * 0.92 / g.measureText(tx).width); g.font = `800 ${px}px ui-rounded, system-ui, sans-serif`; g.fillText(tx, C, -OY + this.capH * 0.55); }
       else { g.globalAlpha = 0.85; g.font = `700 ${Math.round(this.capH * 0.42)}px ui-rounded, system-ui, sans-serif`; g.fillText(nm === '100 square' ? 'Pop a number' : nm === 'Pop the answers' ? 'Pop to see the answer' : 'Pop an answer', C, -OY + this.capH * 0.55); g.globalAlpha = 1; }
     }
+    if (this.zoom) this.magnify(this.zoom);
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   }
 };
