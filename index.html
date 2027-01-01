@@ -1163,10 +1163,10 @@ const BOARD_NAMES = ['Classic', 'My own', 'Keyboard'];
 // one colour for each row, then the space bar row, then the special keys, then the numbers
 const KEY_COLS = [
   { nm: 'Rainbow', c: ['#ef4565', '#f0883e', '#3fe878', '#42bfec', '#8a42ea', '#ec3fb6'] },
-  { nm: 'Pastel', c: ['#ffb3d1', '#ffcba4', '#b9f6c5', '#a9ecf5', '#d9b8ff', '#fff3a6'] },
-  { nm: 'Primary', c: ['#2f6fe4', '#e5383b', '#2f6fe4', '#ffc928', '#2fae5a', '#ffc928'] },
-  { nm: 'Ocean', c: ['#19b5ff', '#2f7bff', '#4a55ff', '#00d9c8', '#7be0ff', '#00b8d9'] },
-  { nm: 'Black', c: ['#3a3a42', '#3a3a42', '#3a3a42', '#3a3a42', '#55555f', '#3a3a42'] }
+  { nm: 'Pastel', box: '#fbeed6', c: ['#ffb3d1', '#ffcba4', '#b9f6c5', '#a9ecf5', '#d9b8ff', '#fff3a6'] },
+  { nm: 'Primary', box: '#3a8fff', c: ['#2f6fe4', '#e5383b', '#2f6fe4', '#ffc928', '#2fae5a', '#ffc928'] },
+  { nm: 'Ocean', box: '#128c96', c: ['#19b5ff', '#2f7bff', '#4a55ff', '#00d9c8', '#7be0ff', '#00b8d9'] },
+  { nm: 'Black', box: '#5a5b66', c: ['#3a3a42', '#3a3a42', '#3a3a42', '#3a3a42', '#55555f', '#3a3a42'] }
 ];
 // each row sounds different, and every key in a row is very slightly different from the one beside it. r: row 0 to 3, or 4 for Clear and rub out. c: how far along
 // Real key presses: 16 of them, each 5916 samples long, packed small. From "Keyboard Soundpack 1" by unicaegames (opengameart.org), given to the public domain (CC0)
@@ -1270,6 +1270,11 @@ const keys = {
     g.font = `900 ${f}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = under; const lab = k.t === 'Clear' && this.gone ? 'Undo' : k.t; g.fillText(lab, cx, cy + f * 0.11); g.fillStyle = ink; g.fillText(lab, cx, cy + f * 0.05);
   },
   glass() { const b = clamp(Math.min(W, H) * 0.024, 7, 20), y = -OY - 30; return [this.sx + b, y, this.sw - 2 * b, this.top + this.sh - 1.5 * b - y, 14]; },
+  // the monitor and the keyboard's case match the keys. They were drawn in purple, so each purple is swapped for the same light or dark of the set's own colour
+  box(p) {
+    const B = KEY_COLS[this.cols].box; if (!B) return p; const v = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), l = a => a[0] * 0.3 + a[1] * 0.59 + a[2] * 0.11; let k = l(v(p)) / l(v('#7f6af0')); if (k > 0.3 && k < 1 && l(v(B)) > 180) k = Math.pow(k, 0.35); // cream turns to mud if it is shaded as deeply as purple
+    return `rgb(${v(B).map(q => Math.round(k <= 1 ? q * k : q + (255 - q) * Math.min(1, (k - 1) * 1.3))).join(',')})`;
+  },
   // the still parts are painted once: the desk, the monitor and the keyboard without its keys, and then again with them
   scene() {
     const edge = -OY + (this.top + this.sh + OY) * 0.6, w0 = g.createLinearGradient(0, -OY, 0, edge); w0.addColorStop(0, '#2a2147'); w0.addColorStop(1, '#3a2e5e'); g.fillStyle = w0; g.fillRect(-OX, -OY, W, H);
@@ -1278,17 +1283,17 @@ const keys = {
     let s = 5; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; g.save(); g.beginPath(); g.rect(-OX, edge, W, H); g.clip(); for (let i = 0; i < 46; i++) { const y = edge + (-OY + H - edge) * Math.pow(rn(), 0.8), a = rn() * 6, q = rn() * TAU; g.strokeStyle = rn() < 0.6 ? `rgba(70,35,15,${0.06 + rn() * 0.12})` : `rgba(255,220,175,${0.05 + rn() * 0.08})`; g.lineWidth = 1 + rn() * 3; g.beginPath(); for (let x = -OX; x <= -OX + W + W / 14; x += W / 14) g.lineTo(x, y + Math.sin(x / W * 5 + q) * a); g.stroke(); } g.restore();
     // the monitor: shadow, foot, neck, then the case
     const x = this.sx, y = this.top, w = this.sw, h = this.sh, B = y + h, R1 = Math.min(26, W * 0.04), f = this.foot, t = Math.max(4, f * 0.22); g.fillStyle = 'rgba(40,15,5,.3)'; g.beginPath(); g.ellipse(C, B + f * 0.55, w * 0.5, f * 0.5, 0, 0, TAU); g.fill();
-    g.fillStyle = '#35277f'; g.beginPath(); g.ellipse(C, B + f * 0.52, w * 0.17, f * 0.32, 0, 0, TAU); g.fill(); g.fillStyle = '#6a55d6'; g.beginPath(); g.ellipse(C, B + f * 0.4, w * 0.17, f * 0.3, 0, 0, TAU); g.fill(); const nk = g.createLinearGradient(C - w * 0.06, 0, C + w * 0.06, 0); nk.addColorStop(0, '#5b47c4'); nk.addColorStop(0.4, '#7d69e6'); nk.addColorStop(1, '#3d2e94'); g.fillStyle = nk; g.fillRect(C - w * 0.055, B - 4, w * 0.11, f * 0.45 + 4);
+    g.fillStyle = this.box('#35277f'); g.beginPath(); g.ellipse(C, B + f * 0.52, w * 0.17, f * 0.32, 0, 0, TAU); g.fill(); g.fillStyle = this.box('#6a55d6'); g.beginPath(); g.ellipse(C, B + f * 0.4, w * 0.17, f * 0.3, 0, 0, TAU); g.fill(); const nk = g.createLinearGradient(C - w * 0.06, 0, C + w * 0.06, 0); nk.addColorStop(0, this.box('#5b47c4')); nk.addColorStop(0.4, this.box('#7d69e6')); nk.addColorStop(1, this.box('#3d2e94')); g.fillStyle = nk; g.fillRect(C - w * 0.055, B - 4, w * 0.11, f * 0.45 + 4);
     // its lead goes round the back of the keyboard
-    const K1 = this.at3(this.kx + this.kw * 0.9, this.dy, 0); [['rgba(40,15,5,.3)', 4, 8], ['#2b2350', 0, 7], ['#5a4b9a', -1.5, 2]].forEach(([c, o, l]) => { g.strokeStyle = c; g.lineWidth = l * Math.min(1, this.m / 22 + 0.25); g.lineCap = 'round'; g.beginPath(); g.moveTo(K1[0], this.dy + 4 + o); g.bezierCurveTo(K1[0], this.dy - f * 0.5 + o, K1[0] + f * 0.9, this.dy - f * 0.5 + o, K1[0] + f * 0.9, B - 12 + o); g.stroke(); });
-    g.fillStyle = '#33267a'; rr(x - 1, y + t, w + 2, h, R1); g.fill(); const mc = g.createLinearGradient(0, y, 0, B); mc.addColorStop(0, '#9a88ff'); mc.addColorStop(0.1, '#7f6af0'); mc.addColorStop(1, '#5d48cc'); g.fillStyle = mc; rr(x, y, w, h, R1); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; rr(x + 1, y + 1, w - 2, h - 2, R1); g.stroke(); oval(g, x + w - R1 * 1.1, B - clamp(Math.min(W, H) * 0.012, 4, 10) - 2, 3, 3, '#7dffb2');
+    const K1 = this.at3(this.kx + this.kw * 0.9, this.dy, 0); [['rgba(40,15,5,.3)', 4, 8], [this.box('#2b2350'), 0, 7], [this.box('#5a4b9a'), -1.5, 2]].forEach(([c, o, l]) => { g.strokeStyle = c; g.lineWidth = l * Math.min(1, this.m / 22 + 0.25); g.lineCap = 'round'; g.beginPath(); g.moveTo(K1[0], this.dy + 4 + o); g.bezierCurveTo(K1[0], this.dy - f * 0.5 + o, K1[0] + f * 0.9, this.dy - f * 0.5 + o, K1[0] + f * 0.9, B - 12 + o); g.stroke(); });
+    g.fillStyle = this.box('#33267a'); rr(x - 1, y + t, w + 2, h, R1); g.fill(); const mc = g.createLinearGradient(0, y, 0, B); mc.addColorStop(0, this.box('#9a88ff')); mc.addColorStop(0.1, this.box('#7f6af0')); mc.addColorStop(1, this.box('#5d48cc')); g.fillStyle = mc; rr(x, y, w, h, R1); g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; rr(x + 1, y + 1, w - 2, h - 2, R1); g.stroke(); oval(g, x + w - R1 * 1.1, B - clamp(Math.min(W, H) * 0.012, 4, 10) - 2, 3, 3, '#7dffb2');
     const [gx, gy, gw, gh, gr] = this.glass(), q = g.createLinearGradient(0, gy, 0, gy + gh); q.addColorStop(0, '#fffef9'); q.addColorStop(1, '#f3f1ea'); g.fillStyle = 'rgba(25,12,70,.55)'; rr(gx - 3, gy - 4, gw + 6, gh + 6, gr + 2); g.fill(); g.fillStyle = q; rr(gx, gy, gw, gh, gr); g.fill();
     // the keyboard's case: a shadow on the desk, a thick front edge, and a well for the keys to sit in
     const L = this.kx, Z = this.kx + this.kw, D = this.dy, E = D + this.dh, o = this.lip, c0 = [[L, D], [Z, D], [Z, E], [L, E]].map(p => this.at3(p[0], p[1])), r = Math.min(20, this.dh * 0.06), dn = (p, k) => p.map(v => [v[0], v[1] + k]);
     g.save(); g.filter = 'none'; [[1.5, 0.16], [1.15, 0.18], [0.85, 0.2]].forEach(([k, a]) => this.poly([[c0[0][0] - o * 0.3 * k, c0[0][1] + o], [c0[1][0] + o * 0.5 * k, c0[1][1] + o], [c0[2][0] + o * 0.5 * k, c0[2][1] + o * k * 1.25], [c0[3][0] - o * 0.3 * k, c0[3][1] + o * k * 1.25]], r, `rgba(45,18,5,${a})`)); g.restore();
-    this.poly(dn(c0, o * 0.75), r, '#1d1442'); const fr = g.createLinearGradient(0, E, 0, E + o * 0.75); fr.addColorStop(0, '#5a48a8'); fr.addColorStop(1, '#2c2062'); this.poly([[c0[3][0], E - r * 2], [c0[2][0], E - r * 2], [c0[2][0], E + o * 0.7], [c0[3][0], E + o * 0.7]], r, fr);
-    const tp = g.createLinearGradient(0, D, 0, E); tp.addColorStop(0, '#6a58bb'); tp.addColorStop(1, '#55449f'); this.poly(c0, r, tp); this.poly(c0, r); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.stroke();
-    const n = this.pad * 0.55; this.poly([[L + n, D + n], [Z - n, D + n], [Z - n, E - n], [L + n, E - n]].map(p => this.at3(p[0], p[1])), r * 0.6, '#1a1238');
+    this.poly(dn(c0, o * 0.75), r, this.box('#1d1442')); const fr = g.createLinearGradient(0, E, 0, E + o * 0.75); fr.addColorStop(0, this.box('#5a48a8')); fr.addColorStop(1, this.box('#2c2062')); this.poly([[c0[3][0], E - r * 2], [c0[2][0], E - r * 2], [c0[2][0], E + o * 0.7], [c0[3][0], E + o * 0.7]], r, fr);
+    const tp = g.createLinearGradient(0, D, 0, E); tp.addColorStop(0, this.box('#6a58bb')); tp.addColorStop(1, this.box('#55449f')); this.poly(c0, r, tp); this.poly(c0, r); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.stroke();
+    const n = this.pad * 0.55; this.poly([[L + n, D + n], [Z - n, D + n], [Z - n, E - n], [L + n, E - n]].map(p => this.at3(p[0], p[1])), r * 0.6, this.box('#1a1238'));
   },
   paint() {
     const was = g, mk = on => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); this.scene(); if (on) this.list.forEach(k => this.key(k, 0)); return c; };
