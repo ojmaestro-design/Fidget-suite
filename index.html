@@ -1838,6 +1838,8 @@ const pip = {
 /* ================= MODE 4: POP (moulded rubber boards: some hide things, plus shapes, times tables, 100 square) ================= */
 const POP_NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
 const POP_LAYOUTS = ['Galaxy', 'Rock pool', 'Woodland', 'Flower', 'Dig site', 'Rainbow', 'Heart', 'Star', 'Spiral', 'Pop the answers', 'Times tables', '100 square', 'Calculator'];
+// the sound every bubble makes, on all the boards. The themed boards add their own on top
+const POP_SOUNDS = ['Pop', 'Bubbles', 'Musical'];
 const POP_HEADS = { 0: 'Something hiding', 5: 'Shapes', 9: 'Numbers' };
 // the colour behind each board (middle, edge)
 const POP_BACK = { Galaxy: ['#4a2f9c', '#1a1450'], 'Rock pool': ['#f3d9a4', '#c99a62'], Woodland: ['#34508a', '#121b40'], 'Dig site': ['#a9583f', '#5d2b35'], Rainbow: ['#2c8f9e', '#134a66'], Heart: ['#7a5bd6', '#3b2a86'], Star: ['#3b7fd4', '#1f3f8f'], Flower: ['#58b38a', '#1f6b62'], Spiral: ['#e58a6b', '#97406b'], 'Times tables': ['#2b8a94', '#154a5e'], 'Pop the answers': ['#2b8a94', '#154a5e'], '100 square': ['#2b8a94', '#154a5e'], Calculator: ['#2b8a94', '#154a5e'] };
@@ -1930,14 +1932,17 @@ const toeAt = (o, f) => [o[0] + (o[2] - o[0]) * f, o[1] + (o[3] - o[1]) * f, o[4
 const UP_TREE = ['owl', 'squirrel', 'robin', 'moth', 'acorn', 'firefly'], IN_DEN = ['fox', 'hedgehog', 'badger', 'rabbit', 'mushroom'];
 const pop = {
   id: 'pop', name: 'Pop', col: '#a78bfa',
-  get hint() { return this.isCalc() ? 'Press the poppers to do a sum. Then pop the bubbles to count.' : 'Tap or swipe to pop. Spin the galaxy from its middle.'; },
+  get hint() { return this.isCalc() ? 'Press the poppers to do a sum. Then pop the bubbles to count.' : POP_LAYOUTS[this.layout || 0] === 'Galaxy' ? 'Tap or swipe to pop. Spin the galaxy from its middle.' : 'Tap or swipe to pop.'; },
   isCalc() { return POP_LAYOUTS[this.layout] === 'Calculator'; }, sum: { a: '', op: '', b: '' }, screen: null,
+  snd: (() => { try { return Math.max(0, POP_SOUNDS.indexOf(localStorage.getItem('fs-popsound'))); } catch (e) { return 0; } })(),
   layout: null, b: [], resetting: false, last: null, capH: 0, table: 7, seed: 4, bits: [], party: 0,
   hides() { const n = POP_LAYOUTS[this.layout]; return { Galaxy: SKY, 'Rock pool': POOL, Woodland: WOOD, Flower: BUGS, 'Dig site': DIG }[n] || null; },
   buttons() {
     const nm = POP_LAYOUTS[this.layout], l = [{ label: 'Board: ' + nm + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; try { localStorage.setItem('fs-popboard', POP_LAYOUTS[i]); } catch (e) {} this.init(); hintEl.textContent = this.hint; A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); updateAct(); }, this.thumbs()) }];
+    l.push({ label: 'Sound: ' + POP_SOUNDS[this.snd], fn: () => { this.snd = (this.snd + 1) % POP_SOUNDS.length; try { localStorage.setItem('fs-popsound', POP_SOUNDS[this.snd]); } catch (e) {} [2, 4, 7].forEach((k, i) => this.voice(k, 1, 1, i * 0.14)); buzz(8); updateAct(); } });
     if (nm === 'Pop the answers') l.push({ label: 'Table: ' + this.table + '  ›', fn: () => openPicker('Which times table?', Array.from({ length: 12 }, (_, i) => String(i + 1)), () => this.table - 1, i => { this.table = i + 1; this.init(); buzz(10); updateAct(); }) });
     if (this.hides()) l.push({ label: { Galaxy: 'New galaxy', 'Rock pool': 'New rock pool', Woodland: 'New tree', Flower: 'New visitors', 'Dig site': 'New dig' }[nm], fn: () => { this.seed = 1 + Math.floor(Math.random() * 1e6); this.init(); A.tone({ f: 320, to: 760, dur: 0.16, vol: 0.14 }); buzz(12); } });
+    if (l.length > 2 && innerWidth < 500) { l[0].label = nm + '  ›'; l[1].label = '♪ ' + POP_SOUNDS[this.snd]; }
     return l;
   },
   // little pictures for the board menu, drawn by the boards themselves
@@ -2147,14 +2152,21 @@ const pop = {
     });
   },
   sparkle(b, n) { if (calm || this.bits.length > 160) return; for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), v = b.r * rand(0.03, 0.085); this.bits.push({ x: b.x + Math.cos(a) * b.r * 0.7, y: b.y + Math.sin(a) * b.r * 0.7, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rand(0.8, 1.25), s: b.r * rand(0.025, 0.07), h: [46, 330, 190, 280][i % 4] }); } },
+  // one bubble's sound. i: which note. up: it is springing back, so quieter
+  voice(i, k, low, at = 0, up = false) {
+    const n = POP_NOTES[i % 10], odd = Math.floor(i / 10) % 2, S0 = POP_SOUNDS[this.snd];
+    if (S0 === 'Bubbles') { const f = rand(380, 760) * k * (up ? 1.35 : 1), v = up ? 0.5 : 1; A.tone({ f, to: f * 2.3, glide: 0.06, dur: 0.075, att: 0.006, vol: 0.34 * v, at }); if (!up) A.tone({ f: f * 1.9, to: f * 3.1, glide: 0.04, dur: 0.045, att: 0.008, vol: 0.1, at: at + rand(0.03, 0.05) }); A.noise({ f: 3200, q: 0.8, dur: 0.01, vol: 0.05 * v, at }); return; }
+    if (S0 === 'Musical') { const f = n * (odd ? 0.5 : 1); if (up) { A.tone({ f, dur: 0.16, att: 0.004, vol: 0.09, at }); return; } A.tone({ f, dur: 0.5, att: 0.003, vol: 0.26, at }); A.tone({ f: f * 3.93, dur: 0.09, att: 0.002, vol: 0.06, at }); A.tone({ f: 160, to: 75, glide: 0.04, dur: 0.06, vol: 0.16, at }); A.noise({ f: 1400, q: 1, dur: 0.012, vol: 0.06, at }); return; }
+    const f = n * (odd ? 1 : 0.5) * k; if (up) { A.tone({ f, to: f * 2, glide: 0.04, dur: 0.06, vol: 0.18, at }); return; }
+    A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.05, dur: 0.09, vol: 0.24, at }); A.tone({ f: 150 * low, to: 70, glide: 0.05, dur: 0.08, vol: 0.26, at }); A.noise({ f: 1500, q: 1, dur: 0.015, vol: 0.1, at });
+  },
   toggle(b, force) {
     if (b.header || b.gone) return;
     const nx = force != null ? force : !b.popped; if (b.popped === nx) return;
     b.popped = nx; b.rip = 1; b.wv = nx ? -0.11 : 0.09; b.at = performance.now(); const T = this.hides(), M = Math.min(W, H);
-    const f = POP_NOTES[b.id % POP_NOTES.length] * (Math.floor(b.id / POP_NOTES.length) % 2 ? 1 : 0.5) * (T ? b.tone : 1);
     if (nx) {
       // a soft rubbery thup: a low bump, a quick rising blip and a tiny click
-      A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.05, dur: 0.09, vol: 0.24 }); A.tone({ f: 150 * b.tone, to: 70, glide: 0.05, dur: 0.08, vol: 0.26 }); A.noise({ f: 1500, q: 1, dur: 0.015, vol: 0.1 }); buzz(12); if (b.label != null) this.last = { b, t: performance.now() };
+      this.voice(b.count ? b.count - 1 : b.id, T ? b.tone : 1, b.tone); buzz(12); if (b.label != null) this.last = { b, t: performance.now() };
       if (b.big) { [5, 7, 8, 9].forEach((k, i) => A.tone({ f: POP_NOTES[k], dur: 0.45, vol: 0.06, at: 0.06 + i * 0.06 })); this.sparkle(b, 34); }
       if (b.q != null) this.sparkle(b, 16);
       if (T === SKY) { const n = POP_NOTES[(b.id * 3) % 10] * 2; A.tone({ f: n, dur: 0.5, vol: 0.045, at: 0.05 }); A.tone({ f: n * 1.5, dur: 0.4, vol: 0.028, at: 0.11 }); }
@@ -2163,7 +2175,7 @@ const pop = {
       if (T === DIG) { A.noise({ ft: 'lowpass', f: 1100, dur: 0.13, vol: 0.13, at: 0.01 }); A.noise({ f: 2400, q: 1.4, dur: 0.05, vol: 0.05, at: 0.05 }); A.tone({ f: b.k === 'crystal' ? 1568 : 1050 * b.tone, dur: b.k === 'crystal' ? 0.5 : 0.09, vol: 0.03, at: 0.07 }); }
       if (T === BUGS) { if (b.k === 'bee') A.tone({ type: 'sawtooth', f: 175, to: 205, dur: 0.34, att: 0.06, vol: 0.035, lp: 750, vib: [24, 12], at: 0.06 }); else A.tone({ f: POP_NOTES[b.id % 10] * 1.5, dur: 0.22, vol: 0.035, at: 0.06 }); }
       if (T && !calm && this.bits.length < 160) for (let i = 0; i < 7; i++) { const a = rand(0, TAU), v = M * rand(0.003, 0.009); this.bits.push({ x: b.x + Math.cos(a) * b.r * 0.8, y: b.y + Math.sin(a) * b.r * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (T === POOL ? M * 0.004 : 0), l: 1, s: M * rand(0.004, 0.009), h: b.hue }); }
-    } else { A.tone({ f: f, to: f * 2, glide: 0.04, dur: 0.06, vol: 0.18 }); buzz(7); }
+    } else { this.voice(b.count ? b.count - 1 : b.id, T ? b.tone : 1, b.tone, 0, true); buzz(7); }
     const pops = this.b.filter(x => !x.header && !x.key && !x.gone), B = this.b;
     if (!b.key && !b.big && !this.resetting && pops.every(x => x.popped)) {
       this.resetting = true; const gapMs = Math.max(6, Math.min(T ? 45 : 30, 1500 / pops.length)), wait = T ? 3400 : 450;
