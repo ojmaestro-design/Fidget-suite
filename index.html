@@ -1288,12 +1288,10 @@ const keys = {
     try { this.bare = mk(false); this.art = mk(true); } finally { g = was; }
   },
   draw() {
-    if (!this.art) this.paint(); const now = performance.now(), put = (c, x, y, w, h) => { const X = Math.floor((x + OX) * dpr), Y = Math.floor((y + OY) * dpr), w2 = Math.ceil(w * dpr), h2 = Math.ceil(h * dpr); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, X, Y, w2, h2, X, Y, w2, h2); g.restore(); };
+    if (!this.art) this.paint(); const now = performance.now();
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.art, 0, 0); g.restore(); const busy = this.list.filter(k => { k.d += ((k.on ? 1 : 0) - k.d) * (k.on ? 0.65 : 0.32); k.lit = Math.max(k.on ? 0.55 : 0, k.lit - 0.05); if (k.d < 0.02 && k.lit < 0.02) { k.d = 0; return false; } return true; });
-    busy.forEach(k => { const a = this.at3(k.x, k.y), b = this.at3(k.x + k.w, k.y), c = this.at3(k.x, k.y + k.h), z = this.at3(k.x + k.w, k.y + k.h), x = Math.min(a[0], c[0]) - 2, e = this.kh * 0.2; put(this.bare, x, a[1] - e - 1, Math.max(b[0], z[0]) + 2 - x, k.h + e + 3);
-      // the keys behind and in front overlap it slightly, so they are put back too
-      this.list.forEach(q => { if (q !== k && !busy.includes(q) && q.x < k.x + k.w + 4 && q.x + q.w > k.x - 4 && Math.abs(q.y - k.y) < k.h * 1.5) q.redo = true; }); });
-    this.list.forEach(k => { if (k.redo || busy.includes(k)) { k.redo = false; this.key(k, k.d); } });
+    // each row overlaps the one behind, so while anything is moving they are all drawn again, back to front
+    if (busy.length) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bare, 0, 0); g.restore(); this.list.forEach(k => this.key(k, k.d)); }
     // what you typed, like a plain page in a notes app. The newest line is always in view unless you drag back
     const [x, y, w, h, r] = this.glass(), pad = this.fs * 0.75, lh = this.fs * 1.36; g.font = this.font; g.textBaseline = 'middle'; g.textAlign = 'left'; const L = this.lay(w - pad * 2), all = L.length * lh + pad * 1.2; this.most = Math.max(0, all - h); this.scroll = Math.min(this.scroll, this.most);
     const top = y + pad * 0.6 - this.most + this.scroll; g.save(); rr(x, y, w, h, r); g.clip(); g.fillStyle = '#26232e'; L.forEach((l, j) => { const Y = top + (j + 0.5) * lh; if (Y > y - lh && Y < y + h + lh) g.fillText(l, x + pad, Y); });
