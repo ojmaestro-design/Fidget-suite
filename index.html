@@ -1202,7 +1202,7 @@ const keys = {
   list: [], text: '', gone: '', scroll: 0, voice: 0, cols: 0, art: null, held: new Map(), at: 0,
   init() {
     try { this.voice = clamp(localStorage.getItem('fs-keyvoice') | 0, 0, KEY_VOICES.length - 1); this.cols = clamp(localStorage.getItem('fs-keycols') | 0, 0, KEY_COLS.length - 1); if (!this.read) { this.read = true; this.text = (localStorage.getItem('fs-note') || '').slice(0, 3000); } } catch (e) {}
-    this.letGo(); this.art = null; this.list = []; const M = Math.min(W, H), side = W > H * 1.05, m = this.m = clamp(M * 0.035, 7, 30), pad = this.pad = clamp(M * 0.03, 7, 24), km = this.km = side ? W * 0.1 : M > 560 ? W * 0.065 : m, iw = W - 2 * km - 2 * pad, gap = this.gap = clamp(iw * 0.01, 3, 10), u = (iw - 9 * gap) / 10;
+    this.letGo(); bin(this.art); this.art = null; this.list = []; const M = Math.min(W, H), side = W > H * 1.05, m = this.m = clamp(M * 0.035, 7, 30), pad = this.pad = clamp(M * 0.03, 7, 24), km = this.km = side ? W * 0.1 : M > 560 ? W * 0.065 : m, iw = W - 2 * km - 2 * pad, gap = this.gap = clamp(iw * 0.01, 3, 10), u = (iw - 9 * gap) / 10;
     // a monitor at the back of the desk, a keyboard in front of it. The far edge of the keyboard is a little narrower, because it is further away
     const foot = this.foot = clamp(H * 0.05, 10, 44), lip = this.lip = clamp(M * 0.03, 6, 22), room = H - 2 * m - lip - foot - 2 * pad, sh0 = H * 0.25, kh = Math.min(u * 0.98, (room - sh0) / 5 - gap), dh = this.dh = 5 * (kh + gap) - gap + 2 * pad, over = this.over = M * 0.12, sh = this.sh = H - m - lip - foot - dh + over, top = this.top = -OY - over, X = -OX + km; this.kh = kh;
     const mm = side ? W * 0.035 : M > 560 ? W * 0.018 : 3; this.sx = -OX + mm; this.sw = W - 2 * mm; this.kx = X; this.kw = W - 2 * km; // the monitor is always wider than the keyboard
@@ -1215,7 +1215,7 @@ const keys = {
   // where a spot on the keyboard shows on the screen. z: how far it stands up
   at3(x, y, z = 0) { const k = this.far + (1 - this.far) * clamp((y - this.dy) / this.dh, 0, 1.2); return [C + (x - C) * k, y - z]; },
   nextVoice() { this.voice = (this.voice + 1) % KEY_VOICES.length; try { localStorage.setItem('fs-keyvoice', this.voice); } catch (e) {} const v = KEY_VOICES[this.voice]; [2, 1, 0].forEach((r, i) => setTimeout(() => v.down(r, 4), i * 130)); buzz(10); },
-  setCols(i) { this.cols = i; try { localStorage.setItem('fs-keycols', this.cols); } catch (e) {} this.art = null; A.tone({ f: 500, to: 900, dur: 0.12, vol: 0.1 }); buzz(8); },
+  setCols(i) { this.cols = i; try { localStorage.setItem('fs-keycols', this.cols); } catch (e) {} bin(this.art); this.art = null; A.tone({ f: 500, to: 900, dur: 0.12, vol: 0.1 }); buzz(8); },
   tone(k) { const c = parseInt(KEY_COLS[this.cols].c[k.n ? 5 : k.r].slice(1), 16); return rgbHsl(c >> 16, (c >> 8) & 255, c & 255); },
   // ---- touch. Every finger can hold its own key, and the nearest key counts, so small misses still type
   find(P) { const k = this.far + (1 - this.far) * clamp((P.y - this.dy) / this.dh, 0, 1.2); P = { x: C + (P.x - C) / k, y: P.y + this.kh * 0.08 }; let b = null, bd = this.gap * 0.5 + 9; this.list.forEach(k => { const d = Math.hypot(Math.max(k.x - P.x, 0, P.x - k.x - k.w), Math.max(k.y - P.y, 0, P.y - k.y - k.h)); if (d < bd) { bd = d; b = k; } }); return b; },
@@ -1232,8 +1232,8 @@ const keys = {
   press(k, again) {
     const v = KEY_VOICES[this.voice];
     if (!again) v.down(Math.min(4, k.r), k.c, k); this.scroll = 0; this.at = performance.now();
-    if (k.t === 'Clear') { if (this.gone) { this.text = this.gone; this.gone = ''; } else { this.gone = this.text; this.text = ''; } this.art = null; this.save(); return; }
-    if (this.gone) { this.gone = ''; this.art = null; }
+    if (k.t === 'Clear') { if (this.gone) { this.text = this.gone; this.gone = ''; } else { this.gone = this.text; this.text = ''; } bin(this.art); this.art = null; this.save(); return; }
+    if (this.gone) { this.gone = ''; bin(this.art); this.art = null; }
     if (k.t === 'back') { this.text = [...this.text].slice(0, -1).join(''); this.save(); return; }
     if (this.text.length >= 3000) { flashMsg('This page is full.'); return; }
     if (k.t === 'Enter') { this.text += '\n'; if (v.line) v.line(); }
@@ -1297,7 +1297,7 @@ const keys = {
   },
   paint() {
     const was = g, mk = on => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); this.scene(); if (on) this.list.forEach(k => this.key(k, 0)); return c; };
-    try { this.bare = mk(false); this.art = mk(true); } finally { g = was; }
+    bin(this.bare); bin(this.art); try { this.bare = mk(false); this.art = mk(true); } finally { g = was; }
   },
   draw() {
     if (!this.art) this.paint(); const now = performance.now();
@@ -1845,6 +1845,8 @@ const POP_HEADS = { 0: 'Something hiding', 5: 'Shapes', 9: 'Numbers' };
 const POP_BACK = { Galaxy: ['#4a2f9c', '#1a1450'], 'Rock pool': ['#f3d9a4', '#c99a62'], Woodland: ['#34508a', '#121b40'], 'Dig site': ['#a9583f', '#5d2b35'], Rainbow: ['#2c8f9e', '#134a66'], Heart: ['#7a5bd6', '#3b2a86'], Star: ['#3b7fd4', '#1f3f8f'], Flower: ['#58b38a', '#1f6b62'], Spiral: ['#e58a6b', '#97406b'], 'Times tables': ['#2b8a94', '#154a5e'], 'Pop the answers': ['#2b8a94', '#154a5e'], '100 square': ['#2b8a94', '#154a5e'], Calculator: ['#2b8a94', '#154a5e'] };
 // the calculator: whole numbers, six figures typed in, answers up to twelve. Times and dividing make rows of bubbles: up to 12 one way and 20 the other. More than 12 rows become stacks side by side
 const CALC_KEYS = '789÷456×123−C0=+', CALC_TYPED = 6, CALC_TOP = 999999999999, CALC_ROWS = 12, CALC_LONG = 20;
+// iPads are slow to take back the memory of pictures that are finished with, so hand it back at once
+function bin(a) { if (!a) return; if (a instanceof HTMLCanvasElement) a.width = a.height = 0; else if (a.constructor === Object || Array.isArray(a)) Object.values(a).forEach(bin); }
 const blobPath = (c, x, y, r, sh) => { c.beginPath(); if (!sh) { c.arc(x, y, r, 0, TAU); return; } const n = sh.length; for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = r * sh[i % n]; c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } c.closePath(); };
 // the light on a rubber bubble, worked out once and laid over any colour. up: a dome. down: the hollow it leaves
 function popLight(up, N, sh) {
@@ -1948,12 +1950,14 @@ const pop = {
   // little pictures for the board menu, drawn by the boards themselves
   thumbs() {
     if (this.th) return this.th; const was = [g, W, H, S, C, R, OX, OY, dpr], keep = { layout: this.layout, b: this.b, art: this.art, last: this.last, capH: this.capH, resetting: this.resetting, bits: this.bits, party: this.party, mat: this.mat, wheel: this.wheel, seed: this.seed, table: this.table, screen: this.screen, zoom: this.zoom };
+    this.b = []; this.art = this.wheel = null; // these are kept for afterwards, so the little pictures must not clear them
     const c = document.createElement('canvas'), n = 132; c.width = c.height = n * 2; g = c.getContext('2d'); W = H = S = n; C = n / 2; R = n * 0.47; OX = OY = 0; dpr = 2; this.th = []; this.th.heads = POP_HEADS; this.seed = 4;
     try { POP_LAYOUTS.forEach((_, i) => { this.layout = i; this.init(); if (this.hides()) this.b.forEach((b, k) => { if (k % 5 < 2) { b.popped = true; b.an = 1; } }); this.last = null; g.setTransform(2, 0, 0, 2, 0, 0); this.capH = 0; this.draw(); this.th.push(c.toDataURL()); }); }
-    finally { [g, W, H, S, C, R, OX, OY, dpr] = was; Object.assign(this, keep); } return this.th;
+    finally { this.init(); bin(c); [g, W, H, S, C, R, OX, OY, dpr] = was; Object.assign(this, keep); } return this.th;
   },
   init() {
     if (this.layout == null) { let was = -1; try { was = POP_LAYOUTS.indexOf(localStorage.getItem('fs-popboard')); } catch (e) {} this.layout = Math.max(0, was); }
+    bin(this.art); this.b.forEach(b => { bin(b.skin); bin(b.dn); }); if (this.wheel) { bin(this.wheel.pic); if (this.wheel.old) bin(this.wheel.old.pic); }
     this.b = []; this.resetting = false; this.last = null; this.capH = 0; this.art = null; this.bits = []; this.party = 0; this.wheel = null; this.screen = null; this.zoom = null;
     const x0 = -OX, y0 = -OY, NM = POP_LAYOUTS[this.layout], M = Math.min(W, H), cy0 = C;
     const add = (x, y, r, extra) => this.b.push(Object.assign({ x, y, r, popped: false, an: 0, rip: 0, w: 0, wv: 0 }, extra || {}));
@@ -2099,7 +2103,7 @@ const pop = {
   },
   // put the rows of bubbles out, one row after another, without disturbing the keys being pressed
   lay() {
-    const keys = this.b.filter(b => b.key); this.init(); keys.forEach((k, i) => { this.b[i] = k; }); const q = this.sum.rows; if (!q) return; const t = performance.now(), gapMs = Math.min(150, 900 / q.rows);
+    const keys = this.b.filter(b => b.key), art = this.art; this.art = null; this.init(); this.art = art; keys.forEach((k, i) => { this.b[i] = k; }); const q = this.sum.rows; if (!q) return; const t = performance.now(), gapMs = Math.min(150, 900 / q.rows);
     this.b.forEach(b => { if (!b.key && !b.gone) { b.an = 1; b.born = t + 90 + b.row * gapMs; } }); for (let j = 0; j < q.rows; j++) A.tone({ f: POP_NOTES[j % 10] * (j > 9 ? 2 : 1), to: POP_NOTES[j % 10] * (j > 9 ? 2 : 1) * 1.5, glide: 0.05, dur: 0.1, vol: 0.1, at: (90 + j * gapMs) / 1000 });
   },
   letGo(b) { const wait = Math.max(0, 90 - (performance.now() - b.at)); b.hold = (b.hold || 1) - 1; setTimeout(() => { if (!b.hold) this.toggle(b, false); }, wait); },
@@ -2133,12 +2137,14 @@ const pop = {
     for (let p = 0; p < 2; p++) { run(a, o, w, h, 1, w); run(o, a, h, w, w, 1); }
     for (let i = 0; i < a.length; i++) { const e = clamp((a[i] - 0.42) / 0.58, 0, 1); o[i] = Math.sin(Math.pow(e, 0.8) * Math.PI) * 0.8 + e * 0.35; }
     const z = mat.rim * k * 0.62; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const n = j * w + i, nx = (o[j * w + Math.max(0, i - 1)] - o[j * w + Math.min(w - 1, i + 1)]) * z, ny = (o[Math.max(0, j - 1) * w + i] - o[Math.min(h - 1, j + 1) * w + i]) * z, l = 1 / Math.sqrt(nx * nx + ny * ny + 1), s = (-0.44 * nx - 0.58 * ny + 0.69) * l - 0.69, sp = Math.pow(Math.max(0, (-0.24 * nx - 0.36 * ny + 0.9) * l), 40) * (nx || ny ? Math.min(1, Math.hypot(nx, ny) * 2) : 0) * 0.45, v = s > 0 ? s * 1.1 + sp : s * 0.95; D[n * 4] = D[n * 4 + 1] = D[n * 4 + 2] = v > 0 ? 255 : 0; D[n * 4 + 3] = clamp(Math.abs(v), 0, 0.85) * 255; }
-    y.putImageData(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(sm, 0, 0, rub.width, rub.height); x.setTransform(px, 0, 0, px, OX * px, OY * px);
+    y.putImageData(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(sm, 0, 0, rub.width, rub.height); bin(sm); x.setTransform(px, 0, 0, px, OX * px, OY * px);
     // the collar each bubble sits in
-    if (!this.wheel) this.b.forEach(b => { if (b.header) return; const t = Math.max(1, b.r * 0.07); x.lineWidth = t * 1.6; x.strokeStyle = 'rgba(0,0,0,.26)'; blobPath(x, b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, b.sh); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.36)'; x.lineWidth = t; blobPath(x, b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, b.sh); x.stroke(); });
+    const calc = this.isCalc && this.isCalc();
+    if (!this.wheel) this.b.forEach(b => { if (b.header || calc && !b.key) return; const t = Math.max(1, b.r * 0.07); x.lineWidth = t * 1.6; x.strokeStyle = 'rgba(0,0,0,.26)'; blobPath(x, b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, b.sh); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.36)'; x.lineWidth = t; blobPath(x, b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, b.sh); x.stroke(); });
     if (this.wheel) { const sh = mk(W * px, H * px), z = sh.getContext('2d'), far = sh.width * 2; z.shadowColor = 'rgba(10,6,40,.55)'; z.shadowBlur = M * 0.05 * px; z.shadowOffsetX = far; z.drawImage(rub, -far, 0); this.wheel.pic = { rub, sh, th: this.wheel.baked }; if (again) return; }
-    else { c.save(); c.shadowColor = 'rgba(10,6,40,.55)'; c.shadowBlur = M * 0.05 * px; c.shadowOffsetY = M * 0.028 * px; c.shadowOffsetX = M * 0.012 * px; c.drawImage(rub, 0, 0); c.restore(); }
-    const big = Math.max(...this.b.map(b => b.r)), N = clamp(Math.ceil(big * 2.24 * px), 40, 260); this.art = { back, up: popLight(true, N), dn: popLight(false, N) };
+    else { c.save(); c.shadowColor = 'rgba(10,6,40,.55)'; c.shadowBlur = M * 0.05 * px; c.shadowOffsetY = M * 0.028 * px; c.shadowOffsetX = M * 0.012 * px; c.drawImage(rub, 0, 0); c.restore(); bin(rub); }
+    const big = calc ? 116 / px : Math.max(...this.b.map(b => b.r)), N = clamp(Math.ceil(big * 2.24 * px), 40, 260); this.art = { back, up: popLight(true, N), dn: popLight(false, N) };
+    if (calc) { const n = 360, k = this.art.ring = mk(n, n).getContext('2d').canvas, y = k.getContext('2d'), h = n / 2, r = h / 1.2, t = r * 0.07; y.lineWidth = t * 1.6; y.strokeStyle = 'rgba(0,0,0,.26)'; blobPath(y, h - t * 0.4, h - t * 0.5, r * 1.03); y.stroke(); y.strokeStyle = 'rgba(255,255,255,.36)'; y.lineWidth = t; blobPath(y, h + t * 0.6, h + t * 0.8, r * 1.04); y.stroke(); }
     if (!this.hides()) return;
     // stones and clouds have their own markings, so each gets its own picture
     this.b.forEach(b => {
@@ -2206,9 +2212,9 @@ const pop = {
     const w = this.wheel, now = performance.now(), dt = Math.min(0.05, (now - w.last) / 1000); w.last = now; if (w.id == null) { w.th += w.om * dt; w.om *= Math.exp(-dt * (calm ? 1.5 : 0.62)); if (Math.abs(w.om) < 0.05) w.om = 0; }
     const moving = w.id != null || w.om !== 0; if (moving) { w.still = now; w.place(w.th); const n = Math.floor(w.th / (TAU / 10)); if (n !== w.click) { w.click = n; if (cur === this) { A.tone({ f: POP_NOTES[((n % 10) + 10) % 10] * 1.5, dur: 0.16, vol: 0.035 }); buzz(4, false); } } }
     // once it has stopped, paint it again so the light falls the right way, and melt from one to the other
-    if (!moving && w.th !== w.baked && now - w.still > 220 && !ptrs.size) { w.old = { pic: w.pic, t: now }; w.baked = w.th; w.turn(w.th); this.paint(true); w.old.t = performance.now(); }
+    if (!moving && w.th !== w.baked && now - w.still > 220 && !ptrs.size) { if (w.old) bin(w.old.pic); w.old = { pic: w.pic, t: now }; w.baked = w.th; w.turn(w.th); this.paint(true); w.old.t = performance.now(); }
     const lay = (pic, al) => { const M = Math.min(W, H); [[pic.sh, M * 0.012, M * 0.028], [pic.rub, 0, 0]].forEach(([im, ox, oy]) => { g.save(); g.globalAlpha = al; g.translate(C + ox, C + oy); g.scale(w.kx, w.ky); g.rotate(w.th - pic.th); g.scale(1 / w.kx, 1 / w.ky); g.translate(-C, -C); g.drawImage(im, -OX, -OY, W, H); g.restore(); }); };
-    lay(w.pic, 1); if (w.old) { const f = (now - w.old.t) / 350; if (f >= 1) w.old = null; else lay(w.old.pic, 1 - f); }
+    lay(w.pic, 1); if (w.old) { const f = (now - w.old.t) / 350; if (f >= 1) { bin(w.old.pic); w.old = null; } else lay(w.old.pic, 1 - f); }
     this.b.forEach(b => { const t = Math.max(1, b.r * 0.07); g.lineWidth = t * 1.6; g.strokeStyle = 'rgba(0,0,0,.26)'; g.beginPath(); g.arc(b.x - t * 0.4, b.y - t * 0.5, b.r * 1.03, 0, TAU); g.stroke(); g.lineWidth = t; g.strokeStyle = 'rgba(255,255,255,.36)'; g.beginPath(); g.arc(b.x + t * 0.6, b.y + t * 0.8, b.r * 1.04, 0, TAU); g.stroke(); });
   },
   down(P) { if (this.isCalc()) { const b = this.b.map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (!b || b[0] > 10) return; if (b[1].key) { P.key = b[1]; b[1].hold = (b[1].hold || 0) + 1; b[1].popped = false; this.toggle(b[1], true); this.press(b[1].key); return; } } let hit = this.under(P, 1.05); if (!hit.length) { const n = this.b.filter(b => !b.header).map(b => [Math.hypot(P.x - b.x, P.y - b.y) - b.r, b]).sort((a, b) => a[0] - b[0])[0]; if (n && n[0] < 12) hit = [n[1]]; } const w = this.wheel; if (w && w.id == null && (!hit.length || hit[0].home)) { w.id = P.id; P.core = hit[0]; P.gx = P.x; P.gy = P.y; P.ga = null; P.gt = performance.now(); P.turned = false; P.seen = new Set(); this.spinBy(P); return; } P.seen = new Set(hit.map(b => b.id)); if (this.party && this.resetting) return; hit.forEach(b => this.toggle(b)); if (hit[0]) this.look(P, hit[0]); },
@@ -2238,6 +2244,7 @@ const pop = {
         g.fillStyle = on ? '#1d1626' : '#fff'; g.font = `800 ${Math.round(b.r * 0.95)}px ui-rounded, system-ui, sans-serif`; g.fillText(String(b.label), b.x, b.y + 1);
         return;
       }
+      if (L.ring && !b.key) { const e = b.r * 1.2; g.drawImage(L.ring, b.x - e, b.y - e, e * 2, e * 2); }
       if (b.born && t < b.born) b.an = 1; else if (b.born) { b.born = 0; b.rip = 1; b.wv = 0.09; }
       b.an += ((b.popped || b.born ? 1 : 0) - b.an) * 0.3; b.rip = Math.max(0, b.rip - 0.05); b.wv += -b.w * 0.24; b.wv *= 0.82; b.w += b.wv;
       const h = b.hue, e = b.r * (1 + b.w) * 1.12, dark = h % 360 > 212 && h % 360 < 305;
@@ -4611,7 +4618,7 @@ const darts = {
   buttons() { return [{ label: 'Take the darts out', fn: () => this.clear() }, { label: 'Maths: ' + (this.maths ? 'on' : 'off'), fn: () => { this.maths = !this.maths; try { localStorage.setItem('fs-dartmaths', this.maths ? '1' : '0'); } catch (e) {} this.init(); buzz(8); } }]; },
   init() {
     try { this.maths = localStorage.getItem('fs-dartmaths') !== '0'; } catch (e) {}
-    this.art = null; this.hold = null; this.air = []; this.out = []; this.bits = []; const side = this.side = W > H * 1.05, m = clamp(Math.min(W, H) * 0.02, 6, 16);
+    bin(this.art); if (this.slate) bin(this.slate.c); this.art = null; this.hold = null; this.air = []; this.out = []; this.bits = []; const side = this.side = W > H * 1.05, m = clamp(Math.min(W, H) * 0.02, 6, 16);
     const on = this.maths, ph = on && !side ? clamp(H * 0.115, 40, 124) : 0, low = H * (side ? 0.27 : 0.26), room = H - ph - low - m * (ph ? 3 : 2), r = this.r = Math.min(room / 2, W * (side ? 0.27 : 0.45)); this.m = m;
     this.x = C; this.y = -OY + m * (ph ? 2 : 1) + ph + r + Math.max(0, room / 2 - r) * 0.3; this.sc = Math.min(low * 0.72 / 118, 1.35, W / 360); this.low = -OY + H - 118 * this.sc * 0.9;
     const gap = W / 2 - r, sw = Math.min(gap - m * 2.5, 300), sh = Math.min(sw * 1.22, H * 0.74); this.sl = !on ? null : side ? { x: -OX + (gap - sw) / 2, y: this.y - sh / 2, w: sw, h: sh } : { x: this.x - Math.min(W - 2 * m, 760) / 2, y: -OY + m, w: Math.min(W - 2 * m, 760), h: ph }; this.slate = null;
@@ -4710,7 +4717,7 @@ const darts = {
   board() {
     const B = this.sl; if (!B) return; const { one, sum } = this.words(), key = JSON.stringify([one, sum]);
     if (!this.slate || this.slate.key !== key) {
-      const c = document.createElement('canvas'), was = g; c.width = Math.ceil(B.w * dpr); c.height = Math.ceil(B.h * dpr);
+      if (this.slate) bin(this.slate.c); const c = document.createElement('canvas'), was = g; c.width = Math.ceil(B.w * dpr); c.height = Math.ceil(B.h * dpr);
       try {
         g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, -B.x * dpr, -B.y * dpr); const x = B.x + B.w / 2, y = B.y, h = B.h, w = B.w, W1 = '#f3f5ee';
         if (!this.side) { if (!sum.length) this.say(one, x, y + h / 2, h * 0.36, w * 0.88); else { this.say(one, x, y + h * 0.31, h * 0.32, w * 0.88); this.say(sum, x, y + h * 0.69, h * 0.32, w * 0.88); } }
@@ -4809,7 +4816,7 @@ const home = {
   id: 'home', name: 'Fidget Suite', col: '#2dd4bf', nm: 'Home', hint: 'Pop a window to go in. The little ones are just for popping.', b: [], bits: [], go: null, back: null, last: 0, pal: null, shells: null, sp: [],
   hides() { return null; }, paint: pop.paint,
   init() {
-    const was = new Map(this.b.filter(b => !b.door).map(b => [b.id, b])); this.b = []; this.art = null; this.bits = []; this.go = null;
+    const was = new Map(this.b.filter(b => !b.door).map(b => [b.id, b])); bin(this.art); this.b = []; this.art = null; this.bits = []; this.go = null;
     const M = Math.min(W, H), n = DOORS.length, fit = k => Math.min(W / k, H / Math.ceil(n / k) * 0.86) - (Math.ceil(n / k) * k - n) * 0.01, cols = [2, 3, 4, 5, 6, 7].reduce((a, k) => fit(k) > fit(a) ? k : a, 2), rows = Math.ceil(n / cols), m = M * 0.025, pad = M * 0.03, X = -OX + m, Y = -OY + m, w = W - m * 2, h = H - m * 2, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows, lab = this.lab = clamp(Math.min(cw * 0.115, ch * 0.12), 11, 25), r = Math.min(cw * 0.45, (ch - lab * 1.75) * 0.47);
     DOORS.forEach((d, i) => { const j0 = Math.floor(i / cols), gapL = j0 === rows - 1 ? (rows * cols - n) / 2 : 0, x = X + pad + cw * (i % cols + 0.5 + gapL), y = Y + pad + ch * Math.floor(i / cols) + ch / 2 - lab * 0.85; this.b.push({ id: i, door: d, x, y, r, w: 0, wv: 0, t: i * 1.7, ex: 0 }); });
     // little bubbles in the gaps, where four windows meet
