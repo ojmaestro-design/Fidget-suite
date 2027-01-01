@@ -240,7 +240,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. However you are holding it when tilt comes on is level; press <b>Level it here</b> any time to set it again. If the marbles ever roll the wrong way, tap <b>Fix tilt</b> and tip the bottom edge towards you.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
-      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: Keyboard</b> for big clicky keys with a screen to type on. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
+      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: Keyboard</b> for big clacky keys and a page to type on. What you type stays there until you press Clear. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
       <li><b>Darts</b>: flick a dart upwards at the board. A faster flick lands higher. The maths at the top shows what you scored, and you can switch it off.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
       <li><b>Pop</b> has a galaxy you can spin from its middle, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables and 100 square. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
@@ -485,6 +485,22 @@ const A = {
     if (heavy) { this.tone({ f: 2350 * m, dur: 0.22, vol: a * 0.13 }); this.tone({ f: 3710 * m, dur: 0.12, vol: a * 0.08 }); }
     else this.tone({ f: (name === 'Zoomy' ? 2900 : 2300) * m, dur: 0.045, vol: a * 0.28 });
   },
+  // a real key is a hard snap, not a note: the switch clicks, then a moment later the key hits the bottom and the whole case rattles for about a hundredth of a second.
+  // Each one is worked out once, from many short rings and a burst of hiss, and then replayed. kind: 0 keyboard, 1 typewriter. r: which row. up: letting go
+  clack(kind, r, up, vol, rate) {
+    if (!this.ok() || this.live > 48) return; const c = this.ctx, sr = c.sampleRate, K = this.keyBufs || (this.keyBufs = {}), id = [kind, r, up ? 1 : 0, Math.floor(Math.random() * 3)].join();
+    let b = K[id]; if (!b) {
+      const n = Math.floor(sr * (kind ? 0.16 : 0.09)), d = (b = K[id] = c.createBuffer(1, n, sr)).getChannelData(0), k = [1.16, 1, 0.86, 0.66, 0.94][r] * (up ? 1.22 : 1);
+      const ring = (at, f, ms, a) => { f *= rand(0.96, 1.04); const q = rand(0, TAU), s0 = Math.floor(at * sr), t = ms / 1000 * sr; for (let i = s0; i < Math.min(n, s0 + t * 7); i++) d[i] += a * Math.exp(-(i - s0) / t) * Math.sin((i - s0) / sr * f * TAU + q) * Math.min(1, (i - s0) / 6); };
+      const hiss = (at, ms, a) => { let l = 0; const s0 = Math.floor(at * sr), t = ms / 1000 * sr; for (let i = s0; i < Math.min(n, s0 + t * 7); i++) { const w = Math.random() * 2 - 1; d[i] += a * (w - l * 0.75) * Math.exp(-(i - s0) / t); l = w; } };
+      if (!up) { hiss(0, 0.9, 0.5); ring(0, 3900 * k, 1.6, 0.4); ring(0, 6900 * k, 1.3, 0.4); }
+      const B = up ? 0 : 0.011; hiss(B, 2.6, 0.75); [[330, 7, 0.45], [800, 6, 0.4], [1180, 7, 0.55], [1950, 5, 0.65], [2750, 4, 0.5], [3300, 4, 0.5], [4950, 3.4, 0.55], [6500, 4.2, 0.6], [7900, 3, 0.35]].forEach(([f, ms, a]) => ring(B, f * k, ms, a));
+      if (r === 3 && !up) { ring(B, 155, 16, 1.5); ring(B, 250, 12, 0.9); ring(B + 0.006, 1500, 7, 0.4); }
+      if (kind) { ring(B, 2240 * k, 26, 0.55); ring(B, 3710 * k, 18, 0.35); ring(B, 190, 14, 1.1); hiss(B + 0.004, 4, 0.6); }
+      let top = 0; for (let i = 0; i < n; i++) top = Math.max(top, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] /= top;
+    }
+    const q = c.createBufferSource(), g = c.createGain(); q.buffer = b; q.playbackRate.value = rate * rand(0.97, 1.03); g.gain.value = vol * rand(0.88, 1); q.connect(g); g.connect(this.out); this.live++; q.onended = () => { this.live--; g.disconnect(); }; q.start();
+  },
   sandStop() {
     if (!this.sandSrc || !this.ctx) return;
     const ss = this.sandSrc; this.sandSrc = null;
@@ -598,7 +614,7 @@ function radialBg(c1, c2, cy) {
 /* ================= MODE 1: SWITCHBOARD (fills the screen like a fidget board) ================= */
 const board = {
   id: 'switches', name: 'Switches', col: '#fb7185',
-  own: false, kb: false, get hint() { return this.kb ? 'Type anything you like. Clear wipes the screen.' : !this.own ? 'Flick, press, slide, spin the cogs, twang the spring, turn the dial.' : kit.building ? 'Tap or drag parts in. Tap one to change it.' : 'Your own board. Press Build to change it.'; },
+  own: false, kb: false, get hint() { return this.kb ? 'Type anything you like. It stays here for next time.' : !this.own ? 'Flick, press, slide, spin the cogs, twang the spring, turn the dial.' : kit.building ? 'Tap or drag parts in. Tap one to change it.' : 'Your own board. Press Build to change it.'; },
   pack: 0, toggles: [], side: [], small: [], big: null, slider: null, held: new Map(), confetti: [], chase: 0,
   gears: [], ga: 0, gv: 0, gTooth: 0, lastTick: 0, dial: null, spring: null, u: 100,
   accent() { return this.kb ? '#a78bfa' : PACKS[this.pack].col; },
@@ -678,7 +694,7 @@ const board = {
     else if (h.k === 's') this.slideTo(P.x);
   },
   move(P) {
-    if (this.kb) return;
+    if (this.kb) { keys.move(P); return; }
     if (this.own) { kit.move(P); return; }
     const h = this.held.get(P.id); if (!h) return;
     if (h.k === 't' && !h.flipped) {
@@ -1156,13 +1172,13 @@ const BOARD_NAMES = ['Classic', 'My own', 'Keyboard'];
 const KEY_COLS = [[350, 24, 140, 195, 265], [205, 265, 320, 45, 165], [45, 90, 165, 200, 330], [285, 320, 350, 20, 200], [180, 205, 235, 275, 340]];
 // each row sounds different, and every key in a row is very slightly different from the one beside it. r: row 0 to 3, or 4 for Clear and rub out. c: how far along
 const KEY_VOICES = [
-  { name: 'Clicky',
-    down(r, c) { const [n, q, b, d, v] = [[4300, 2.5, 620, 0.03, 0.17], [3000, 2, 400, 0.038, 0.22], [1900, 1.6, 265, 0.05, 0.28], [1100, 1, 150, 0.085, 0.36], [3600, 3, 320, 0.04, 0.22]][r], k = 1 + (c - 4.5) * 0.012; A.noise({ f: n * k, q, dur: 0.012 + d * 0.25, vol: v }); A.tone({ type: 'triangle', f: b * k, to: b * 0.5, dur: d, vol: v * 1.1 }); },
-    up(r) { A.noise({ f: [5200, 3900, 2700, 1700, 4400][r], q: 3, dur: 0.01, vol: 0.09 }); } },
+  { name: 'Clacky',
+    down(r, c) { A.clack(0, r, false, r === 3 ? 0.8 : 0.66, 1 + (c - 4.5) * 0.012); },
+    up(r) { A.clack(0, r, true, 0.26, 1); } },
   { name: 'Typewriter',
-    down(r, c) { const k = 1 + (c - 4.5) * 0.015, f = [2300, 1850, 1450, 700, 1700][r] * k; A.noise({ f: [3800, 3100, 2400, 1000, 3000][r], q: 1.2, dur: 0.018, vol: 0.3 }); A.tone({ f, dur: 0.045, vol: 0.05 }); A.tone({ type: 'triangle', f: [210, 180, 150, 95, 160][r], to: 70, dur: 0.05, vol: 0.3, at: 0.006 }); },
-    up(r) { A.noise({ f: 2200, q: 2, dur: 0.012, vol: 0.08 }); },
-    clear() { for (let i = 0; i < 9; i++) A.noise({ f: 2600, q: 4, dur: 0.01, vol: 0.13, at: i * 0.024 }); A.tone({ f: 2093, dur: 0.9, vol: 0.13, at: 0.25 }); A.tone({ f: 5274, dur: 0.35, vol: 0.035, at: 0.25 }); } },
+    down(r, c) { A.clack(1, r, false, 0.72, 1 + (c - 4.5) * 0.012); },
+    up(r) { A.clack(1, r, true, 0.16, 1); },
+    line() { for (let i = 0; i < 9; i++) A.noise({ f: 2600, q: 4, dur: 0.01, vol: 0.13, at: i * 0.024 }); A.tone({ f: 2093, dur: 0.9, vol: 0.13, at: 0.25 }); A.tone({ f: 5274, dur: 0.35, vol: 0.035, at: 0.25 }); } },
   { name: 'Bubbles',
     down(r, c) { const f = [760, 520, 350, 190, 440][r] * (1 + c * 0.025); A.tone({ f, to: f * 2.3, glide: 0.05, dur: 0.075, att: 0.004, vol: 0.24 }); A.noise({ f: f * 4, q: 1.5, dur: 0.012, vol: 0.1 }); },
     up() {} },
@@ -1171,17 +1187,17 @@ const KEY_VOICES = [
     up() {} }
 ];
 const keys = {
-  list: [], text: '', fall: [], voice: 0, cols: 0, art: null, held: new Map(), at: 0,
+  // what you type stays there for next time, on this device only. gone: what Clear just wiped, so it can be put back
+  list: [], text: '', gone: '', scroll: 0, voice: 0, cols: 0, art: null, held: new Map(), at: 0,
   init() {
-    try { this.voice = clamp(localStorage.getItem('fs-keyvoice') | 0, 0, KEY_VOICES.length - 1); this.cols = clamp(localStorage.getItem('fs-keycols') | 0, 0, KEY_COLS.length - 1); } catch (e) {}
+    try { this.voice = clamp(localStorage.getItem('fs-keyvoice') | 0, 0, KEY_VOICES.length - 1); this.cols = clamp(localStorage.getItem('fs-keycols') | 0, 0, KEY_COLS.length - 1); if (!this.read) { this.read = true; this.text = (localStorage.getItem('fs-note') || '').slice(0, 3000); } } catch (e) {}
     this.letGo(); this.art = null; this.list = []; const M = Math.min(W, H), side = W > H * 1.05, m = this.m = clamp(M * 0.035, 7, 30), pad = this.pad = clamp(M * 0.03, 7, 24), iw = W - 2 * m - 2 * pad, gap = this.gap = clamp(iw * 0.01, 3, 10), u = (iw - 9 * gap) / 10;
     const room = H - 3 * m - 2 * pad, sh0 = Math.max(H * (side ? 0.24 : 0.2), 46), kh = Math.min(u * (side ? 1.15 : 1.5), (room - sh0) / 4 - gap), dh = this.dh = 4 * (kh + gap) - gap + 2 * pad, sh = this.sh = Math.min(H - 3 * m - dh, H * 0.34), top = this.top = -OY + (H - dh - sh - m) / 2, X = -OX + m; this.kh = kh;
     this.sx = X; this.sw = W - 2 * m; this.dy = top + sh + m; const Y = this.dy + pad, x0 = X + pad, put = (t, r, c, i, x, w) => this.list.push({ t, r, c, i, x, y: Y + i * (kh + gap), w, h: kh, d: 0, on: 0, lit: 0 });
     [...'QWERTYUIOP'].forEach((t, i) => put(t, 0, i, 0, x0 + i * (u + gap), u)); [...'ASDFGHJKL'].forEach((t, i) => put(t, 1, i + 0.5, 1, x0 + (i + 0.5) * (u + gap), u)); [...'ZXCVBNM'].forEach((t, i) => put(t, 2, i + 1.5, 2, x0 + (i + 1.5) * (u + gap), u));
     const sp = 1.5 * u + 0.5 * gap; put('Clear', 4, 0, 2, x0, sp); put('back', 4, 9, 2, x0 + iw - sp, sp);
-    const q = u * 1.25, w = iw * 0.86, sx = x0 + iw * 0.07; put('!', 3, 1, 3, sx, q); put(' ', 3, 4.5, 3, sx + q + gap, w - 2 * q - 2 * gap); put('?', 3, 8, 3, sx + w - q, q);
-    // the screen: as big as will give two lines or more, and at least ten letters across
-    const inw = this.sw - sh * 0.24 - m; this.fs = Math.min((sh - sh * 0.24) / (side ? 2.5 : 3), inw / 10 / 0.61, 78); this.font = `800 ${this.fs}px ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace`;
+    const X2 = i => x0 + i * (u + gap); put('!', 3, 0, 3, X2(0), u); put('?', 3, 1, 3, X2(1), u); put(' ', 3, 4.5, 3, X2(2), 4 * u + 3 * gap); put(',', 3, 6, 3, X2(6), u); put('.', 3, 7, 3, X2(7), u); put('Enter', 4, 9, 3, X2(8), 2 * u + gap);
+    this.fs = clamp(Math.min(sh * 0.15, W * 0.046), 15, 32); this.font = `500 ${this.fs}px -apple-system, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif`; this.laid = null; this.scroll = 0;
   },
   nextVoice() { this.voice = (this.voice + 1) % KEY_VOICES.length; try { localStorage.setItem('fs-keyvoice', this.voice); } catch (e) {} const v = KEY_VOICES[this.voice]; [0, 1, 2].forEach(r => setTimeout(() => v.down(r, 4), r * 130)); buzz(10); },
   nextCols() { this.cols = (this.cols + 1) % KEY_COLS.length; try { localStorage.setItem('fs-keycols', this.cols); } catch (e) {} this.art = null; A.tone({ f: 500, to: 900, dur: 0.12, vol: 0.1 }); buzz(8); },
@@ -1189,25 +1205,35 @@ const keys = {
   // ---- touch. Every finger can hold its own key, and the nearest key counts, so small misses still type
   find(P) { let b = null, bd = this.gap * 0.5 + 9; this.list.forEach(k => { const d = Math.hypot(Math.max(k.x - P.x, 0, P.x - k.x - k.w), Math.max(k.y - P.y, 0, P.y - k.y - k.h)); if (d < bd) { bd = d; b = k; } }); return b; },
   down(P) {
+    const G = this.glass(); if (P.x > G[0] && P.x < G[0] + G[2] && P.y > G[1] && P.y < G[1] + G[3]) { this.held.set(P.id, { pan: P.y, was: this.scroll }); return; }
     const k = this.find(P); if (!k) return; const h = { k, rep: 0 }; this.held.set(P.id, h); k.on++; k.lit = 1; buzz(k.r === 3 ? 16 : 10); this.press(k);
     if (k.t === 'back') { const go = () => { if (this.held.get(P.id) !== h || cur !== board || !this.text) return; this.press(k); k.lit = 1; h.rep = setTimeout(go, 95); }; h.rep = setTimeout(go, 480); }
   },
-  up(P) { const h = this.held.get(P.id); if (!h) return; clearTimeout(h.rep); this.held.delete(P.id); h.k.on = Math.max(0, h.k.on - 1); KEY_VOICES[this.voice].up(h.k.r); },
+  // a long note can be dragged up and down
+  move(P) { const h = this.held.get(P.id); if (h && h.pan != null) this.scroll = clamp(h.was + P.y - h.pan, 0, this.most || 0); },
+  up(P) { const h = this.held.get(P.id); if (!h) return; clearTimeout(h.rep); this.held.delete(P.id); if (!h.k) return; h.k.on = Math.max(0, h.k.on - 1); KEY_VOICES[this.voice].up(h.k.r); },
   letGo() { this.held.forEach(h => { clearTimeout(h.rep); }); this.held.clear(); this.list.forEach(k => { k.on = 0; }); },
   press(k) {
     const v = KEY_VOICES[this.voice];
-    if (k.t === 'Clear') { if (this.text) this.drop(); if (v.clear) v.clear(); else { v.down(4, 0); A.noise({ f: 900, to: 3200, q: 1, dur: 0.16, vol: 0.06, at: 0.03 }); } this.text = ''; return; }
-    v.down(k.r, k.c);
-    if (k.t === 'back') { this.text = this.text.slice(0, -1); return; }
-    this.text = (this.text + k.t).slice(-400); this.at = performance.now();
+    v.down(k.r, k.c); this.scroll = 0; this.at = performance.now();
+    if (k.t === 'Clear') { if (this.gone) { this.text = this.gone; this.gone = ''; } else { this.gone = this.text; this.text = ''; } this.art = null; this.save(); return; }
+    if (this.gone) { this.gone = ''; this.art = null; }
+    if (k.t === 'back') { this.text = [...this.text].slice(0, -1).join(''); this.save(); return; }
+    if (this.text.length >= 3000) { flashMsg('This page is full.'); return; }
+    if (k.t === 'Enter') { this.text += '\n'; if (v.line) v.line(); }
+    else {
+      // capitals come by themselves, at the start and after a full stop, and for the word I
+      const T = this.text, start = /(^|[.!?]\s+|\n\s*)$/.test(T); this.text += /[A-Z]/.test(k.t) && !start ? k.t.toLowerCase() : k.t; if (/[ .,!?]/.test(k.t)) this.text = this.text.replace(/(^|\s)i([ .,!?])$/, '$1I$2');
+    }
+    this.save();
   },
-  // whole words stay together where they fit; the newest lines are the ones you see
-  lines() {
-    const n = this.across, out = ['']; this.text.split(/( )/).forEach(w => { if (!w) return; let l = out[out.length - 1]; if (w !== ' ' && l.length + w.length > n && l) { out.push(''); l = ''; } while (l.length + w.length > n) { const k = n - l.length; out[out.length - 1] = l + w.slice(0, k); w = w.slice(k); out.push(''); l = ''; } out[out.length - 1] = l + w; });
-    return out.slice(-this.rows);
+  save() { clearTimeout(this.sv); this.sv = setTimeout(() => { try { localStorage.setItem('fs-note', this.text); } catch (e) {} }, 400); },
+  // whole words stay together where they fit
+  lay(w) {
+    if (this.laid && this.laid.t === this.text && this.laid.w === w) return this.laid.l; const m = t => g.measureText(t).width, out = [];
+    this.text.split('\n').forEach(par => { let l = ''; par.split(/( )/).forEach(q => { if (!q) return; if (m(l + q) <= w || q === ' ') { l += q; return; } if (l) { out.push(l); l = ''; } for (const ch of q) { if (l && m(l + ch) > w) { out.push(l); l = ''; } l += ch; } }); out.push(l); });
+    this.laid = { t: this.text, w, l: out }; return out;
   },
-  spot() { const b = this.sh * 0.1 + 4; return { x: this.sx + b + this.m * 0.8, y: this.top + this.sh / 2 }; },
-  drop() { const L = this.lines(), q = this.spot(), lh = this.fs * 1.2, y0 = q.y - (L.length - 1) * lh / 2; L.forEach((l, j) => [...l].forEach((t, i) => { if (t !== ' ' && this.fall.length < (calm ? 20 : 80)) this.fall.push({ t, x: q.x + (i + 0.5) * this.cw, y: y0 + j * lh, vx: rand(-1, 1), vy: rand(-3, -0.5), a: 0, va: rand(-0.08, 0.08) }); })); },
   // ---- looks
   key(k, d) {
     const h = this.hue(k), e = this.kh * 0.1, y = k.y + d * e * 0.85, H2 = k.h - e, r = Math.min(k.w, H2) * 0.2;
@@ -1215,9 +1241,9 @@ const keys = {
     const q = g.createLinearGradient(0, y, 0, y + H2), b = k.lit * 10; q.addColorStop(0, `hsl(${h},95%,${73 + b}%)`); q.addColorStop(0.45, `hsl(${h},88%,${61 + b}%)`); q.addColorStop(1, `hsl(${h},80%,${53 + b}%)`); g.fillStyle = q; rr(k.x, y, k.w, H2, r); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = Math.max(1, e * 0.22); rr(k.x + e * 0.2, y + e * 0.2, k.w - e * 0.4, H2 - e * 0.4, r * 0.9); g.stroke();
     if (k.lit > 0.05) { g.strokeStyle = `hsla(${h},100%,80%,${k.lit * 0.8})`; g.lineWidth = e * 0.5; rr(k.x - e * 0.1, y - e * 0.1, k.w + e * 0.2, H2 + e * 0.2, r); g.stroke(); }
-    const cx = k.x + k.w / 2, cy = y + H2 / 2, f = Math.min(k.w * (k.t === 'Clear' ? 0.25 : 0.52), H2 * 0.5); if (k.t === ' ') return;
+    const cx = k.x + k.w / 2, cy = y + H2 / 2, word = k.t.length > 1, f = Math.min(k.w * (word ? 0.25 : 0.52), H2 * (word ? 0.42 : 0.5)); if (k.t === ' ') return;
     if (k.t === 'back') { const a = Math.min(k.w * 0.22, H2 * 0.24); [['rgba(0,0,0,.35)', f * 0.05], ['#fff', 0]].forEach(([c, o]) => { g.strokeStyle = c; g.lineWidth = a * 0.24; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx - a * 1.4, cy + o); g.lineTo(cx - a * 0.6, cy - a * 0.8 + o); g.lineTo(cx + a * 1.3, cy - a * 0.8 + o); g.lineTo(cx + a * 1.3, cy + a * 0.8 + o); g.lineTo(cx - a * 0.6, cy + a * 0.8 + o); g.closePath(); g.moveTo(cx, cy - a * 0.32 + o); g.lineTo(cx + a * 0.64, cy + a * 0.32 + o); g.moveTo(cx + a * 0.64, cy - a * 0.32 + o); g.lineTo(cx, cy + a * 0.32 + o); g.stroke(); }); return; }
-    g.font = `900 ${f}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.4)'; g.fillText(k.t, cx, cy + f * 0.11); g.fillStyle = '#fff'; g.fillText(k.t, cx, cy + f * 0.05);
+    g.font = `900 ${f}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.4)'; const lab = k.t === 'Clear' && this.gone ? 'Undo' : k.t; g.fillText(lab, cx, cy + f * 0.11); g.fillStyle = '#fff'; g.fillText(lab, cx, cy + f * 0.05);
   },
   slab(x, y, w, h, r, a, b, e) { const d = Math.max(4, this.m * 0.3); g.fillStyle = 'rgba(0,0,0,.35)'; rr(x + 2, y + d * 1.9, w - 4, h, r); g.fill(); g.fillStyle = e; rr(x, y + d, w, h, r); g.fill(); const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; rr(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.5; rr(x + 1, y + 1, w - 2, h - 2, r); g.stroke(); },
   glass() { const b = this.sh * 0.07 + 3; return [this.sx + b, this.top + b, this.sw - 2 * b, this.sh - 2 * b, Math.min(18, this.sh * 0.12)]; },
@@ -1225,7 +1251,7 @@ const keys = {
   paint() {
     const was = g, mk = on => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, OX * dpr, OY * dpr); radialBg('#2c2340', '#120d1a', C);
       const R1 = Math.min(28, this.sh * 0.18); this.slab(this.sx, this.top, this.sw, this.sh, R1, '#8f7bff', '#5b45c9', '#37288a'); this.slab(this.sx, this.dy, this.sw, this.dh, Math.min(28, this.dh * 0.08), '#4b3a86', '#2c2158', '#1b1340');
-      const [x, y, w, h, r] = this.glass(), q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#061d2c'); q.addColorStop(1, '#0c3650'); g.fillStyle = q; rr(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; rr(x, y, w, h, r); g.stroke();
+      const [x, y, w, h, r] = this.glass(), q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, '#fffef9'); q.addColorStop(1, '#f3f1ea'); g.fillStyle = q; rr(x, y, w, h, r); g.fill(); g.strokeStyle = 'rgba(30,15,80,.55)'; g.lineWidth = 3; rr(x, y, w, h, r); g.stroke();
       if (on) this.list.forEach(k => this.key(k, 0)); return c; };
     try { this.bare = mk(false); this.art = mk(true); } finally { g = was; }
   },
@@ -1233,14 +1259,12 @@ const keys = {
     if (!this.art) this.paint(); const now = performance.now(), put = (c, x, y, w, h) => { const X = Math.floor((x + OX) * dpr), Y = Math.floor((y + OY) * dpr), w2 = Math.ceil(w * dpr), h2 = Math.ceil(h * dpr); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, X, Y, w2, h2, X, Y, w2, h2); g.restore(); };
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.art, 0, 0); g.restore(); const e = this.kh * 0.1;
     this.list.forEach(k => { k.d += ((k.on ? 1 : 0) - k.d) * (k.on ? 0.6 : 0.3); k.lit = Math.max(k.on ? 0.55 : 0, k.lit - 0.05); if (k.d < 0.02 && k.lit < 0.02) { k.d = 0; return; } const p = this.gap * 0.45; put(this.bare, k.x - p, k.y - p, k.w + p * 2, k.h + p + e * 0.5); this.key(k, k.d); });
-    // what you typed
-    g.font = this.font; g.textBaseline = 'middle'; g.textAlign = 'left'; this.cw = g.measureText('M').width; const [x, y, w, h, r] = this.glass(), q = this.spot(), lh = this.fs * 1.2; this.across = Math.max(6, Math.floor((x + w - q.x - this.cw * 0.5) / this.cw)); this.rows = Math.max(1, Math.floor(h / lh));
-    const L = this.lines(), y0 = q.y - (L.length - 1) * lh / 2, big = Math.max(0, 1 - (now - this.at) / 160); g.save(); rr(x, y, w, h, r); g.clip();
-    const glow = (t, a, b) => { g.lineJoin = 'round'; g.strokeStyle = 'rgba(63,231,255,.045)'; for (let k = 6; k > 0; k--) { g.lineWidth = this.fs * 0.07 * k; g.strokeText(t, a, b); } g.fillStyle = '#9dfbff'; g.fillText(t, a, b); };
-    L.forEach((l, j) => { const last = j === L.length - 1 && big > 0 && l.length; glow(last ? l.slice(0, -1) : l, q.x, y0 + j * lh); if (last) { const a = q.x + (l.length - 0.5) * this.cw; g.save(); g.translate(a, y0 + j * lh); g.scale(1 + big * 0.5, 1 + big * 0.5); g.textAlign = 'center'; glow(l.slice(-1), 0, 0); g.restore(); } });
-    if ((now - this.at) % 1100 < 620) { g.fillStyle = '#9dfbff'; const c = L[L.length - 1].length * this.cw + this.fs * 0.06; g.fillRect(q.x + c, y0 + (L.length - 1) * lh - this.fs * 0.46, Math.max(3, this.fs * 0.1), this.fs * 0.9); }
-    for (let i = this.fall.length - 1; i >= 0; i--) { const f = this.fall[i]; f.vy += 0.55; f.x += f.vx; f.y += f.vy; f.a += f.va; if (f.y > y + h + this.fs) { this.fall.splice(i, 1); continue; } g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.textAlign = 'center'; glow(f.t, 0, 0); g.restore(); }
-    const s = g.createLinearGradient(x, y, x + h * 0.55, y + h * 0.85); s.addColorStop(0, 'rgba(255,255,255,.13)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(x, y, w, h); g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+    // what you typed, like a plain page in a notes app. The newest line is always in view unless you drag back
+    const [x, y, w, h, r] = this.glass(), pad = this.fs * 0.75, lh = this.fs * 1.36; g.font = this.font; g.textBaseline = 'middle'; g.textAlign = 'left'; const L = this.lay(w - pad * 2), all = L.length * lh + pad * 1.2; this.most = Math.max(0, all - h); this.scroll = Math.min(this.scroll, this.most);
+    const top = y + pad * 0.6 - this.most + this.scroll; g.save(); rr(x, y, w, h, r); g.clip(); g.fillStyle = '#26232e'; L.forEach((l, j) => { const Y = top + (j + 0.5) * lh; if (Y > y - lh && Y < y + h + lh) g.fillText(l, x + pad, Y); });
+    if ((now - this.at) % 1060 < 560) { g.fillStyle = '#6d4bff'; const e = L[L.length - 1]; g.fillRect(x + pad + Math.min(g.measureText(e).width, w - pad * 2) + 2, top + (L.length - 0.5) * lh - this.fs * 0.58, Math.max(2, this.fs * 0.08), this.fs * 1.16); }
+    if (this.most > 1) { const k = h / all, z = Math.max(24, h * k - 12), Y = y + 6 + (h - 12 - z) * (1 - this.scroll / this.most); g.fillStyle = 'rgba(60,40,120,.28)'; rr(x + w - 9, Y, 4, z, 2); g.fill(); }
+    g.restore(); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   }
 };
 
@@ -1304,7 +1328,7 @@ const zip = {
   closed() {
     A.tone({ f: 200, to: 90, dur: 0.1, vol: 0.35 }); A.noise({ f: 3000, q: 2, dur: 0.02, vol: 0.25 });
     buzz(20);
-    if (!calm) this.surprise = (this.surprise + 1) % SURPRISES;
+    this.surprise = (this.surprise + 1) % SURPRISES;
     this.fab = (this.fab + 1) % FABRICS.length; this.makeFabric();
   },
   inside(t, yp) {
@@ -1345,7 +1369,7 @@ const zip = {
   },
   draw() {
     const t = performance.now() / 1000, yp = this.py(), L = this.y1 - this.y0, tw = R * 0.085, step = L / this.N;
-    this.inside(t, yp);
+    this.inside(calm ? t * 0.35 : t, yp);
     const gap = y => { if (y >= yp) return 0; const d = yp - Math.max(y, this.y0 - R * 0.25); return Math.min(R * 1.1, d * 0.5 + d * d / L * 0.35); };
     // fabric halves
     [-1, 1].forEach(side => {
@@ -4650,7 +4674,7 @@ const SCENES = {
 const DOORS = [['Switches', 'switches', () => board], ['Pop', 'pop', () => pop], ['Zipper', 'zipper', () => zip], ['Friends', 'friends', () => pip], ['Slime', 'slime', () => slime], ['Sand', 'sand', () => sand], ['Spinner', 'spinner', () => spin], ['Glow', 'glow', () => glow, 'mirror'], ['Light board', 'lights', () => glow, 'board'], ['Marbles', 'marbles', () => marble], ['Darts', 'darts', () => darts], ['Crackle', 'crackle', () => wax], ['Strum', 'strum', () => strum]];
 POP_BACK.Home = ['#1c6f7e', '#1b1546'];
 const home = {
-  id: 'home', name: 'Fidget Suite', col: '#2dd4bf', nm: 'Home', hint: 'Pop a window to go in. The little ones are just for popping.', b: [], bits: [], go: null, back: null, last: 0, pal: null, shells: null,
+  id: 'home', name: 'Fidget Suite', col: '#2dd4bf', nm: 'Home', hint: 'Pop a window to go in. The little ones are just for popping.', b: [], bits: [], go: null, back: null, last: 0, pal: null, shells: null, sp: [],
   hides() { return null; }, paint: pop.paint,
   init() {
     const was = new Map(this.b.filter(b => !b.door).map(b => [b.id, b])); this.b = []; this.art = null; this.bits = []; this.go = null;
@@ -4658,6 +4682,7 @@ const home = {
     DOORS.forEach((d, i) => { const j0 = Math.floor(i / cols), gapL = j0 === rows - 1 ? (rows * cols - n) / 2 : 0, x = X + pad + cw * (i % cols + 0.5 + gapL), y = Y + pad + ch * Math.floor(i / cols) + ch / 2 - lab * 0.85; this.b.push({ id: i, door: d, x, y, r, w: 0, wv: 0, t: i * 1.7, ex: 0 }); });
     // little bubbles in the gaps, where four windows meet
     let id = 100; for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) { const x = X + pad + cw * i, y = j < rows - 1 ? Y + pad + ch * (j + 1) - lab * 0.85 : Y + pad + ch * rows - lab * 1.2; let sr = Math.min(...this.b.filter(b => b.door).map(b => Math.hypot(b.x - x, b.y - y) - b.r)) - M * 0.014; sr = Math.min(sr, M * 0.047, cw * 0.15, j < rows - 1 ? 1e3 : lab * 1.15); if (sr < 9 || j === rows - 1 && this.b.some(b => b.door && Math.floor(b.id / cols) === j && Math.abs(b.x - x) < cw * 0.25)) continue; const o = was.get(id); this.b.push({ id, x, y, r: sr, w: 0, wv: 0, hue: (id * 47) % 360, popped: o ? o.popped : false, an: o ? o.an : 0, rip: 0, at: o ? o.at : 0, z: Math.random(), k: this.pick() }); id++; }
+    this.sp = []; const endW = (rows * cols - n) / 2 * cw, yl = Y + pad + ch * (rows - 0.5) - lab * 0.5; if (endW > cw * 0.8) { const q = Math.min(endW * 0.4, r * 0.82); [[X + pad + endW / 2, 350], [X + w - pad - endW / 2, 190]].forEach(([x, h], i) => this.sp.push({ x, y: yl, r: q, h, a: i * 0.5, v: calm ? 0 : 0.02, n: 0 })); this.b = this.b.filter(b => b.door || this.sp.every(s => Math.hypot(b.x - s.x, b.y - s.y) > b.r + s.r * 1.04)); }
     const cr = Math.min(cw, ch) * 0.2; this.mat = { rim: M * 0.026, draw: c => { c.beginPath(); c.moveTo(X + cr, Y); c.arcTo(X + w, Y, X + w, Y + h, cr); c.arcTo(X + w, Y + h, X, Y + h, cr); c.arcTo(X, Y + h, X, Y, cr); c.arcTo(X, Y, X + w, Y, cr); c.closePath(); c.fill(); }, tint: c => { const gr = c.createLinearGradient(X, Y, X + w, Y + h); gr.addColorStop(0, '#35c9ba'); gr.addColorStop(0.5, '#5c86dd'); gr.addColorStop(1, '#8a55d8'); c.fillStyle = gr; c.fillRect(-OX, -OY, W, H); } };
   },
   // the little bubbles borrow things from the Pop boards
@@ -4671,9 +4696,15 @@ const home = {
     b.popped = !b.popped; b.rip = 1; b.at = performance.now(); const f = POP_NOTES[b.id % 10]; if (b.popped) { b.k = this.pick(); b.z = Math.random(); A.tone({ f: f * 0.6, to: f * 1.6, glide: 0.05, dur: 0.09, vol: 0.22 }); A.tone({ f: 170, to: 80, glide: 0.05, dur: 0.07, vol: 0.2 }); if (!calm) for (let i = 0; i < 7; i++) { const a = rand(0, TAU), v = M * rand(0.003, 0.009); this.bits.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, s: M * rand(0.004, 0.008), h: b.hue }); } } else A.tone({ f, to: f * 2, glide: 0.04, dur: 0.06, vol: 0.16 }); buzz(12);
   },
   // sliding about only makes things wobble. A window opens when you press it and let go in the same place
-  down(P) { if (this.go) return; const b = this.at(P, 1.04); P.sx = P.x; P.sy = P.y; P.b = b; P.on = b; P.slid = false; if (b) this.touch(b, P); },
-  move(P) { if (this.go) return; if (Math.hypot(P.x - P.sx, P.y - P.sy) > Math.max(16, (P.b ? P.b.r : 40) * 0.35)) P.slid = true; const b = this.at(P, 0.96); if (b !== P.on) { P.on = b; if (b && (b.door || !b.popped)) this.touch(b, P); } },
-  up(P) { if (this.go || P.slid || !P.b || !P.b.door || this.at(P, 1.1) !== P.b) return; this.go = { b: P.b, t: performance.now() }; const f = POP_NOTES[P.b.id % 10]; [1, 1.25, 1.5].forEach((k, i) => A.tone({ f: f * k, dur: 0.3, vol: 0.08, at: i * 0.06 })); buzz(14); },
+  spinAt(P) { return this.sp.find(s => Math.hypot(P.x - s.x, P.y - s.y) < s.r * 1.1); },
+  turn(s) {
+    s.a += s.v; s.v *= calm ? 0.985 : 0.992; if (Math.abs(s.v) < 0.0004) s.v = 0; const n = Math.floor(s.a / (TAU / 6)); if (n !== s.n) { s.n = n; if (Math.abs(s.v) > 0.025) A.tone({ f: 1700 + Math.min(900, Math.abs(s.v) * 2200), dur: 0.012, vol: Math.min(0.05, Math.abs(s.v) * 0.16) }); }
+    g.save(); g.translate(s.x, s.y); oval(g, s.r * 0.03, s.r * 0.1, s.r * 0.98, s.r * 0.98, 'rgba(20,10,60,.16)'); g.rotate(s.a); const q = s.r * 0.6, e = s.r * 0.36; g.strokeStyle = '#f4f1ff'; g.lineWidth = s.r * 0.34; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 3; i++) { const a = i * TAU / 3; g.moveTo(0, 0); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke();
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3, x = Math.cos(a) * q, y = Math.sin(a) * q; oval(g, x, y, e, e, '#f4f1ff'); g.save(); g.translate(x, y); g.rotate(-s.a - 0); popBall(g, e * 0.78, (s.h + i * 55) % 360, 85); g.restore(); } g.rotate(-s.a); oval(g, 0, 0, s.r * 0.25, s.r * 0.25, '#d9d2f5'); popBall(g, s.r * 0.18, 255, 70); g.restore();
+  },
+  down(P) { if (this.go) return; const w = this.spinAt(P); if (w) { P.sp = w; P.b = P.on = null; P.slid = true; P.sa = Math.atan2(P.y - w.y, P.x - w.x); P.st = performance.now(); P.sd = 0; w.held = true; w.v *= 0.5; buzz(6); return; } const b = this.at(P, 1.04); P.sx = P.x; P.sy = P.y; P.b = b; P.on = b; P.slid = false; if (b) this.touch(b, P); },
+  move(P) { if (this.go) return; if (P.sp) { const w = P.sp, a = Math.atan2(P.y - w.y, P.x - w.x); let d = a - P.sa; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; P.sa = a; P.sd += Math.abs(d); w.a += d; const n = performance.now(), dt = Math.max(6, n - P.st); P.st = n; w.v = w.v * 0.4 + clamp(d / dt * 16.7, -0.6, 0.6) * 0.6; return; } if (Math.hypot(P.x - P.sx, P.y - P.sy) > Math.max(16, (P.b ? P.b.r : 40) * 0.35)) P.slid = true; const b = this.at(P, 0.96); if (b !== P.on) { P.on = b; if (b && (b.door || !b.popped)) this.touch(b, P); } },
+  up(P) { if (P.sp) { const w = P.sp; w.held = false; if (P.sd < 0.12) w.v = (w.v < 0 ? -1 : 1) * 0.32; else if (performance.now() - P.st > 90) w.v = 0; buzz(10); return; } if (this.go || P.slid || !P.b || !P.b.door || this.at(P, 1.1) !== P.b) return; this.go = { b: P.b, t: performance.now() }; const f = POP_NOTES[P.b.id % 10]; [1, 1.25, 1.5].forEach((k, i) => A.tone({ f: f * k, dur: 0.3, vol: 0.08, at: i * 0.06 })); buzz(14); },
   scene(b, x, y, r, gloss) { g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.scale(r, r); SCENES[b.door[1]](g, b.t); g.restore(); if (gloss > 0) { const e = r * 1.12; g.globalAlpha = 0.62 * gloss; g.drawImage(this.art.up, x - e, y - e, e * 2, e * 2); g.globalAlpha = 1; } },
   draw() {
     if (!this.art) this.paint(); const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000) * (calm ? 0.45 : 1); this.last = now; g.imageSmoothingQuality = 'high'; g.drawImage(this.art.back, -OX, -OY, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -4688,6 +4719,7 @@ const home = {
       if (b.rip > 0.01) { g.strokeStyle = `rgba(255,255,255,${b.rip * 0.6})`; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, b.r * (1.3 - b.rip * 0.3), 0, TAU); g.stroke(); }
     });
     for (let i = this.bits.length - 1; i >= 0; i--) { const p = this.bits[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.l -= 0.032; if (p.l <= 0) { this.bits.splice(i, 1); continue; } oval(g, p.x, p.y, p.s * p.l + 0.3, p.s * p.l + 0.3, `hsla(${p.h},100%,86%,${p.l})`); }
+    this.sp.forEach(s => { if (s.held) { const v = s.v; s.v = 0; this.turn(s); s.v = v; } else this.turn(s); });
     // the window grows until you are through it, and shrinks back when you come home
     const z = this.go || this.back; if (z) { const len = this.go ? 460 : 360; let f = clamp((now - z.t) / len, 0, 1); if (!this.go) f = 1 - f; const e = f * f * (3 - 2 * f), b = z.b, big = Math.hypot(W, H) * 0.52; z.b.t += dt * 2; g.fillStyle = `rgba(10,6,24,${e * 0.5})`; g.fillRect(-OX, -OY, W, H); this.scene(b, b.x + (C - b.x) * e, b.y + (C - b.y) * e, b.r + (big - b.r) * e, 1 - e); if (this.go && f >= 1) { const d = b.door; this.go = null; if (d[3]) glow.useDoor(d[3]); setMode(d[2]()); } else if (!this.go && f <= 0) this.back = null; }
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
