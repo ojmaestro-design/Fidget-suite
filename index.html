@@ -2725,7 +2725,7 @@ const STORE = {
 };
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
-  hint: 'Draw with light.', light: 0, door: 'mirror', desk: { mirror: { symI: 3, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 0, shape: 0, grow: 0, size: 1 } }, open: { mirror: null, board: null },
+  hint: 'Draw with light.', light: 0, door: 'mirror', desk: { mirror: { symI: 4, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 0, shape: 0, grow: 0, size: 1 } }, open: { mirror: null, board: null },
   // Glow opens with the mirrors on. Light board is the same place with the mirrors off, and stickers. Each door remembers its own tools and its own unfinished drawing; My drawings is shared
   useDoor(d) {
     if (this.door === d) return; this.spinOff(); this.settle(); this.keepNow(); let id = this.did; if (!id && !this.history.length) try { id = localStorage.getItem('fs-drawing'); } catch (e) {}
@@ -2734,7 +2734,8 @@ const glow = {
     if (next) this.openOne(next, true).then(ok => { if (!ok && this.door === d && !this.did) this.setDid(); });
   },
   sayDoor() { this.hint = this.door === 'board' ? 'Write or draw with a light pen, or drop in a sticker.' : 'Draw with light.'; },
-  strokes: [], history: [], syms: [1, 2, 4, 6, 8, 12], symI: 3, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
+  strokes: [], history: [], // 1 is off. -1 is one real mirror, left and right like a butterfly. The rest are copies turned round the middle
+  syms: [1, -1, 2, 4, 6, 8, 12], symI: 4, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
   buttons() {
     const lite = this.door === 'board'; return [
       { label: 'My drawings (' + this.metas.length + ')  ›', fn: () => openDrawings() },
@@ -2932,8 +2933,8 @@ const glow = {
     const G = s.grow, al = clamp(alphaOf(s.pts[s.pts.length - 1]), 0, 1); if (al <= 0) return; if (f == null) f = s.born ? clamp((performance.now() - s.born) / 1300, 0, 1) : 1; f = f < 1 ? 1 - Math.pow(1 - f, 1.6) : 1;
     const B = f >= 1 && !s.drag ? s.gb || (s.gb = this.growPaths(s, 1)) : this.growPaths(s, f), rad = G.r * R, z = [0.34, 0.6, 1, 1.45, 2][Math.max(0, this.sizes.indexOf(s.sz))] || 1, least = s.sz < 0.5 ? 0.55 : 1, st = s.style, ph = G.x || G.y ? Math.atan2(G.y, G.x) : G.a, hs = (c, a, d) => `hsla(${c[0] | 0},${c[1]}%,${Math.min(94, c[2] + (d || 0))}%,${a})`;
     const core = { 3: 2.3, 5: 0.8, 6: 2.6, 7: 0.6 }[st] || 1, halo = { 3: 5, 5: 11, 6: 4, 7: 5 }[st] || 4.6, base = clamp(0.019 / Math.sqrt(G.r), 0.012, 0.045) * z, px = 1 / rad, dash = st === 1 || st === 2;
-    for (let k = 0; k < s.sym; k++) {
-      ctx.save(); ctx.translate(C, C); ctx.rotate(k * TAU / s.sym); if (G.pair && k % 2) { ctx.rotate(ph); ctx.scale(1, -1); ctx.rotate(-ph); } ctx.translate(G.x * R, G.y * R); ctx.rotate(G.a); ctx.scale(rad, rad); ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalAlpha = al;
+    for (let k = 0, K = this.ways(s.sym); k < K; k++) {
+      ctx.save(); ctx.translate(C, C); if (s.sym < 0) { if (k) ctx.scale(-1, 1); } else ctx.rotate(k * TAU / s.sym); if (G.pair && k % 2 && s.sym > 0) { ctx.rotate(ph); ctx.scale(1, -1); ctx.rotate(-ph); } ctx.translate(G.x * R, G.y * R); ctx.rotate(G.a); ctx.scale(rad, rad); ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalAlpha = al;
       ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(5,3,10,.7)'; B.list.forEach(b => { if (b.t === 'l') { ctx.lineWidth = Math.max(px * 2.2 * least, base * b.w * core * 2.6); ctx.stroke(b.p); } });
       ctx.globalCompositeOperation = 'lighter'; B.list.forEach(b => {
         if (b.t === 'd') { ctx.strokeStyle = hs(b.c, st === 5 ? 0.24 : 0.16); ctx.lineWidth = (st === 5 ? 0.05 : 0.026) * z; ctx.stroke(b.p); return; }
@@ -3078,6 +3079,9 @@ const glow = {
     this.liveReset();
     P.stroke = null;
   },
+  // how many copies a line has, and where copy k goes: [cos, sin, -1 if it is flipped]
+  ways(n) { return n < 0 ? 2 : n; },
+  turn(n, k) { return n < 0 ? [1, 0, k ? -1 : 1] : [Math.cos(k * TAU / n), Math.sin(k * TAU / n), 1]; },
   strip(ctx, X, Y, nx, ny, N, wide, colour, step) {
     for (let i = 0; i < N - 1; i += step) {
       const e = Math.min(N - 1, i + step), col = colour(i); if (!col) continue; ctx.fillStyle = col; ctx.beginPath();
@@ -3089,7 +3093,7 @@ const glow = {
   paintUnder(ctx, s, alphaOf, upto) {
     const p = s.pts, N = upto == null ? p.length : upto, z = s.sz || 1, a = clamp(alphaOf(p[N - 1]), 0, 1), [w, d] = { 0: [0.05, 0.8], 1: [0.06, 0.75], 2: [0.07, 0.7], 3: [0.05, 0.75], 4: [0.03, 0.75], 5: [0.13, 0.6], 6: [0.075, 0.8], 7: [0.085, 0.65] }[s.style] || [0.05, 0.75]; if (N < 1 || a <= 0) return;
     ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.lineWidth = R * w * z; ctx.strokeStyle = `rgba(5,3,10,${d * a})`; ctx.fillStyle = `rgba(5,3,10,${0.4 * a})`; ctx.beginPath();
-    for (let k = 0; k < s.sym; k++) { const g0 = k * TAU / s.sym, ca = Math.cos(g0), sa = Math.sin(g0); for (let i = 0; i < N; i++) { const x = C + (p[i].x - C) * ca - (p[i].y - C) * sa, y = C + (p[i].x - C) * sa + (p[i].y - C) * ca; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } if (s.ring) ctx.closePath(); }
+    for (let k = 0, K = this.ways(s.sym); k < K; k++) { const [ca, sa, m] = this.turn(s.sym, k); for (let i = 0; i < N; i++) { const x = C + m * ((p[i].x - C) * ca - (p[i].y - C) * sa), y = C + (p[i].x - C) * sa + (p[i].y - C) * ca; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } if (s.ring) ctx.closePath(); }
     if (s.fill === 2) ctx.fill(); if (N > 1) ctx.stroke();
     ctx.restore();
   },
@@ -3097,8 +3101,8 @@ const glow = {
   paintFill(ctx, s, alphaOf) {
     const p = s.poly || s.pts, n = p.length, a = s.pts.length ? clamp(alphaOf(s.pts[0]), 0, 1) : 0; if (n < 4 || a <= 0) return;
     const solid = s.fill === 1, h = n >> 1; ctx.save(); ctx.globalCompositeOperation = solid ? 'source-over' : 'lighter';
-    for (let k = 0; k < s.sym; k++) {
-      const g0 = k * TAU / s.sym, ca = Math.cos(g0), sa = Math.sin(g0), T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
+    for (let k = 0, K = this.ways(s.sym); k < K; k++) {
+      const [ca, sa, m] = this.turn(s.sym, k), T = q => [C + m * ((q.x - C) * ca - (q.y - C) * sa), C + (q.x - C) * sa + (q.y - C) * ca];
       const u = T(p[0]), v = T(p[h]), gr = ctx.createLinearGradient(u[0], u[1], v[0], v[1]); [0, 0.5, 1].forEach(f => { const c = p[Math.min(n - 1, Math.round(f * h))].c; gr.addColorStop(f, `hsla(${c[0] | 0},${c[1]}%,${solid ? c[2] * 0.88 : c[2]}%,${solid ? a : a * 0.26})`); });
       ctx.fillStyle = gr; ctx.beginPath(); p.forEach(q => { const z = T(q); ctx.lineTo(z[0], z[1]); }); ctx.closePath(); ctx.fill();
     }
@@ -3144,8 +3148,8 @@ const glow = {
     if (!N) return;
     if (st === 'erase') {
       ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = R * 0.12 * z;
-      for (let k = 0; k < sym; k++) {
-        const ang = k * TAU / sym, ca = Math.cos(ang), sa = Math.sin(ang), T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
+      for (let k = 0, K = this.ways(sym); k < K; k++) {
+        const [ca, sa, m] = this.turn(sym, k), T = q => [C + m * ((q.x - C) * ca - (q.y - C) * sa), C + (q.x - C) * sa + (q.y - C) * ca];
         ctx.beginPath(); let q = T(p[0]); ctx.moveTo(q[0], q[1]);
         if (N === 1) { ctx.arc(q[0], q[1], R * 0.06 * z, 0, TAU); ctx.fill(); continue; }
         for (let j = 1; j < N; j++) { q = T(p[j]); ctx.lineTo(q[0], q[1]); } ctx.stroke();
@@ -3154,17 +3158,17 @@ const glow = {
     }
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const hsla = (c, a, dl) => `hsla(${c[0] | 0},${c[1]}%,${Math.min(94, c[2] + (dl || 0))}%,${a})`;
-    for (let k = 0; k < sym; k++) {
-      const ang = k * TAU / sym, ca = Math.cos(ang), sa = Math.sin(ang);
-      const T = q => [C + (q.x - C) * ca - (q.y - C) * sa, C + (q.x - C) * sa + (q.y - C) * ca];
+    for (let k = 0, K = this.ways(sym); k < K; k++) {
+      const [ca, sa, m] = this.turn(sym, k);
+      const T = q => [C + m * ((q.x - C) * ca - (q.y - C) * sa), C + (q.x - C) * sa + (q.y - C) * ca];
       if (st === 2) {
-        const gs = R * 0.05 * z, seen = s.seen || new Set();
+        const gs = R * 0.05 * z, g0 = sym < 0 ? C : 0, seen = s.seen || new Set();
         for (let i = 0; i < N; i++) {
-          const [x, y] = T(p[i]), gx = Math.round(x / gs), gy = Math.round(y / gs), key = (gx * 100000 + gy) * 16 + k;
+          const [x, y] = T(p[i]), gx = Math.round((x - g0) / gs), gy = Math.round(y / gs), key = (gx * 100000 + gy) * 16 + k;
           if (seen.has(key)) continue; seen.add(key);
           const a = alphaOf(p[i]); if (a <= 0) continue;
-          ctx.fillStyle = hsla(p[i].c, 0.22 * a); ctx.beginPath(); ctx.arc(gx * gs, gy * gs, gs * 0.62, 0, TAU); ctx.fill();
-          ctx.fillStyle = hsla(p[i].c, a, 18); ctx.beginPath(); ctx.arc(gx * gs, gy * gs, gs * 0.3, 0, TAU); ctx.fill();
+          ctx.fillStyle = hsla(p[i].c, 0.22 * a); ctx.beginPath(); ctx.arc(g0 + gx * gs, gy * gs, gs * 0.62, 0, TAU); ctx.fill();
+          ctx.fillStyle = hsla(p[i].c, a, 18); ctx.beginPath(); ctx.arc(g0 + gx * gs, gy * gs, gs * 0.3, 0, TAU); ctx.fill();
         }
         continue;
       }
@@ -3203,7 +3207,7 @@ const glow = {
           this.strip(ctx, X, Y, nx, ny, N, i => R * 0.05 * z * taper(i), col(0.08, -4), 3);
           for (let j = 0; j < 5; j++) {
             // whole number of waves round a shape, so the strands meet up again
-            const fr = s.ring ? TAU * Math.max(2, Math.round(all / 70)) / (all - 1) : 0.085, sx = new Array(N), sy = new Array(N); for (let i = 0; i < N; i++) { const o = Math.sin((i + off) * fr + j * 1.26) * R * 0.042 * z * taper(i); sx[i] = X[i] + nx[i] * o; sy[i] = Y[i] + ny[i] * o; }
+            const fr = s.ring ? TAU * Math.max(2, Math.round(all / 70)) / (all - 1) : 0.085, sx = new Array(N), sy = new Array(N); for (let i = 0; i < N; i++) { const o = Math.sin((i + off) * fr + j * 1.26) * R * 0.042 * z * taper(i) * m; sx[i] = X[i] + nx[i] * o; sy[i] = Y[i] + ny[i] * o; }
             this.strip(ctx, sx, sy, nx, ny, N, () => R * 0.0042 * Math.sqrt(z), col(0.8, 8, (j - 2) * 9), 2);
           }
           continue;
@@ -5435,7 +5439,7 @@ function refreshGlow() {
   optRow($('#gShape'), GLOW_SHAPES.slice(0, GLOW_BASIC), (it, i) => i === glow.shape, (it, i) => { glow.shape = i; glow.erasing = false; glow.grow = 0; }, refreshGlow);
   optRow($('#gSize'), ['Finest', 'Thin', 'Medium', 'Thick', 'Extra thick'], (it, i) => glow.sizes[i] === glow.size, (it, i) => { glow.size = glow.sizes[i]; }, refreshGlow);
   optRow($('#gPal'), LOOKS.map(q => q.nm), (it, i) => i === glow.look, (it, i) => setLook(i), refreshGlow);
-  optRow($('#gSym'), ['Off', '2 ways', '4 ways', '6 ways', '8 ways', '12 ways'], (it, i) => i === glow.symI, (it, i) => { glow.symI = i; }, refreshGlow);
+  optRow($('#gSym'), ['Off', '1 mirror', '2 ways', '4 ways', '6 ways', '8 ways', '12 ways'], (it, i) => i === glow.symI, (it, i) => { glow.symI = i; }, refreshGlow);
   optRow($('#gFade'), ['Keep my picture', 'Fade away'], (it, i) => (i === 1) === glow.fade, (it, i) => { glow.fade = i === 1; glow.rebake(); }, refreshGlow);
   optRow($('#gNotes'), ['Off', 'On'], (it, i) => (i === 1) === glow.notes, (it, i) => { glow.notes = i === 1; }, refreshGlow);
 }
@@ -5578,7 +5582,7 @@ function glowBar(tool, group, dotIc, put) {
   tool(ICON.undo, 'Undo', () => glow.undo());
   const zi = Math.max(0, glow.sizes.indexOf(glow.size)); tool(dotIc([4, 8, 12, 16, 21][zi]), 'Size', () => { const n = (zi + 1) % 5; glow.size = glow.sizes[n]; flashMsg('Pen size: ' + ['finest', 'thin', 'medium', 'thick', 'extra thick'][n]); }, false, 'Pen size');
   tool(ICO('<path d="' + ['M3 16l3-6 3 5 3-9 3 8 3-5 3 6', 'M3 16c4-12 7-12 9-4s5 8 9-4', 'M3 15c6-10 12-10 18 0'][glow.smooth] + '"/>', 2.4), ['Tidy: off', 'Tidy', 'Tidier'][glow.smooth], () => { glow.smooth = (glow.smooth + 1) % 3; glow.keepSet(); flashMsg(['Tidy lines is off: lines go exactly where you do.', 'Tidy lines: wobbles are smoothed as you draw.', 'Extra tidy: big, smooth curves.'][glow.smooth]); }, glow.smooth > 0, 'Tidy my lines');
-  const sy = glow.syms[glow.symI]; if (!lite) tool(sy + '×', sy === 1 ? 'Mirror: off' : 'Mirror', () => { glow.symI = (glow.symI + 1) % glow.syms.length; const n = glow.syms[glow.symI]; flashMsg(n === 1 ? 'Mirror is off. Good for writing.' : 'Mirror: your line is copied ' + n + ' times round the middle.'); }, sy > 1, 'Mirror');
+  const sy = glow.syms[glow.symI]; if (!lite) tool(sy === 1 ? 'Off' : sy < 0 ? ICO('<path d="M12 3v18" stroke-dasharray="2 3.500"/><path d="M8.500 6v12L3 18z"/><path d="M15.500 6v12l5.500 0z" fill="currentColor" fill-opacity=".45"/>') : sy + '×', 'Mirror', () => { glow.symI = (glow.symI + 1) % glow.syms.length; const n = glow.syms[glow.symI]; flashMsg(n === 1 ? 'Mirror is off. Good for writing.' : n < 0 ? '1 mirror: both sides match, like a butterfly.' : 'Mirror: your line is copied ' + n + ' times round the middle.'); }, sy !== 1, sy === 1 ? 'Mirror: off' : sy < 0 ? 'Mirror: 1' : 'Mirror: ' + sy);
   const tn = tool('<i></i>', 'Colours', openLooks, false, 'Choose a palette. Now: ' + LOOKS[glow.look].nm); tn.querySelector('i').style.cssText = `display:block;width:30px;height:20px;border-radius:6px;background:linear-gradient(90deg,${glow.look === 8 ? blendCss(8) : [1, 3, 5].map((q, i) => mySets[glow.look][q] + ` ${i * 34}% ${i * 34 + 33}%`).join(',')})`;
   if (glow.grow && !glow.erasing) {
     group('own'); const th = growThumbs(), G = glow.gset, say = t => flashMsg(t);
