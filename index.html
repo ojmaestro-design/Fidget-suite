@@ -128,7 +128,7 @@ details{margin:4px 0 12px}summary{cursor:pointer;font-weight:700;padding:10px 0}
 nav{display:none!important}
 #bHome{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;padding:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,0) 17%),radial-gradient(circle at 38% 32%,#7ff0e0,#2dbfb2 46%,#6a48c9 115%);box-shadow:0 0 0 3px rgba(255,255,255,.14),inset -3px -5px 9px rgba(30,10,80,.45),0 4px 10px rgba(0,0,0,.5);transition:transform .12s}
 #bHome svg{width:23px;height:23px;filter:drop-shadow(0 1px 1px rgba(20,10,60,.6))}#bHome:active{transform:scale(.86)}#bHome:focus-visible{outline:3px solid #fff;outline-offset:3px}
-body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .under{display:none}
+body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .under{display:none!important}
 /* the buttons along the top are poppers too. Standing up and bright: on. Pushed in and dim: off */
 .tools{gap:5px}.tools .tbtn{--k:200;height:auto;min-width:0;width:auto;padding:0;border:0;border-radius:14px;background:none;flex-direction:column;gap:3px;font-size:11px;line-height:1;color:#e9e5f5}
 .tools .tbtn svg{box-sizing:border-box;width:37px;height:37px;padding:9px;border-radius:50%;color:#fff;background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,0) 17%),radial-gradient(circle at 38% 32%,hsl(var(--k) 90% 76%),hsl(var(--k) 72% 52%) 50%,hsl(calc(var(--k) + 22) 62% 32%) 112%);box-shadow:0 0 0 2px rgba(255,255,255,.13),inset -2px -4px 7px rgba(20,8,60,.42),0 3px 7px rgba(0,0,0,.5);transition:transform .14s cubic-bezier(.3,1.8,.5,1),box-shadow .12s}
@@ -139,7 +139,7 @@ body.home #bHome{display:none}body:not(.home) .logo{display:none}body.home .unde
 #bSound{--k:345!important}#bBuzz{--k:32!important}#bCalm{--k:262!important}#bBig{--k:205!important}#bInfo{--k:150!important}
 .tools .tbtn span{display:none}@media (min-width:600px) and (max-aspect-ratio:6/5){.tools{gap:12px}.tools .tbtn{min-width:44px}.tools .tbtn svg{width:42px;height:42px;padding:10px}.tools .tbtn span{display:block}}
 /* the edge tray: on iPads and bigger, the tools sit beside the toy and never over it. An even grid, two rows upright, two columns sideways */
-body.edge .under{display:none}body.edge main{margin-bottom:0}
+body.edge .under{display:none!important}body.edge main{margin-bottom:0}
 #gbar.edge:not([hidden]){position:static;flex:0 0 auto;box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));grid-auto-rows:44px;gap:3px 5px;width:100%;max-width:none;max-height:none;margin-top:7px;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
 #gbar.edge .tb{box-sizing:border-box;width:100%;height:100%;min-width:0;padding:0;justify-content:center;background:rgba(255,255,255,.08)}
 #gbar.edge .tb .ic{height:27px}#gbar.edge .tb .ic svg.wv{width:40px;height:25px}#gbar.edge .tb small{font-size:10.5px;line-height:12px}
@@ -149,6 +149,32 @@ body.edge .under{display:none}body.edge main{margin-bottom:0}
 /* slime: the main tools in one line, and the choices for the one you tapped in the next */
 #gbar.edge.duo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:44px 44px}#gbar.edge.duo .grp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;width:auto;min-width:0;min-height:0;padding:0;border:0}
 body.big #gbar.edge{display:none}
+/* the buttons under a toy: round poppers, the same as the ones along the top. Every one is the same width, and there is always room for two lines of words, so nothing moves when a name changes */
+.under .hint{display:none}body.noacts .under{display:none}
+.under{box-sizing:border-box;width:100%;max-width:100%;min-height:0;gap:4px 2px;align-items:flex-start}
+.rb{--k:212;flex:0 0 100px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:#e9e5f5;font:inherit;font-size:12px;font-weight:700;line-height:14px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rb i{flex:0 0 auto;box-sizing:border-box;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.95) 0 4%,rgba(255,255,255,0) 17%),radial-gradient(circle at 38% 32%,hsl(var(--k) 90% 76%),hsl(var(--k) 72% 52%) 50%,hsl(calc(var(--k) + 22) 62% 32%) 112%);box-shadow:0 0 0 2px rgba(255,255,255,.13),inset -2px -4px 7px rgba(20,8,60,.42),0 3px 7px rgba(0,0,0,.5);transition:transform .14s cubic-bezier(.3,1.8,.5,1)}
+.rb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(20,10,60,.6))}
+.rb:active i{transform:scale(.84)}.rb:focus-visible{outline:none}.rb:focus-visible i{outline:3px solid #fff;outline-offset:2px}
+.rb.off i{transform:scale(.93);color:rgba(255,255,255,.72);background:radial-gradient(circle at 62% 70%,hsl(var(--k) 45% 42%),hsl(var(--k) 48% 24%) 62%,hsl(var(--k) 50% 15%) 100%);box-shadow:0 0 0 2px rgba(255,255,255,.1),inset 3px 5px 8px rgba(0,0,0,.6),inset -1px -2px 3px rgba(255,255,255,.16)}
+.rb span{display:block;height:28px;overflow:hidden;padding:0 2px}
+@media (min-width:601px) and (max-aspect-ratio:6/5){.under{flex-wrap:nowrap}.rb{flex:0 1 104px}}
+@media (max-width:600px) and (max-aspect-ratio:6/5){.under{display:grid;grid-template-columns:repeat(var(--per,4),minmax(0,92px));justify-content:center;overflow:visible;gap:5px 2px}.rb{font-size:11.5px;line-height:13px;gap:4px}.rb i{width:38px;height:38px}.rb svg{width:20px;height:20px}.rb span{height:26px}.under.six .rb{font-size:10.5px;line-height:12px}.under.six .rb span{height:24px;padding:0}}
+@media (min-aspect-ratio:6/5) and (max-height:560px){.under{align-items:center;gap:14px}.rb{flex:0 0 auto;flex-direction:row;gap:6px;font-size:12.5px;white-space:nowrap}.rb i{width:32px;height:32px}.rb svg{width:17px;height:17px}.rb span{height:auto}.under.six{gap:9px}.under.six .rb{font-size:11.5px;gap:4px}.under.six .rb i{width:30px;height:30px}}
+@media (min-aspect-ratio:6/5){.brand h1.long{font-size:10.5px;letter-spacing:-.2px}}#say{text-wrap:balance}#toyHelp li div{text-wrap:pretty}#toyHelp .card:focus{outline:none}
+/* Help for the toy you are in */
+#toyHelp{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#toyHelp .card{box-sizing:border-box;width:100%;max-width:460px;max-height:100%;overflow-y:auto;padding:18px 20px}
+#toyHelp .top{display:flex;align-items:center;gap:14px;margin-bottom:10px}#toyHelp canvas{flex:0 0 auto;width:84px;height:84px;border-radius:50%;cursor:default;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 4px 12px rgba(0,0,0,.5)}
+#toyHelp h2{font-size:23px;margin:0}#toyHelp .top p{margin:3px 0 0;color:#b9b0d0;font-size:13.5px;line-height:1.35}
+#toyHelp ul{list-style:none;margin:0 0 14px;padding:0}#toyHelp li{display:flex;align-items:center;gap:12px;margin:0;padding:6px 0;font-size:15px;line-height:1.35;color:#ece7f8}
+#toyHelp li .rb{flex:0 0 auto;cursor:default}#toyHelp li .rb i{width:36px;height:36px;transform:none}#toyHelp li .rb svg{width:19px;height:19px}
+#toyHelp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#toyHelp .act{height:46px;border-radius:23px;font-size:15px;padding:0 8px}#toyHelp #thOk{background:color-mix(in srgb,var(--acc) 42%,transparent)}
+/* the first few times in a toy, Help gives a little wave. It stops for good once it has been opened there */
+#bInfo.wave svg{animation:helpwave 1.1s ease-in-out 3.2s 3}#bInfo{position:relative}
+#bInfo.wave::after{content:"";position:absolute;right:calc(50% - 21px);top:-2px;width:11px;height:11px;border-radius:50%;background:#ffd95a;box-shadow:0 0 0 2px #171021,0 0 9px #ffd95a;pointer-events:none}
+@keyframes helpwave{0%,100%{transform:none}25%{transform:scale(1.17) rotate(-9deg)}60%{transform:scale(1.1) rotate(9deg)}}
+.calm #bInfo.wave svg{animation:none}@media (prefers-reduced-motion:reduce){#bInfo.wave svg{animation:none}}
 /* Tree & sky: the strip that moves time */
 #skyT{display:none}body.skyon:not(.home):not(.big) #skyT{display:block}
 #skyT{-webkit-appearance:none;appearance:none;box-sizing:border-box;flex:0 0 auto;width:100%;height:34px;margin:9px 0 0;border-radius:17px;border:1.5px solid rgba(255,255,255,.25);background:#223;touch-action:none;cursor:pointer;z-index:2}
@@ -165,7 +191,7 @@ body.big #gbar.edge{display:none}
 /* big: nothing but the toy */
 #bSmall{display:none;position:absolute;z-index:5;right:10px;top:10px;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(14,10,22,.6);color:#fff;align-items:center;justify-content:center;cursor:pointer}
 #bSmall svg{width:20px;height:20px}
-body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0}body.big #bSmall{display:flex}body.big #gbar:not(.vert){max-width:calc(100% - 70px)}
+body.big header,body.big nav,body.big .under{display:none!important}body.big main{margin:0}body.big #bSmall{display:flex}body.big #gbar:not(.vert){max-width:calc(100% - 70px)}
 /* turned sideways: tools down the left, fidgets down the right, so the toy gets the height */
 @media (min-aspect-ratio:6/5){
   body{flex-direction:row;align-items:stretch;gap:10px;padding:max(10px,calc(env(safe-area-inset-top) + 8px)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -220,7 +246,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <button class="tbtn" id="bBuzz" aria-label="Buzz on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M3 9v6M21 9v6"/></svg><span id="lBuzz">Buzz</span></button>
     <button class="tbtn" id="bCalm" aria-label="Calm mode on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span id="lCalm">Calm</span></button>
     <button class="tbtn" id="bBig" aria-label="Make it bigger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Bigger</span></button>
-    <button class="tbtn" id="bInfo" aria-label="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Help</span></button>
+    <button class="tbtn" id="bInfo" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Help</span></button>
   </div>
 </header>
 
@@ -238,6 +264,14 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
 </main>
 
 <nav><div class="dock" id="dock"></div></nav>
+
+<div class="sheet" id="toyHelp" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="thName" tabindex="-1">
+    <div class="top"><canvas id="thPic" width="252" height="252" aria-hidden="true"></canvas><div><h2 id="thName"></h2><p id="thSay"></p></div></div>
+    <ul id="thList"></ul>
+    <div class="two"><button class="act" id="thAll">Everything else</button><button class="act" id="thOk">Got it</button></div>
+  </div>
+</div>
 
 <div class="sheet" id="info" hidden>
   <div class="card">
@@ -628,8 +662,7 @@ const board = {
   buttons() {
     const snd = { label: 'Sounds: ' + PACKS[this.pack].name + '  ›', fn: () => this.action() };
     const which = { label: 'Board: ' + BOARD_NAMES[this.which()] + '  ›', fn: () => openPicker('Which board?', BOARD_NAMES, () => this.which(), i => { setTimeout(closePicker, 0); this.choose(i); }) };
-    if (this.kb && innerWidth < 900) which.label = 'Keyboard  ›'; // no room for the longer words on a phone or an upright iPad
-    if (this.kb) return [which, { label: (innerWidth < 900 ? '' : 'Sounds: ') + KEY_VOICES[keys.voice].name + '  ›', fn: () => keys.nextVoice() }, { label: 'Colours  ›', fn: () => openPicker('Key colours', KEY_COLS.map(c => c.nm), () => keys.cols, i => { setTimeout(closePicker, 0); keys.setCols(i); }) }];
+    if (this.kb) return [which, { label: 'Sounds: ' + KEY_VOICES[keys.voice].name + '  ›', fn: () => keys.nextVoice() }, { label: 'Colours  ›', fn: () => openPicker('Key colours', KEY_COLS.map(c => c.nm), () => keys.cols, i => { setTimeout(closePicker, 0); keys.setCols(i); }) }];
     if (!this.own) return [which, snd];
     return [which, { label: kit.building ? '▶\uFE0E Play' : 'Build', fn: () => kit.build(!kit.building) }, snd, { label: 'My boards (' + kit.mine.length + ')  ›', fn: () => openPlays(kit) }, { label: 'Ready-made  ›', fn: () => openPicker('Start from a ready-made board', KIT_SETS, () => -1, i => { setTimeout(closePicker, 0); kit.ready(i); }) }];
   },
@@ -1977,11 +2010,10 @@ const pop = {
   layout: null, b: [], resetting: false, last: null, capH: 0, table: 7, seed: 4, bits: [], party: 0,
   hides() { const n = POP_LAYOUTS[this.layout]; return { Galaxy: SKY, 'Rock pool': POOL, Woodland: WOOD, Flower: BUGS, 'Dig site': DIG }[n] || null; },
   buttons() {
-    const nm = POP_LAYOUTS[this.layout], l = [{ label: 'Board: ' + nm + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; try { localStorage.setItem('fs-popboard', POP_LAYOUTS[i]); } catch (e) {} this.init(); hintEl.textContent = this.hint; A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); updateAct(); }, this.thumbs()) }];
+    const nm = POP_LAYOUTS[this.layout], l = [{ label: 'Board: ' + nm + '  ›', fn: () => openPicker('Choose a popper', POP_LAYOUTS, () => this.layout, i => { this.layout = i; try { localStorage.setItem('fs-popboard', POP_LAYOUTS[i]); } catch (e) {} this.init(); flashMsg(this.hint); A.tone({ f: 500, to: 900, dur: 0.1, vol: 0.14 }); buzz(10); updateAct(); }, this.thumbs()) }];
     l.push({ label: 'Sound: ' + POP_SOUNDS[this.snd], fn: () => { this.snd = (this.snd + 1) % POP_SOUNDS.length; try { localStorage.setItem('fs-popsound', POP_SOUNDS[this.snd]); } catch (e) {} [2, 4, 7].forEach((k, i) => this.voice(k, 1, 1, i * 0.14)); buzz(8); updateAct(); } });
     if (nm === 'Pop the answers') l.push({ label: 'Table: ' + this.table + '  ›', fn: () => openPicker('Which times table?', Array.from({ length: 12 }, (_, i) => String(i + 1)), () => this.table - 1, i => { this.table = i + 1; this.init(); buzz(10); updateAct(); }) });
     if (this.hides()) l.push({ label: { Galaxy: 'New galaxy', 'Rock pool': 'New rock pool', Woodland: 'New tree', Flower: 'New visitors', 'Dig site': 'New dig' }[nm], fn: () => { this.seed = 1 + Math.floor(Math.random() * 1e6); this.init(); A.tone({ f: 320, to: 760, dur: 0.16, vol: 0.14 }); buzz(12); } });
-    if (l.length > 2 && innerWidth < 500) { l[0].label = nm + '  ›'; l[1].label = '♪ ' + POP_SOUNDS[this.snd]; }
     return l;
   },
   // little pictures for the board menu, drawn by the boards themselves
@@ -5598,7 +5630,7 @@ var built=false,me={
   pack:function(){if(!built)return;built=false;[base,far,layer,cl2].forEach(bin);(function f(l){l.forEach(function(q){bin(q.im);bin(q.si);f(q.kids)})})(limbs);limbs=[];prints=[];walkers=[];lead=null;gaps=[];fall=[];puffs=[]},
   leave:function(){hold=null;snd.sleep();document.body.classList.remove('skyon');me.pack()},
   draw:function(){var vw=appSize()[0],vh=appSize()[1];if(!built||Math.abs(vw-W)>1||Math.abs(vh-H)>1){me.pack();W=vw;H=vh;d=Math.min(dpr,2);build();built=true;bar0=0}g.save();g.translate(-OX,-OY);g.beginPath();g.rect(0,0,W,H);g.clip();frame(performance.now());g.restore()},
-  buttons:function(){document.body.classList.add('skyon');var s=innerWidth<480;return[{label:run?(s?'Pause':'Pause time'):(s?'Play':'Play time'),fn:function(){run=!run}},{label:(s?'':'Sky: ')+SKY[m1].n,fn:function(){newSky();if(t>.56||t<.02)t=.44;else if(t<.4)t=.42}},{label:(s?'✦ ':'Lights: ')+P[pi].n,fn:function(){pi=(pi+1)%P.length;ST=strips();keep();for(var i=0;i<N;i++)lit[i]=.3;if(t<.66||t>.86)t=.7}}]},
+  buttons:function(){document.body.classList.add('skyon');return[{label:run?'Pause time':'Play time',fn:function(){run=!run}},{label:'Sky: '+SKY[m1].n,fn:function(){newSky();if(t>.56||t<.02)t=.44;else if(t<.4)t=.42}},{label:'Lights: '+P[pi].n,fn:function(){pi=(pi+1)%P.length;ST=strips();keep();for(var i=0;i<N;i++)lit[i]=.3;if(t<.66||t>.86)t=.7}}]},
   down:function(Q){if(hold||!built)return;var p=[Q.x+OX,Q.y+OY],i=cl(Math.round(p[0]/W*(N-1)),0,N-1);hold={id:Q.id,p:p};hold.sky=t>.58&&t<.94&&p[1]<hz*.9;hold.y0=p[1]-lift[i]*hz;if(hold.sky)lightUp(p,.2);if(!brush(p,0,true)){if(p[1]<hz)part(p,0);else step(p,0,-1,true)}},
   move:function(Q){if(!hold||hold.id!==Q.id)return;var p=[Q.x+OX,Q.y+OY],dx=p[0]-hold.p[0],dy=p[1]-hold.p[1];hold.p=p;
     if(hold.sky){var c=p[0]/W*(N-1);for(var i=0;i<N;i++){var k=Math.exp(-Math.pow((i-c)/7,2));sv[i]=cl(sv[i]+k*dx/W*.1,-.02,.02)}if(Math.hypot(dx,dy)>1.5)snd.glass(p[0]/W,Math.min(1,.35+Math.hypot(dx,dy)*.06));lightUp(p,Math.min(.08,Math.hypot(dx,dy)*.005));altTo=cl(altTo+dy/hz*.3,-.16,.2)}if(!brush(p,dx,false)){if(p[1]<hz)part(p,dx);else step(p,dx,dy)}},
@@ -5875,7 +5907,7 @@ const home = {
 try { const b = localStorage.getItem('fs-boardmode'); board.own = b === '1'; board.kb = b === '2'; } catch (e) {}
 const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble, darts, ripple, treeSky];
 let cur = home;
-window.__fs = { treeSky, DOORS, INSIDE, ROOMS, roomOf, get cur() { return cur; }, ripple, fire, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { updateAct, get TOY_HELP() { return TOY_HELP; }, SCENES, treeSky, DOORS, INSIDE, ROOMS, roomOf, get cur() { return cur; }, ripple, fire, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow || m === sand || m === marble && marble.kind() === 1;
 // These pages keep their tools in a tray at the edge. Phones still use the menu on the board
@@ -5933,11 +5965,105 @@ addEventListener('pagehide', () => glow.keepNow()); addEventListener('blur', let
 
 const hintEl = $('#hint'), btnsEl = $('#btns'), tiltBtn = $('#tiltBtn'), dock = $('#dock'), root = document.documentElement;
 function accent() { root.style.setProperty('--acc', cur.accent ? cur.accent() : cur.col); }
+// ---- the round buttons under each toy. One colour for each sort of job, the same in every toy
+// purple: choose what to play with. pink: sound. amber: start and stop. green: something new, or save. blue: how it behaves. magenta: colours. red: clear away. teal: your own things
+const btnSvg = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
+const BTN_ICONS = {
+  choose: [268, '<circle cx="7.500" cy="7.500" r="3"/><circle cx="16.500" cy="7.500" r="3"/><circle cx="7.500" cy="16.500" r="3"/><circle cx="16.500" cy="16.500" r="3"/>'],
+  sound: [345, '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'],
+  play: [38, '<path d="M8 5.500v13l10-6.500z" fill="currentColor"/>'],
+  pause: [38, '<path d="M9 6v12M15 6v12" stroke-width="3.200"/>'],
+  again: [38, '<path d="M19 12a7 7 0 1 1-2.300-5.200M19 4v4h-4"/>'],
+  spin: [38, '<path d="M5 9a8 8 0 0 1 14.500 1M19 15a8 8 0 0 1-14.500-1M20 5.500V10h-4.500M4 18.500V14h4.500"/>'],
+  fresh: [150, '<path d="M12 5v14M5 12h14" stroke-width="2.800"/>'],
+  save: [150, '<path d="M12 4v10M7.500 10l4.500 4.500 4.500-4.500M5 19.500h14"/>'],
+  mine: [178, '<path d="M4 18V7a1.500 1.500 0 0 1 1.500-1.500H10l2 2.500h6.500A1.500 1.500 0 0 1 20 9.500V18a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18z"/>'],
+  ready: [268, '<path d="M12 4l2.300 5 5.400.6-4 3.700 1.100 5.400L12 16l-4.800 2.700 1.100-5.400-4-3.700 5.400-.6z"/>'],
+  build: [205, '<path d="M14.500 6.500a4 4 0 0 1 5-1.500l-2.700 2.700 1.500 1.500L21 6.500a4 4 0 0 1-5.300 5L8 19.200a2 2 0 0 1-2.900-2.900l7.700-7.700a4 4 0 0 1 1.700-2.100z"/>'],
+  colours: [318, '<path d="M12 4a8 8 0 1 0 0 16c1.700 0 1.600-1.600 1-2.600-.6-1.200.2-2.400 1.600-2.400H17a3 3 0 0 0 3-3c0-4.500-3.600-8-8-8z"/><path d="M8 12h.01M10.500 8.300h.01M15 8.800h.01" stroke-width="2.800"/>'],
+  clear: [352, '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7M10.500 11v5M13.500 11v5"/>'],
+  wave: [195, '<path d="M3 10c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0"/>'],
+  marble: [205, '<circle cx="12" cy="12" r="8"/><path d="M8 11.500A4.500 4.500 0 0 1 11.500 8"/>'],
+  tilt: [205, '<rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(18 12 12)"/><path d="M3 9v5M21 10v5"/>'],
+  level: [205, '<path d="M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4.500"/>'],
+  speed: [205, '<path d="M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5"/>'],
+  size: [205, '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>'],
+  maths: [205, '<path d="M4 8h7M7.500 4.500v7M14 8h6M5 14.500l5 5M10 14.500l-5 5M14 15.500h6M14 19h6"/>'],
+  friend: [140, '<path d="M5 19v-8a7 7 0 0 1 14 0v8l-2.300-1.700L14.300 19 12 17.300 9.700 19l-2.400-1.700z"/><path d="M9.500 11h.01M14.500 11h.01" stroke-width="2.800"/>'],
+  design: [318, '<path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/><path d="M14 7l3 3"/>'],
+  snack: [22, '<path d="M12 8c-2-2-7-1.500-7 4 0 4 2.800 8 5 8 1 0 1.200-.6 2-.6s1 .6 2 .6c2.200 0 5-4 5-8 0-5.500-5-6-7-4z"/><path d="M12 8c0-2 1-3.500 3-4"/>'],
+  ball: [268, '<circle cx="12" cy="12" r="8"/><path d="M4.500 10c5 2 10 2 15 0M12 4c-3 5-3 11 0 16"/>'],
+  light: [48, '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.700 5.700l1.400 1.400M16.900 16.900l1.400 1.400M5.700 18.300l1.400-1.400M16.900 7.100l1.400-1.400"/>'],
+  sky: [212, '<path d="M7.200 18h9.600a3.900 3.900 0 0 0 .5-7.700A5.800 5.800 0 0 0 6.200 9.600 4.200 4.200 0 0 0 7.200 18z"/>'],
+  aurora: [165, '<path d="M5 19c-1.200-5 1.200-7 0-13M10 17c-1.200-5 1.200-7 0-13M15 19c-1.200-5 1.200-7 0-13M20 17c-1.200-5 1.200-7 0-13"/>'],
+  more: [205, '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'],
+  hand: [28, '<path d="M9 12.500V5.700a1.500 1.500 0 0 1 3 0V11l5 1.200a2.500 2.500 0 0 1 1.900 2.900l-.6 2.900A3 3 0 0 1 15.400 20h-3.300a4 4 0 0 1-3-1.400L5.500 14.400a1.500 1.500 0 0 1 2.200-2z"/>'],
+  hold: [28, '<circle cx="12" cy="12" r="2.500"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3.300"/>'],
+  swipe: [28, '<path d="M4 15c4-8 9 3 15-5M15 9l4.200.8L18 14"/>'],
+  foot: [200, '<path d="M8 4c2.500 0 3 2.500 2.700 5L10 12H6.500L6 9C5.700 6 6.200 4 8 4zM6.700 14.500h3M16 9c2.500 0 3 2.500 2.700 5L18 17h-3.500l-.5-3c-.3-3 .2-5 2-5zM14.700 19.500h3"/>'],
+  rub: [352, '<path d="M4.500 15.500l8-9a2 2 0 0 1 2.900-.1l3.900 3.700a2 2 0 0 1 .1 2.900L14 19H8z"/><path d="M9 10.500l6.500 6.300"/>'],
+  mirror: [205, '<path d="M12 4v16" stroke-dasharray="2.500 2.800"/><path d="M9 7v10l-6-2.500zM15 7v10l6-2.500z"/>'],
+  shape: [205, '<path d="M12 4l7.500 13h-15z"/>'],
+  grow: [140, '<path d="M12 20v-9M12 14c-5 0-7-3-7-7 5 0 7 3 7 7zM12 11c0-4 2-6.500 7-6.500 0 4.500-2.500 6.500-7 6.500z"/>'],
+  tree: [140, '<path d="M12 20v-9M12 15l-4-3.500M12 13l4-3.500M12 11V5M8 11.500L6 8M16 9.500L18 6"/>'],
+  zoom: [205, '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5M10.500 8v5M8 10.500h5"/>'],
+  time: [45, '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>']
+};
+// what each button says, and which picture it has. Words have to make sense on their own: Tilt off, not Off
+const BTN_LOOK = [
+  [/^Board: |^Keyboard$|^Design: |^Spinner: |^Shape: |^(Free roll|Playground|Maze|Pinball)$/, 'choose'],
+  [/^Sounds?: |^Spin sound: |^Notes: |^Bang: |^♪ /, 'sound'],
+  [/^(Galaxy|Rock pool|Woodland|Flower|Dig site|Pop the answers)$/, 'choose'],
+  [/^Table: /, 'maths', w => w + ' times'], [/^Maths: /, 'maths', w => 'Maths ' + w],
+  [/^Colours$|^New colours$/, 'colours'], [/^Colour shift: /, 'colours', w => w === 'off' ? 'Colour shift off' : w],
+  [/Pause( time)?$/, 'pause'], [/Play( time)?$/, 'play'], [/^Drop again|^Replay$|^Stop replay$/, 'again'],
+  [/^Spin: /, 'spin', w => w === 'off' ? 'Spin off' : w === 'slow' ? 'Slow spin' : 'Fast spin'], [/^Spin it$|^Stop spinning$/, 'spin'],
+  [/^Smooth sand/, 'wave', () => 'Smooth sand'], [/^Clear everything$/, 'clear'], [/^Take the darts out$/, 'clear', () => 'Take darts out'],
+  [/^Save picture$/, 'save'], [/^My friends/, 'friend'], [/^My /, 'mine'], [/^Ready-made$/, 'ready'], [/^Build$/, 'build'], [/^Design$/, 'design'], [/^Done designing$/, 'play', () => 'Done'],
+  [/[Ss]nacks/, 'snack'], [/^Play: /, 'ball'], [/^Marbles?: /, 'marble'], [/^Speed: /, 'speed', w => w + ' speed'], [/^Size: /, 'size', w => w + ' maze'],
+  [/^Tilt: /, 'tilt', w => 'Tilt ' + w], [/^Level it here$/, 'level'], [/^Fix tilt$/, 'tilt'], [/^Light: /, 'light', w => w === 'Off' ? 'Light off' : w + ' light'],
+  [/^Sky: /, 'sky', w => w[0].toUpperCase() + w.slice(1)], [/^Lights: /, 'aurora', w => w[0].toUpperCase() + w.slice(1)], [/^More settings$/, 'more'], [/^New |^New$|^Fresh /, 'fresh']
+];
+function btnLook(label) {
+  const s = label.replace(/ *›$/, '').replace(/\uFE0E/g, ''), q = BTN_LOOK.find(l => l[0].test(s));
+  let w = s.replace(/^[▶Ⅱ♪] */, '').replace(/ \(\d+\)$/, ''); const off = /: off$/i.test(s) && !/^Light/.test(s); if (w.includes(': ')) w = w.slice(w.indexOf(': ') + 2);
+  return [q ? q[1] : 'choose', q && q[2] ? q[2](w) : w, off];
+}
+// Help for each toy: a few words under its name, then things to try. First in each line is the picture beside it, from BTN_ICONS. Say what you can do, never how you should
+const TOY_HELP = {
+  Pop: ['Bubbles to pop, and things hiding underneath.', ['swipe', '<b>Tap or swipe</b> to pop. Press one again and it comes back up.'], ['hand', 'On Galaxy, <b>spin it from the middle</b>.'], ['choose', 'Nine boards. <b>Galaxy, Rock pool, Woodland, Flower</b> and <b>Dig site</b> hide something under every bubble.'], ['sound', 'Three pop sounds: Pop, Bubbles and Musical.'], ['fresh', 'A fresh board, with different things hidden.']],
+  Numbers: ['Three number boards to pop.', ['swipe', '<b>Tap or swipe</b> to pop.'], ['choose', '<b>100 square</b>, <b>Times tables</b> or <b>Pop the answers</b>.'], ['maths', 'In Pop the answers, choose <b>which times table</b> to practise.'], ['sound', 'Change the pop sound.']],
+  Calculator: ['Press the poppers to do a sum.', ['hand', 'Press <b>=</b> and small sums come up as <b>bubbles</b>. Pop them to count.'], ['ball', 'A big answer hides inside <b>one gold bubble</b>. Pop it to see.'], ['maths', 'Something left over? <b>Tap the screen</b> to swap between 3 r 1 and 3.25.']],
+  Keyboard: ['Clacky keys, and a page to type on.', ['hand', 'Type anything. It <b>stays there for next time</b>, until you press Clear.'], ['design', '<b>Shift</b>: tap once for one capital, twice to keep it on. It types the small marks in the corners too, so you can make :-)'], ['sound', 'Pick <b>Musical</b> and it plays like an instrument: bass at the bottom, the tune in the middle, drums on the numbers.'], ['colours', 'Change the colour of the keys.']],
+  Switches: ['Things to click, press, slide and turn.', ['hand', '<b>Flick, press, slide, twang and spin</b> everything.'], ['sound', 'Six sets of sounds.'], ['choose', '<b>My own</b> is a board you build yourself.'], ['build', 'Put in switches, buttons, cogs and spinners. <b>Cogs that touch turn each other</b>, and a motor drives them. A switch lights any light of the same colour.']],
+  Zipper: ['Something different hides behind it every time.', ['swipe', '<b>Pull the tab down</b>, fast or slow, to see what is inside.'], ['again', '<b>Zip it back up</b> and the surprise changes.']],
+  Friends: ['A little creature to look after.', ['hand', '<b>Poke, stroke or tickle</b>. Rest your finger for a nap.'], ['design', 'Design your own: frog, cat, bunny, monster or blob, with its own colour, eyes, hat, voice and name.'], ['snack', 'Drag them a snack. <b>Everyone has a favourite.</b>'], ['ball', 'Play ball, bubbles or dance together.'], ['friend', 'Keep as many friends as you like.']],
+  Slime: ['Stretchy, squashy slime to make your own.', ['swipe', '<b>Scrape it, stir it, poke it</b>, with as many fingers as you like.'], ['choose', 'Six types: glossy, butter, foam, fluffy, jelly and shimmer.'], ['colours', 'Change the colour, or <b>pour in another and swirl it</b>.'], ['ready', '<b>Mix-ins</b>: things to squash into it.'], ['fresh', 'Fresh slime smooths it all out.']],
+  Sand: ['A beach to draw on.', ['swipe', 'Draw with <b>a finger, a stick or a rake</b>.'], ['ready', 'Put in shells, starfish, pebbles and driftwood. <b>Drag one to move it.</b>'], ['wave', 'Send a <b>wave</b> to wash the lines away. The shells stay.'], ['clear', 'Clear everything and start again.']],
+  Crackle: ['A smooth sheet to crack and shatter.', ['hand', '<b>Tap to crack it</b>. Tap the same place again and it shatters.'], ['choose', 'Six sheets, such as ice, lava rock and honeycomb.'], ['spin', 'Make it <b>turn while you crack it</b>.'], ['fresh', 'A fresh sheet.']],
+  Marbles: ['Marbles to roll, flick and knock together.', ['swipe', '<b>Drag to roll</b>, or flick to throw.'], ['marble', 'Up to ten. Glass, bouncy, steel, bubbles, or <b>zoomy, which really go</b>.'], ['tilt', '<b>Tilt on</b>: tip the screen and they roll. Turn on Rotation Lock first, so the screen stays still.'], ['colours', 'New colours for the marbles.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
+  Bubbles: ['Floating bubbles that never run out.', ['hand', '<b>Tap one to pop it.</b> A new one always floats in.'], ['swipe', 'Push them about gently.'], ['marble', 'Choose how many, up to ten.'], ['tilt', '<b>Tilt on</b>: tip the screen and they drift.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
+  Playground: ['Build a run, and watch the marbles go through it.', ['build', '<b>Drag parts in</b> from the menu: bouncers, bumpers, windmills, funnels, zoomers and more. Drag an end to turn one.'], ['sound', '<b>Note bars play a note</b> when a marble lands, so you can build a tune.'], ['pause', '<b>Pause</b> while you build, then press Play.'], ['ready', 'Start from a ready-made one.'], ['mine', 'Save the ones you like in <b>My playgrounds</b>.'], ['speed', 'Slow the marbles down, or speed them up.']],
+  Maze: ['Get the marble to the star.', ['swipe', '<b>Drag to pull the marble along.</b>'], ['tilt', 'Or switch <b>tilt</b> on and tip the screen. Turn on Rotation Lock first.'], ['size', 'Small, medium, big or huge.'], ['marble', 'A bubble floats, and a zoomy one rockets.'], ['fresh', 'A new maze whenever you like.']],
+  Pinball: ['No way to lose, and nothing to launch.', ['hand', '<b>Tap the left or right side</b> of the screen to flip.'], ['ball', 'Hit the bubble with the marble to <b>light a note bar</b>.'], ['ready', '<b>Light all eight</b> for a celebration, and then the bumpers move.'], ['marble', 'Try a different marble. Zoomy is the wildest.']],
+  Darts: ['Flick a dart at the board.', ['swipe', '<b>Flick upwards.</b> Your direction aims it, and a faster flick lands higher.'], ['maths', 'The sum shows what you scored. <b>Switch it off</b> if you just want to throw.'], ['clear', 'Take the darts out. After three, your next throw does it for you.']],
+  Fireworks: ['Your own display.', ['hand', '<b>Tap</b> for a burst. Several fingers work too.'], ['swipe', '<b>Draw a line of sparks</b>, then let go.'], ['hold', '<b>Hold still</b> for a sparkler.'], ['sound', 'Boom, Crack or Musical. In Musical, higher up is a higher note.']],
+  Ripples: ['Dots that open out from your finger and sing.', ['swipe', '<b>Sweep across the dots.</b> Low notes are at the bottom, high notes at the top.'], ['hold', '<b>Hold still</b> and the ripples keep coming.'], ['choose', 'Petals, snow, dandelions or ferns. Each has its own music.']],
+  'Tree & sky': ['A winter tree, and a sky that is always changing.', ['sky', '<b>Stroke the clouds</b> to part them. The button changes the sky.'], ['tree', '<b>Shake the snow</b> off a branch.'], ['foot', '<b>Draw a line in the snow</b> and someone walks along it.'], ['aurora', 'At night, <b>stir the northern lights</b>. The button changes their colours.'], ['time', '<b>Slide the coloured strip</b> to move from day to night. Pause stops time.'], ['size', '<b>Bigger</b> hides the buttons, so you can just watch.']],
+  Glow: ['Draw with light.', ['swipe', '<b>Draw</b>, and the mirror copies it all the way round.'], ['mirror', '<b>Mirror</b>: off, one mirror like a butterfly, or up to 12 copies.'], ['design', 'Eight <b>line styles</b>, such as neon, ribbon and sparkle.'], ['shape', 'Drop in <b>shapes</b>. Drag to size and turn them.'], ['grow', '<b>Grow</b>: sunflowers, shells, snowflakes and more, on the same picture.'], ['colours', 'Change the whole palette. <b>Hold a colour</b> to change just that one.'], ['spin', '<b>Spin it</b>, then flick it round.'], ['again', '<b>Replay</b> draws it again in front of you.'], ['mine', 'Every drawing is <b>saved by itself</b> in My drawings.'], ['fresh', '<b>New</b>: a blank page, or a mandala to colour in.']],
+  Growing: ['Patterns from nature that grow from your finger.', ['hold', '<b>Press and drag</b> to grow one.'], ['grow', 'Sunflower, shell, curls, snowflake, dandelion or feather.'], ['more', 'Change <b>how much detail</b> it has, and how neat or wild it is.'], ['design', '<b>Draw</b> swaps to lines and shapes, on the same picture.'], ['spin', '<b>Spin it</b> when you have finished.'], ['mine', 'Saved by itself in My drawings.']],
+  Mandalas: ['Patterns to colour in.', ['hand', '<b>Tap a part</b> to colour it.'], ['mirror', '<b>Fill</b> all the matching parts at once, every other one, or just one.'], ['colours', 'The <b>blend</b>, next to the colours, puts a mixture in. Tap again for a different one.'], ['zoom', '<b>Pinch with two fingers</b> to zoom in. Whole puts it back.'], ['spin', '<b>Spin it</b> when you have finished.'], ['fresh', 'Choose another pattern. This one is kept in My drawings.']],
+  'Light board': ['Write or draw with a light pen.', ['swipe', '<b>Draw or write</b> anything you like.'], ['shape', 'Drop in a <b>sticker</b>, then drag to size and turn it.'], ['light', 'Change the <b>colour of the light</b> round the edge.'], ['rub', 'Rub out, or undo.'], ['again', '<b>Replay</b> draws it again in front of you.'], ['mine', 'Saved by itself in My drawings.']],
+  Spinner: ['Flick it and watch it go.', ['swipe', '<b>Flick to spin.</b> Faster looks different.'], ['choose', 'Lots of spinners. <b>Colour mixer</b> blends its colours when it goes fast.'], ['mine', 'Spin <b>one of your own drawings</b> from Glow.'], ['sound', 'Change the sound it makes.'], ['colours', 'On your own drawing, <b>Colour shift</b> changes the colours with the speed.']],
+  Strum: ['Strings to play. Nothing sounds wrong.', ['swipe', '<b>Swipe across the strings</b>, fast or slow, or pluck one.'], ['sound', '<b>Seven sets of notes</b>, each with its own mood.']]
+};
 function updateAct() {
   if (cur !== home) titles();
   const list = cur.buttons ? cur.buttons() : (cur.actLabel ? [{ label: cur.actLabel(), fn: () => cur.action() }] : []);
   btnsEl.innerHTML = '';
-  list.forEach(bt => { const b = document.createElement('button'); b.className = 'act'; b.textContent = bt.label; b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
+  document.body.classList.toggle('noacts', !list.length);
+  const n = list.length, per = n < 7 ? n : Math.ceil(n / 2), un = btnsEl.parentNode; un.style.setProperty('--per', per); un.classList.toggle('six', per > 4);
+  list.forEach(bt => { const b = document.createElement('button'), [k, words, off] = btnLook(bt.label); b.className = 'rb' + (off ? ' off' : ''); b.style.setProperty('--k', BTN_ICONS[k][0]); b.innerHTML = '<i>' + btnSvg(BTN_ICONS[k][1]) + '</i>'; b.appendChild(document.createElement('span')).textContent = words; b.setAttribute('aria-label', bt.label.replace(/ *›$/, '')); b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
   if (cur === glow && edged() !== document.body.classList.contains('edge')) showBar();
   if (cur === glow && document.body.classList.contains('edge') && glowSig() !== trayWas) buildGbar();
   else if (cur === glow && !gbar.hidden && !document.body.classList.contains('edge') && !!glow.man() + '' + (glow.view.z > 1) !== manBar) buildGbar();
@@ -5972,9 +6098,9 @@ const dockBtns = MODES.map(m => {
   dock.appendChild(b); return b;
 });
 // keep the fidget you are on in view, and say what to do now that small phones have no line of help text
-const told = new Set();
+const told = new Set(['Numbers', 'Darts']); // these two already say what to do on the board itself
 function dockTo() { const b = dockBtns.find(q => q.classList.contains('on')); if (b && dock.scrollWidth > dock.clientWidth + 4) dock.scrollLeft = b.offsetLeft - dock.offsetLeft - (dock.clientWidth - b.offsetWidth) / 2; }
-function titles() { const h = cur === home; document.body.classList.toggle('home', h); const d = h ? null : roomOf(cur), t = h ? 'Fidget Suite' : d ? d[0] : cur.name, e = $('#ttl'); if (e.textContent !== t) e.textContent = t; }
+function titles() { const h = cur === home; document.body.classList.toggle('home', h); const d = h ? null : roomOf(cur), t = h ? 'Fidget Suite' : d ? d[0] : cur.name, e = $('#ttl'); if (e.textContent !== t) e.textContent = t; e.classList.toggle('long', /\S{9}/.test(t)); }
 function setMode(m) {
   if (cur === m) return;
   const from = cur; cur.leave && cur.leave();
@@ -5984,7 +6110,8 @@ function setMode(m) {
   gbar.hidden = !hasBar(m); dockBar(); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
   tiltAsk = null; if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id)); titles(); if (m === home) { home.putBack(); home.enter(from); }
-  if (m !== home && !(m === marble && m.play === 3) && !told.has(roomOf(m)) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(roomOf(m)); flashMsg(m.hint); }
+  waveHelp();
+  if (m !== home && !(m === marble && m.play === 3) && !told.has(roomOf(m)[0]) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(roomOf(m)[0]); flashMsg(m.hint); }
   buzz(10);
 }
 
@@ -6059,7 +6186,24 @@ bCalm.addEventListener('click', () => { A.unlock(); setCalm(!calm); flashMsg(cal
 setCalm(calm);
 const setBig = on => { document.body.classList.toggle('big', on); if (on) { if (!gbar.hidden && !gbarMin && !edged()) { gbarMin = true; buildGbar(); } flashMsg('Full size. The button in the corner brings everything back.'); } else dockTo(); buzz(8); };
 $('#bBig').addEventListener('click', () => { A.unlock(); setBig(true); }); $('#bSmall').addEventListener('click', e => { e.stopPropagation(); setBig(false); });
-$('#bInfo').addEventListener('click', () => { $('#info').hidden = false; });
+$('#bInfo').addEventListener('click', () => { const d = cur !== home && roomOf(cur); if (d && TOY_HELP[d[0]]) openHelp(d); else $('#info').hidden = false; });
+// Help for the toy you are in: its own picture, and what there is to try. The round button beside a line is the one it's about
+const toyHelp = $('#toyHelp'), helped = (() => { try { return JSON.parse(localStorage.getItem('fs-helped')) || {}; } catch (e) { return {}; } })();
+let helpT = 0;
+function keepHelped() { try { localStorage.setItem('fs-helped', JSON.stringify(helped)); } catch (e) {} }
+function openHelp(d) {
+  const q = TOY_HELP[d[0]], x = $('#thPic').getContext('2d'); letGo(); helped[d[0]] = 9; keepHelped(); $('#bInfo').classList.remove('wave');
+  $('#thName').textContent = d[0]; $('#thSay').textContent = q[0];
+  $('#thList').innerHTML = q.slice(1).map(l => { const i = BTN_ICONS[l[0]]; return `<li><span class="rb" style="--k:${i[0]}" aria-hidden="true"><i>${btnSvg(i[1])}</i></span><div>${l[1]}</div></li>`; }).join('');
+  toyHelp.hidden = false; toyHelp.firstElementChild.scrollTop = 0; toyHelp.firstElementChild.focus({ preventScroll: true });
+  cancelAnimationFrame(helpT); const t0 = performance.now(), go = n => { if (toyHelp.hidden) return; x.setTransform(126, 0, 0, 126, 126, 126); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.save(); SCENES[d[1]](x, 2 + (n - t0) / 1000 * (calm ? 0.5 : 1)); x.restore(); helpT = requestAnimationFrame(go); }; go(t0);
+}
+function shutHelp() { toyHelp.hidden = true; A.unlock(); }
+$('#thOk').addEventListener('click', shutHelp); toyHelp.addEventListener('click', e => { if (e.target === toyHelp) shutHelp(); });
+$('#thAll').addEventListener('click', () => { shutHelp(); $('#info').hidden = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !toyHelp.hidden) shutHelp(); });
+// a little wave from Help the first three times you come into a toy, until you've looked
+function waveHelp() { const b = $('#bInfo'), d = cur !== home && roomOf(cur), n = d && TOY_HELP[d[0]] ? helped[d[0]] || 0 : 9; b.classList.remove('wave'); if (n >= 3) return; helped[d[0]] = n + 1; keepHelped(); void b.offsetWidth; b.classList.add('wave'); }
 $('#infoClose').addEventListener('click', () => { $('#info').hidden = true; A.unlock(); });
 
 // creature designer
@@ -6071,7 +6215,7 @@ function optRow(el, items, isOn, pick, after) {
 // designing happens in the side menu, so your friend stays in full view
 function openDesigner() {
   if (cur !== pip) return; pip.making = true; pip.part = 'species'; pip.undos = []; pip.shelf = false; pip.food = null; pip.eat = null; pip.pid = null; pip.mood = 'idle'; pip.mt = 0; pip.zz = []; gbarMin = false;
-  hintEl.textContent = 'Pick a part, then tap what you like.'; updateAct(); showBar();
+  updateAct(); showBar(); flashMsg('Pick a part, then tap what you like.');
 }
 function shutDesigner(quiet) { if (!pip.making) return; pip.making = false; pip.save(); hintEl.textContent = cur.hint; updateAct(); accent(); showBar(); if (!quiet) { pip.restyle(); pip.hop = 1; pip.voice(); flashMsg((pip.fname || 'Your friend') + ' is ready to play!'); } }
 // ---- the drawings gallery
