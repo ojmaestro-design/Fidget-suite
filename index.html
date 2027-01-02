@@ -160,7 +160,7 @@ body.big #gbar.edge{display:none}
 .rb span{display:block;height:28px;overflow:hidden;padding:0 2px}
 @media (min-width:601px) and (max-aspect-ratio:6/5){.under{flex-wrap:nowrap}.rb{flex:0 1 104px}}
 @media (max-width:600px) and (max-aspect-ratio:6/5){.under{display:grid;grid-template-columns:repeat(var(--per,4),minmax(0,92px));justify-content:center;overflow:visible;gap:5px 2px}.rb{font-size:11.5px;line-height:13px;gap:4px}.rb i{width:38px;height:38px}.rb svg{width:20px;height:20px}.rb span{height:26px}.under.six .rb{font-size:10.5px;line-height:12px}.under.six .rb span{height:24px;padding:0}}
-@media (min-aspect-ratio:6/5) and (max-height:560px){.under{align-items:center;gap:14px}.rb{flex:0 0 auto;flex-direction:row;gap:6px;font-size:12.5px;white-space:nowrap}.rb i{width:32px;height:32px}.rb svg{width:17px;height:17px}.rb span{height:auto}.under.six{gap:9px}.under.six .rb{font-size:11.5px;gap:4px}.under.six .rb i{width:30px;height:30px}}
+@media (min-aspect-ratio:6/5) and (max-height:560px){.under{align-items:center;gap:14px}.rb{flex:0 0 auto;flex-direction:row;gap:6px;font-size:12.5px;white-space:nowrap}.rb i{width:32px;height:32px}.rb svg{width:17px;height:17px}.rb span{height:auto}.under.lots{gap:8px}.under.lots .rb{font-size:11px;gap:4px}.under.lots .rb i{width:29px;height:29px}}
 @media (min-aspect-ratio:6/5){.brand h1.long{font-size:10.5px;letter-spacing:-.2px}}#say{text-wrap:balance}#toyHelp li div{text-wrap:pretty}#toyHelp .card:focus{outline:none}
 /* Help for the toy you are in */
 #toyHelp{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
@@ -6062,7 +6062,7 @@ function updateAct() {
   const list = cur.buttons ? cur.buttons() : (cur.actLabel ? [{ label: cur.actLabel(), fn: () => cur.action() }] : []);
   btnsEl.innerHTML = '';
   document.body.classList.toggle('noacts', !list.length);
-  const n = list.length, per = n < 7 ? n : Math.ceil(n / 2), un = btnsEl.parentNode; un.style.setProperty('--per', per); un.classList.toggle('six', per > 4);
+  const n = list.length, per = n < 7 ? n : Math.ceil(n / 2), un = btnsEl.parentNode; un.style.setProperty('--per', per); un.classList.toggle('six', per > 4); un.classList.toggle('lots', n > 6);
   list.forEach(bt => { const b = document.createElement('button'), [k, words, off] = btnLook(bt.label); b.className = 'rb' + (off ? ' off' : ''); b.style.setProperty('--k', BTN_ICONS[k][0]); b.innerHTML = '<i>' + btnSvg(BTN_ICONS[k][1]) + '</i>'; b.appendChild(document.createElement('span')).textContent = words; b.setAttribute('aria-label', bt.label.replace(/ *›$/, '')); b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
   if (cur === glow && edged() !== document.body.classList.contains('edge')) showBar();
   if (cur === glow && document.body.classList.contains('edge') && glowSig() !== trayWas) buildGbar();
