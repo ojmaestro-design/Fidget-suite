@@ -234,19 +234,20 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
 <div class="sheet" id="info" hidden>
   <div class="card">
     <h2>Fidget Suite</h2>
-    <p class="sub">Fourteen fidgets in your pocket · prototype by OJ Maestro</p>
+    <p class="sub">Twenty-four fidgets in your pocket · prototype by OJ Maestro</p>
     <ul>
       <li><b>Just start:</b> pop a window to go in. The round bubble with a house on it brings you back. You can't break anything.</li>
       <li><b>Calm</b> (the moon) makes everything quieter, softer, slower and dimmer.</li>
       <li><b>On iPhone or iPad:</b> open in Safari, tap Share, then Add to Home Screen, and it opens full-screen like an app.</li>
-      <li><b>Pinball</b> is in Marbles. Tap anywhere on the left or right to flip. There is nothing to launch and no way to lose: a missed marble comes back up by itself. Pop the bubble to light a note bar. Light all eight for a celebration, and the bumpers move somewhere new. Pop the bubble to light a note bar. Light all eight for a celebration, and the bumpers move somewhere new. Pop the bubble to light a note bar. Light all eight for a celebration, and the bumpers move somewhere new.</li>
-      <li><b>Bubbles</b> in Marbles pop when you tap them, and a new one always floats in.</li>
+      <li><b>Pinball:</b> tap anywhere on the left or right to flip. There is nothing to launch and no way to lose: a missed marble comes back up by itself. Pop the bubble to light a note bar. Light all eight for a celebration, and the bumpers move somewhere new.</li>
+      <li><b>Bubbles</b> pop when you tap them, and a new one always floats in.</li>
       <li><b>Using tilt?</b> Turn on Rotation Lock in Control Centre so the screen stays still. However you are holding it when tilt comes on is level; press <b>Level it here</b> any time to set it again. If the marbles ever roll the wrong way, tap <b>Fix tilt</b> and tip the bottom edge towards you.</li>
     </ul>
     <details><summary>How each fidget works</summary><ul>
-      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: Keyboard</b> for big clacky keys and a page to type on. What you type stays there until you press Clear. Choose the <b>Musical</b> sounds to play it like an instrument: bass on the bottom row of letters, the tune in the middle, high notes on top, and drums on the numbers. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
-      <li><b>Surprise</b>: can't choose? Tap the dice on the home screen and it picks a toy for you, and sometimes something you have to dig for, like Pinball or the Keyboard. Nothing you have made is changed.</li>
-      <li><b>Ripples</b>: sweep over the dots and a shape opens out from your finger. Every place has its own note, low at the bottom and high at the top. Hold your finger still and the ripples keep coming. <b>Shape</b> changes the pattern and its music: petals, snow, dandelions or ferns. Or choose <b>Fireworks</b>: tap for a burst, draw a line of sparks and let go, or hold still for a sparkler. <b>Bang</b> changes the sound.</li>
+      <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. <b>Keyboard</b> has big clacky keys and a page to type on. What you type stays there until you press Clear. Choose the <b>Musical</b> sounds to play it like an instrument: bass on the bottom row of letters, the tune in the middle, high notes on top, and drums on the numbers. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
+      <li><b>Surprise</b>: can't choose? Tap the dice on the home screen and it picks a toy for you, and sometimes a board or pattern you haven't tried in a while. Nothing you have made is changed.</li>
+      <li><b>Ripples</b>: sweep over the dots and a shape opens out from your finger. Every place has its own note, low at the bottom and high at the top. Hold your finger still and the ripples keep coming. <b>Shape</b> changes the pattern and its music: petals, snow, dandelions or ferns.</li>
+      <li><b>Fireworks</b>: tap for a burst, draw a line of sparks and let go, or hold still for a sparkler. <b>Bang</b> changes the sound.</li>
       <li><b>Darts</b>: flick a dart upwards at the board. A faster flick lands higher. The maths at the top shows what you scored, and you can switch it off.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
       <li><b>Pop</b> has a galaxy you can spin from its middle, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables, 100 square and a calculator that shows your sums as bubbles to pop and count. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, mandalas to colour in (press <b>New</b>), a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
@@ -2748,15 +2749,27 @@ MANDALAS.forEach(M => { M.parts = []; M.rings.forEach((q, g) => { const [k, ...a
 const MAN_FILLS = ['All match', 'Every other', 'Just one'];
 const glow = {
   id: 'glow', name: 'Glow', col: '#22d3ee',
-  hint: 'Draw with light.', light: 0, door: 'mirror', desk: { mirror: { symI: 4, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 0, shape: 0, grow: 0, size: 1 } }, open: { mirror: null, board: null },
+  hint: 'Draw with light.', light: 0, door: 'mirror', desk: { mirror: { symI: 4, style: 0, shape: 0, grow: 0, size: 1 }, board: { symI: 0, style: 0, shape: 0, grow: 0, size: 1 }, grow: { symI: 4, style: 0, shape: 0, grow: 4, size: 1 }, man: { symI: 4, style: 0, shape: 0, grow: 0, size: 1 } }, open: { mirror: null, board: null, grow: null, man: null }, due: null,
   // Glow opens with the mirrors on. Light board is the same place with the mirrors off, and stickers. Each door remembers its own tools and its own unfinished drawing; My drawings is shared
   useDoor(d) {
     if (this.door === d) return; this.spinOff(); this.settle(); this.keepNow(); let id = this.did; if (!id && !this.history.length) try { id = localStorage.getItem('fs-drawing'); } catch (e) {}
     this.open[this.door] = id || null; const was = this.desk[this.door]; ['symI', 'style', 'shape', 'size'].forEach(k => { was[k] = this[k]; }); was.grow = this.grow || 0; this.door = d; Object.assign(this, this.desk[d]); this.erasing = false; this.sayDoor();
     this.strokes = []; this.history = []; this.replay = null; this.dirty = false; this.job = this.beforeFor = null; if (this.art) { this.liveReset(); this.wipe(this.art); } const next = this.open[d]; this.did = null; try { next ? localStorage.setItem('fs-drawing', next) : localStorage.removeItem('fs-drawing'); localStorage.setItem('fs-glowdoors', JSON.stringify(Object.assign({ at: d }, this.open))); } catch (e) {}
-    if (next) this.openOne(next, true).then(ok => { if (!ok && this.door === d && !this.did) this.setDid(); });
+    this.due = next || null; if (next) this.openOne(next, true).then(ok => { if (this.due === next) this.due = null; if (!ok && this.door === d && !this.did) this.setDid(); });
   },
-  sayDoor() { this.hint = this.door === 'board' ? 'Write or draw with a light pen, or drop in a sticker.' : 'Draw with light.'; },
+  // Growing and Mandalas are the same page too, each with its own drawing. Growing always comes back with a pattern to grow, and Mandalas with a mandala
+  lastGrow: 4, lastMan: 3,
+  come(d) {
+    if (d !== 'board') this.sort(); this.useDoor(d); if (d === 'grow' && !this.grow) { this.grow = this.lastGrow; this.erasing = false; } if (d !== 'man' || this.man()) return;
+    let id = this.due; if (!id && !this.history.length) try { id = localStorage.getItem('fs-drawing'); } catch (e) {}
+    const fresh = () => { if (this.door === 'man' && !this.man()) { if (this.history.length || this.did) return; this.newMan(this.lastMan); } }; if (id) this.openOne(id, true).then(fresh, fresh); else fresh();
+  },
+  // a mandala started from Glow's New button belongs to Mandalas, and a blank page started in Mandalas belongs to Glow
+  sort() {
+    if (this.grow) this.lastGrow = this.grow; const m = this.man(); if (m) this.lastMan = m.man.k; const to = m && this.door !== 'man' && this.door !== 'board' ? 'man' : !m && this.door === 'man' && this.history.length ? 'mirror' : null; if (!to) return;
+    this.settle(); this.keepNow(); const was = this.desk[this.door]; ['symI', 'style', 'shape', 'size'].forEach(k => { was[k] = this[k]; }); was.grow = this.grow || 0; this.open[this.door] = null; this.door = to; this.open[to] = this.did; Object.assign(this, this.desk[to]); this.sayDoor(); try { localStorage.setItem('fs-glowdoors', JSON.stringify(Object.assign({ at: to }, this.open))); } catch (e) {}
+  },
+  sayDoor() { this.hint = { board: 'Write or draw with a light pen, or drop in a sticker.', grow: 'Press and drag to grow a pattern.', man: 'Tap a part to colour it. Pinch with two fingers to zoom in.' }[this.door] || 'Draw with light.'; },
   strokes: [], history: [], // 1 is off. -1 is one real mirror, left and right like a butterfly. The rest are copies turned round the middle
   syms: [1, -1, 2, 4, 6, 8, 12], symI: 4, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
   buttons() {
@@ -4308,7 +4321,7 @@ const marble = {
     const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
     // pinball ignores tilt, so it has no tilt buttons
     if (m === 3) return [mode, { label: 'Marble: ' + PIN_KINDS[pin.type] + '  ›', fn: () => openPicker('What kind of marble?', PIN_KINDS, () => pin.type, i => { pin.type = i; try { localStorage.setItem('fs-pinball', i); } catch (e) {} updateAct(); buzz(8); }) }];
-    const kinds = { label: m === 2 ? 'Marble: ' + BALL_NAMES[this.type] + '  ›' : 'Marbles: ' + this.balls.length + ' ' + BALL_NAMES[this.type].toLowerCase() + '  ›', fn: () => openPicker(m === 2 ? 'What kind of marble?' : 'How many marbles, and what kind?', BALL_NAMES, () => this.type, i => { this.type = i; this.savePlay(); buzz(8); }, null, m === 2 ? null : { names: BALL_COUNTS.map(String), current: () => BALL_COUNTS.indexOf(this.balls.length), pick: i => this.setCount(BALL_COUNTS[i]) }) };
+    const kinds = { label: m === 2 ? 'Marble: ' + BALL_NAMES[this.type] + '  ›' : 'Marbles: ' + this.balls.length + ' ' + (this.type === 4 && this.balls.length > 1 ? 'bubbles' : BALL_NAMES[this.type].toLowerCase()) + '  ›', fn: () => openPicker(m === 2 ? 'What kind of marble?' : 'How many marbles, and what kind?', BALL_NAMES, () => this.type, i => { this.type = i; this.savePlay(); buzz(8); }, null, m === 2 ? null : { names: BALL_COUNTS.map(String), current: () => BALL_COUNTS.indexOf(this.balls.length), pick: i => this.setCount(BALL_COUNTS[i]) }) };
     const own = m === 0 ? [kinds, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
       : m === 1 ? [{ label: this.paused ? '▶\uFE0E Play' : 'Ⅱ Pause', fn: () => { this.paused = !this.paused; if (this.paused) flashMsg('Paused. Build away, then press Play.'); buzz(8); } },
           ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []), kinds,
@@ -4329,7 +4342,7 @@ const marble = {
     const n = this.balls.length;
     this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: 0.1, k0: rand(0.08, 0.12), rot: rand(0, TAU), hue: (n * 47 + 150) % 360, trail: [] });
     if (this.play !== 1) { const b = this.balls[n]; b.k = b.k0; }
-    A.tone({ f: 900, to: 1500, dur: 0.12, vol: 0.12 });
+    if (!this.quiet) A.tone({ f: 900, to: 1500, dur: 0.12, vol: 0.12 });
   },
   init() {
     if (!this.balls.length) this.addBall(C, C);
@@ -4345,7 +4358,7 @@ const marble = {
     if (this.play === 3) pin.start(); else pin.leave();
     this.hint = this.say(); hintEl.textContent = this.hint; if (cur === this) showBar();
   },
-  say() { return ['Drag to roll, or turn tilt on and tip the screen.', 'Tap or drag things in from the menu. Drag an end to turn it.', 'Drag to pull the marble along, or use tilt. Reach the star.', 'Tap the left or right side to flip.'][this.play]; },
+  say() { return this.play === 0 && this.type === 4 ? 'Tap a bubble to pop it, or push them about.' : ['Drag to roll, or turn tilt on and tip the screen.', 'Tap or drag things in from the menu. Drag an end to turn it.', 'Drag to pull the marble along, or use tilt. Reach the star.', 'Tap the left or right side to flip.'][this.play]; },
   setPlay() {
     this.poles = [{ x: 0.3, y: 0.24, a: 0.32, hue: 340 }, { x: 0.7, y: 0.48, a: -0.32, hue: 45 }, { x: 0.3, y: 0.7, a: 0.32, hue: 200 }];
     this.hoops = [{ x: 0.76, y: 0.28, glow: 0, hue: 45 }, { x: 0.76, y: 0.84, glow: 0, hue: 150 }];
@@ -5169,7 +5182,7 @@ const ripple = {
   id: 'ripple', name: 'Ripples', col: '#a9ecf5', get hint() { return this.lit() ? 'Tap for a firework, draw a line, or hold your finger still.' : 'Sweep across the dots, or hold your finger still.'; },
   lit() { return !!RIPPLES[this.look].fire; },
   look: 0, dots: [], rip: [], grown: [], busy: new Set(), seeds: new Map(), held: new Map(), snd: {}, ring: [], beats: [], s: 40, read: false, spot: null, run: [],
-  buttons() { return [{ label: 'Shape: ' + RIPPLES[this.look].nm, fn: () => { this.show((this.look + 1) % RIPPLES.length); try { localStorage.setItem('fs-ripple', this.look); } catch (e) {} this.demo(); } }, ...(this.lit() ? [{ label: 'Bang: ' + fire.BANGS[fire.bang], fn: () => { fire.bang = (fire.bang + 1) % fire.BANGS.length; try { localStorage.setItem('fs-boom', fire.bang); } catch (e) {} fire.demo(); } }] : [])]; },
+  buttons() { return [...(this.lit() ? [] : [{ label: 'Shape: ' + RIPPLES[this.look].nm, fn: () => { this.show((this.look + 1) % 4); try { localStorage.setItem('fs-ripple', this.look); } catch (e) {} this.demo(); } }]), ...(this.lit() ? [{ label: 'Bang: ' + fire.BANGS[fire.bang], fn: () => { fire.bang = (fire.bang + 1) % fire.BANGS.length; try { localStorage.setItem('fs-boom', fire.bang); } catch (e) {} fire.demo(); } }] : [])]; },
   show(i) { this.look = i; this.clear(); if (cur === this) hintEl.textContent = this.hint; },
   clear() { this.rip = []; this.grown = []; this.busy.clear(); this.run.forEach(clearTimeout); this.run = []; fire.clear(); },
   leave() { this.clear(); this.held.clear(); this.ring.forEach(q => this.hush(q)); this.ring = []; },
@@ -5338,7 +5351,53 @@ const fire = {
 };
 
 /* ================= HOME (one big rubber popper. Each big bubble is a window into a fidget; the little ones are just for popping) ================= */
+// parts of a home picture that never move are painted once and kept
+const stills = {}; function still(k, fn) { if (!stills[k]) { const c = document.createElement('canvas'); c.width = c.height = 300; const x = c.getContext('2d'); x.translate(150, 150); x.scale(150, 150); fn(x); stills[k] = c; } return stills[k]; }
 const SCENES = {
+  numbers(c, t) {
+    c.drawImage(still('numbers', x => { x.fillStyle = '#4b2f9a'; x.fillRect(-1, -1, 2, 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 10px ui-rounded, system-ui, sans-serif'; for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const X = (i - 2) * 0.4, Y = (j - 2) * 0.4; oval(x, X, Y, 0.19, 0.19, 'rgba(20,8,60,.5)'); x.save(); x.translate(X, Y); popBall(x, 0.175, [350, 32, 140, 200, 275][j], 88); x.scale(0.019, 0.019); x.lineWidth = 2.4; x.strokeStyle = 'rgba(30,10,60,.75)'; x.strokeText(String(j * 10 + i + 22), 0, 0.5); x.fillStyle = '#fff'; x.fillText(String(j * 10 + i + 22), 0, 0.5); x.restore(); } }), -1, -1, 2, 2);
+    const n = Math.floor(t * 0.9), i = (n * 7) % 5, j = (n * 3) % 5, a = Math.sin((t * 0.9 % 1) * Math.PI); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 0.045; c.beginPath(); c.arc((i - 2) * 0.4, (j - 2) * 0.4, 0.19, 0, TAU); c.stroke();
+  },
+  calc(c, t) {
+    const S0 = [['3', 3], ['3 ×', 3], ['3 × 4', 3], ['12', 12]], n = Math.floor(t * 0.9) % 4; c.drawImage(still('calc', x => { x.fillStyle = '#0f7f86'; x.fillRect(-1, -1, 2, 2); x.fillStyle = '#5b3fc4'; x.beginPath(); x.roundRect(-0.64, -0.8, 1.28, 1.75, 0.16); x.fill(); x.fillStyle = '#120a33'; x.beginPath(); x.roundRect(-0.53, -0.68, 1.06, 0.4, 0.09); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 10px ui-rounded, system-ui, sans-serif'; ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−'].forEach((q, i) => { x.save(); x.translate(-0.405 + (i % 4) * 0.27, -0.07 + Math.floor(i / 4) * 0.3); popBall(x, 0.118, i % 4 === 3 ? 28 : 212, 88); x.scale(0.0155, 0.0155); x.fillStyle = '#fff'; x.fillText(q, 0, 0.6); x.restore(); }); }), -1, -1, 2, 2);
+    c.save(); c.translate(0.44, -0.46); c.scale(0.027, 0.027); c.font = '800 10px ui-rounded, system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = n === 3 ? '#ffe066' : '#fff'; c.fillText(S0[n][0], 0, 0); c.restore(); c.textAlign = 'center';
+  },
+  keys(c, t) {
+    const H5 = [330, 28, 95, 190, 268], key = (x, X, Y, h, l) => { x.fillStyle = `hsl(${h},75%,${l - 20}%)`; x.beginPath(); x.roundRect(X - 0.15, Y - 0.12, 0.3, 0.3, 0.07); x.fill(); x.fillStyle = `hsl(${h},90%,${l}%)`; x.beginPath(); x.roundRect(X - 0.15, Y - 0.15, 0.3, 0.27, 0.07); x.fill(); }, L = 'QWERTASDFGZXCVB', at = i => [(i % 5 - 2) * 0.36 + Math.floor(i / 5) * 0.05, 0.02 + Math.floor(i / 5) * 0.34], word = (x, q, X, Y) => { x.save(); x.translate(X, Y); x.scale(0.018, 0.018); x.font = '800 10px ui-rounded, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(q, 0, 0); x.restore(); };
+    c.drawImage(still('keys', x => { x.fillStyle = '#9a6a3f'; x.fillRect(-1, -1, 2, 2); x.fillStyle = '#5b3fc4'; x.beginPath(); x.roundRect(-0.8, -1.2, 1.6, 0.96, 0.1); x.fill(); x.fillStyle = '#fbf8ef'; x.fillRect(-0.72, -1.1, 1.44, 0.78); x.fillStyle = '#5b3fc4'; x.beginPath(); x.roundRect(-1.1, -0.2, 2.2, 1.4, 0.1); x.fill(); [...L].forEach((q, i) => { const [X, Y] = at(i); key(x, X, Y, H5[i % 5], 58); word(x, q, X, Y - 0.01); }); }), -1, -1, 2, 2);
+    const n = Math.floor(t * 2), i = (n * 7 + 3) % 15, [X, Y] = at(i); c.fillStyle = '#5b3fc4'; c.fillRect(X - 0.16, Y - 0.16, 0.32, 0.34); key(c, X, Y + 0.035, H5[i % 5], 72); word(c, L[i], X, Y + 0.025); c.fillStyle = '#4a4560'; const k = n % 9; for (let j = 0; j < k; j++) c.fillRect(-0.55 + j * 0.13, -0.66, 0.09, 0.07); c.fillStyle = '#2f7bff'; if (t * 2 % 1 < 0.6) c.fillRect(-0.55 + k * 0.13, -0.7, 0.025, 0.15);
+  },
+  bubbles(c, t) {
+    const q = c.createLinearGradient(0, -1, 0, 1); q.addColorStop(0, '#48b3e6'); q.addColorStop(1, '#2a4fa8'); c.fillStyle = q; c.fillRect(-1, -1, 2, 2);
+    const b = still('bubble', x => { x.fillStyle = 'rgba(255,255,255,.13)'; x.beginPath(); x.arc(0, 0, 0.9, 0, TAU); x.fill(); x.lineWidth = 0.1; for (let i = 0; i < 60; i++) { x.strokeStyle = `hsl(${i * 6},100%,82%)`; x.beginPath(); x.arc(0, 0, 0.9, i / 60 * TAU, (i + 1.4) / 60 * TAU); x.stroke(); } oval(x, -0.36, -0.45, 0.2, 0.11, 'rgba(255,255,255,.95)'); oval(x, 0.42, 0.5, 0.08, 0.05, 'rgba(255,255,255,.7)'); });
+    [[-0.4, 0.42, 0], [0.38, 0.34, 0.37], [0, 0.24, 0.62], [0.62, 0.2, 0.82], [-0.66, 0.19, 0.5]].forEach(([x, r, o], i) => { const f = (t * 0.085 * (1 + i * 0.12) + o) % 1, y = 1.4 - f * 2.8, X = x + Math.sin(t * 0.8 + i * 2) * 0.07; c.drawImage(b, X - r, y - r, r * 2, r * 2); });
+  },
+  playground(c, t) {
+    c.fillStyle = '#1b2550'; c.fillRect(-1, -1, 2, 2); c.lineCap = 'round'; const f = t * 0.3 % 1, P3 = [[-0.8, -0.75], [0.05, -0.36], [0.62, -0.05], [0.1, 0.2], [-0.45, 0.45], [-0.1, 0.1], [0.3, 0.72], [0.62, 1.3]];
+    [[-0.85, -0.55, 0.1, -0.2, '#fb5c8a'], [0.85, 0.1, -0.05, 0.38, '#ffd23f']].forEach(r => { c.strokeStyle = r[4]; c.lineWidth = 0.11; c.beginPath(); c.moveTo(r[0], r[1]); c.lineTo(r[2], r[3]); c.stroke(); });
+    c.strokeStyle = '#39d98a'; c.lineWidth = 0.1; c.beginPath(); c.moveTo(-0.75, 0.68); c.quadraticCurveTo(-0.45, 0.78 - Math.sin(clamp((f - 0.54) * 9, 0, 1) * Math.PI) * 0.14, -0.15, 0.68); c.stroke(); c.save(); c.translate(0.52, -0.52); c.rotate(t * 1.3); c.strokeStyle = '#6ec6ff'; c.lineWidth = 0.09; for (let i = 0; i < 2; i++) { c.rotate(TAU / 4); c.beginPath(); c.moveTo(-0.26, 0); c.lineTo(0.26, 0); c.stroke(); } c.restore(); c.strokeStyle = '#ffb02e'; c.lineWidth = 0.06; c.beginPath(); c.ellipse(0.5, 0.78, 0.25, 0.09, 0, 0, TAU); c.stroke();
+    const u = f * (P3.length - 1), i = Math.min(P3.length - 2, Math.floor(u)), v = u - i, a = P3[i], b = P3[i + 1]; c.save(); c.translate(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v - 0.06); popBall(c, 0.13, 195, 92); c.restore();
+  },
+  maze(c, t) {
+    c.drawImage(still('maze', x => { x.fillStyle = '#0f4b52'; x.fillRect(-1, -1, 2, 2); x.strokeStyle = '#7ff5e4'; x.lineWidth = 0.055; x.lineCap = x.lineJoin = 'round'; [[-0.66, -0.66, 0.66, -0.66], [0.66, -0.66, 0.66, 0.66], [0.66, 0.66, -0.66, 0.66], [-0.66, 0.66, -0.66, -0.66], [-0.22, -0.66, -0.22, -0.22], [0.22, -0.22, 0.66, -0.22], [-0.66, 0.22, -0.22, 0.22], [-0.22, 0.22, 0.22, 0.22], [0.22, 0.22, 0.22, -0.22]].forEach(q => { x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(q[2], q[3]); x.stroke(); }); x.fillStyle = '#ffd23f'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? 0.07 : 0.16; x.lineTo(0.44 + Math.cos(a) * r, -0.44 + Math.sin(a) * r); } x.fill(); }), -1, -1, 2, 2);
+    const P4 = [[-0.44, -0.44], [-0.44, 0], [0, 0], [0, -0.44], [0.2, -0.44], [0, -0.44], [0, 0], [-0.44, 0]], u = t * 0.8 % 8, i = Math.floor(u), v = clamp((u - i) * 1.4, 0, 1), a = P4[i], b = P4[(i + 1) % 8]; c.save(); c.translate(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v); popBall(c, 0.14, 330, 90); c.restore();
+  },
+  pinball(c, t) {
+    c.drawImage(still('pinball', x => { const q = x.createLinearGradient(0, -1, 0, 1); q.addColorStop(0, '#4a2bb5'); q.addColorStop(1, '#1b1656'); x.fillStyle = q; x.fillRect(-1, -1, 2, 2); x.strokeStyle = '#67e8f9'; x.lineWidth = 0.05; x.beginPath(); x.moveTo(-0.72, 1); x.lineTo(-0.72, -0.1); x.arc(0, -0.1, 0.72, Math.PI, 0); x.lineTo(0.72, 1); x.stroke(); }), -1, -1, 2, 2);
+    const k = t * 1.1 % 3, hit = Math.floor(k); [[0, -0.5], [-0.34, -0.14], [0.34, -0.14]].forEach(([x, y], i) => { const z = i === hit ? 1 + Math.exp(-(k - hit) * 6) * 0.28 : 1; oval(c, x, y, 0.19 * z, 0.19 * z, '#fff'); oval(c, x, y, 0.155 * z, 0.155 * z, '#ff3d6e'); oval(c, x, y, 0.07 * z, 0.07 * z, '#ffd6e0'); });
+    const f = Math.max(0, Math.sin(t * 2.3)) ** 6; c.strokeStyle = '#ff9a2e'; c.lineWidth = 0.13; c.lineCap = 'round'; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * 0.5, 0.5); c.lineTo(s * (0.5 - 0.35), 0.5 + 0.2 - f * 0.36); c.stroke(); });
+    const P5 = [[0, -0.24], [-0.3, 0.13], [0.3, 0.13], [0, -0.24]], a = P5[hit], b = P5[hit + 1], v = k - hit; c.save(); c.translate(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v + Math.sin(v * Math.PI) * 0.24); popBall(c, 0.1, 210, 20); c.restore();
+  },
+  fireworks(c, t) {
+    c.fillStyle = '#0b0a24'; c.fillRect(-1, -1, 2, 2); c.globalCompositeOperation = 'lighter'; for (let n = 0; n < 2; n++) { const T = t * 0.34 + n * 0.5, e = Math.floor(T), f = T - e, h = [45, 190, 325, 130, 275][(e * 2 + n) % 5], x = [-0.22, 0.28, 0.05][(e + n) % 3], y = [-0.1, 0.16, -0.25][(e + n * 2) % 3], o = 1 - Math.pow(1 - Math.min(1, f * 1.7), 3), al = f < 0.45 ? 1 : 1 - (f - 0.45) / 0.55; for (let i = 0; i < 54; i++) { const a = i * 2.39996 + e, r = (0.3 + 0.7 * Math.sqrt((i + 0.5) / 54)) * 0.72 * o, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r + f * f * 0.22, z = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.7); c.fillStyle = `hsla(${h + (i % 5) * 5},100%,${68 + (i % 3) * 10}%,${al * (0.5 + z * 0.5)})`; c.beginPath(); c.arc(X, Y, 0.028, 0, TAU); c.fill(); if (i % 2) { c.strokeStyle = `hsla(${h},100%,65%,${al * 0.28})`; c.lineWidth = 0.014; c.beginPath(); c.moveTo(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55 + f * f * 0.12); c.lineTo(X, Y); c.stroke(); } } }
+    c.globalCompositeOperation = 'source-over';
+  },
+  growing(c, t) {
+    c.fillStyle = '#071a2e'; c.fillRect(-1, -1, 2, 2); const k = t * 0.16 % 1, f = k < 0.5 ? 1 - Math.pow(1 - k * 2, 2) : 1, al = k > 0.9 ? (1 - k) * 10 : 1, h = [150, 190, 320][Math.floor(t * 0.16) % 3]; c.save(); c.rotate(0.2 + t * 0.05); c.lineCap = 'round'; for (const [w, a, l] of [[0.1, 0.22, 60], [0.035, 1, 78]]) { c.lineWidth = w; c.strokeStyle = `hsla(${h},95%,${l}%,${a * al})`; c.beginPath(); for (let i = 0; i < 6; i++) { const A1 = i * TAU / 6, X = Math.cos(A1), Y = Math.sin(A1), L = 0.84 * f; c.moveTo(0, 0); c.lineTo(X * L, Y * L); [0.22, 0.4, 0.58].forEach((p, n) => { const g1 = clamp((L - p) * 2.4, 0, [0.2, 0.28, 0.17][n]); if (g1 > 0) [-1, 1].forEach(s => { const B = A1 + s * TAU / 6; c.moveTo(X * p, Y * p); c.lineTo(X * p + Math.cos(B) * g1, Y * p + Math.sin(B) * g1); }); }); } c.stroke(); } c.restore();
+  },
+  mandala(c, t) {
+    c.fillStyle = '#12092b'; c.fillRect(-1, -1, 2, 2); c.save(); c.rotate(t * 0.14); c.drawImage(still('mandala', x => { x.scale(1 / 192, 1 / 192); const P6 = ['#ff4fa3', '#ffb02e', '#35d6ff', '#a66bff', '#4be38a', '#ff7a4d']; MANDALAS[3].parts.forEach(q => { x.save(); x.rotate(q.t); x.fillStyle = P6[(q.g + q.i % 2 * 2) % 6]; x.fill(q.d); x.strokeStyle = 'rgba(20,6,50,.8)'; x.lineWidth = 2.4; x.stroke(q.d); x.restore(); }); }), -0.95, -0.95, 1.9, 1.9); c.restore();
+  },
   ripple(c, t) {
     c.fillStyle = '#131a3d'; c.fillRect(-1, -1, 2, 2); const C7 = RIPPLES[0].cols, k = t * 0.45, n = Math.floor(k), f = k - n, [cx, cy] = [[-0.15, 0.2], [0.3, -0.25], [-0.35, -0.3], [0.2, 0.4]][n % 4];
     for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const x = i * 0.4 + (j % 2 ? 0.2 : 0), y = j * 0.346, d = Math.hypot(x - cx, y - cy), u = (f * 2.2 - d * 0.75) / 0.95; oval(c, x, y, 0.024, 0.024, 'rgba(255,255,255,.75)'); if (u <= 0 || u >= 1) continue; const e = Math.sin(u * Math.PI), L = 0.215 * Math.min(1, e * 1.3), w = 0.085 * e; c.fillStyle = C7[(Math.round(d * 4) + n * 2) % 7]; c.beginPath(); for (let q = 0; q < 6; q++) { const a = q * TAU / 6, X = Math.cos(a), Y = Math.sin(a); c.moveTo(x, y); c.quadraticCurveTo(x + X * L * 0.55 - Y * w, y + Y * L * 0.55 + X * w, x + X * L, y + Y * L); c.quadraticCurveTo(x + X * L * 0.55 + Y * w, y + Y * L * 0.55 - X * w, x, y); } c.fill(); oval(c, x, y, 0.035 * e, 0.035 * e, '#fff'); }
@@ -5398,44 +5457,71 @@ const SCENES = {
     c.fillStyle = '#17685a'; c.fillRect(-1, -1, 2, 2); c.lineCap = 'round'; const R3 = [[-0.9, -0.52, 0.42, -0.3], [0.9, 0.06, -0.42, 0.28], [-0.9, 0.62, 0.9, 0.82]]; R3.forEach((r, i) => { c.strokeStyle = '#0c3f37'; c.lineWidth = 0.13; c.beginPath(); c.moveTo(r[0], r[1] + 0.03); c.lineTo(r[2], r[3] + 0.03); c.stroke(); c.strokeStyle = ['#facc15', '#fb7185', '#38bdf8'][i]; c.lineWidth = 0.085; c.beginPath(); c.moveTo(r[0], r[1]); c.lineTo(r[2], r[3]); c.stroke(); }); [[0, 265], [0.36, 28], [0.7, 185]].forEach(([o, h]) => { const f = (t * 0.17 + o) % 1 * 3, i = Math.floor(f), u = f - i, r = R3[i], e = u * u * 0.6 + u * 0.4; let x = r[0] + (r[2] - r[0]) * e, y = r[1] + (r[3] - r[1]) * e - 0.19; c.save(); c.translate(x, y); popBall(c, 0.145, h, 90); c.rotate((i === 1 ? -1 : 1) * u * 9); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = 0.035; c.beginPath(); c.arc(0, 0, 0.08, 0.3, 2.4); c.stroke(); c.restore(); });
   }
 };
-const DOORS = [['Switches', 'switches', () => board], ['Pop', 'pop', () => pop], ['Zipper', 'zipper', () => zip], ['Friends', 'friends', () => pip], ['Slime', 'slime', () => slime], ['Sand', 'sand', () => sand], ['Spinner', 'spinner', () => spin], ['Glow', 'glow', () => glow, 'mirror'], ['Light board', 'lights', () => glow, 'board'], ['Marbles', 'marbles', () => marble], ['Darts', 'darts', () => darts], ['Crackle', 'crackle', () => wax], ['Strum', 'strum', () => strum], ['Ripples', 'ripple', () => ripple]];
+// The home screen. If you do something different, it gets its own bubble. If it only looks or sounds different, it is a choice inside.
+// A new bubble is one line: name, picture, page, which door of Glow, and, when several bubbles share a page, whose list (INSIDE) and which places on it
+const DOORS = [
+  ['Pop', 'pop', () => pop, null, ['Pop', 0, 1, 2, 3, 4, 5, 6, 7, 8]], ['Numbers', 'numbers', () => pop, null, ['Pop', 11, 10, 9]], ['Calculator', 'calc', () => pop, null, ['Pop', 12]], ['Keyboard', 'keys', () => board, null, ['Switches', PACKS.length]], ['Switches', 'switches', () => board, null, ['Switches', ...PACKS.map((_, i) => i), -1]],
+  ['Zipper', 'zipper', () => zip], ['Friends', 'friends', () => pip], ['Slime', 'slime', () => slime], ['Sand', 'sand', () => sand], ['Crackle', 'crackle', () => wax],
+  ['Marbles', 'marbles', () => marble, null, ['Marbles', 0]], ['Bubbles', 'bubbles', () => marble, null, ['Marbles', 4]], ['Playground', 'playground', () => marble, null, ['Marbles', 1]], ['Maze', 'maze', () => marble, null, ['Marbles', 2]], ['Pinball', 'pinball', () => marble, null, ['Marbles', 3]],
+  ['Darts', 'darts', () => darts], ['Fireworks', 'fireworks', () => ripple, null, ['Ripples', 4]], ['Ripples', 'ripple', () => ripple, null, ['Ripples', 0, 1, 2, 3]],
+  ['Glow', 'glow', () => glow, 'mirror'], ['Growing', 'growing', () => glow, 'grow'], ['Mandalas', 'mandala', () => glow, 'man'], ['Light board', 'lights', () => glow, 'board'],
+  ['Spinner', 'spinner', () => spin], ['Strum', 'strum', () => strum]
+];
 POP_BACK.Home = ['#1c6f7e', '#1b1546'];
 // What the dice can land on inside a toy. names: the choices. now: the one it is on. go: switch to one, without remembering it.
 // keep: gives back a way to put the page as it was. Nothing anyone has made is ever on these lists
 const INSIDE = {
-  Switches: { names: [...PACKS.map(q => q.name + ' sounds'), 'Keyboard'], now: () => board.own ? -1 : board.kb ? PACKS.length : board.pack, go(i) { board.leave(); keys.letGo(); kit.building = false; board.own = false; board.kb = i === PACKS.length; if (!board.kb) board.pack = i; kit.fit(); }, keep() { const { own, kb, pack } = board; return () => { Object.assign(board, { own, kb, pack }); kit.building = false; kit.fit(); }; } },
+  Switches: { names: [...PACKS.map(q => q.name + ' sounds'), 'Keyboard'], now: () => board.own ? -1 : board.kb ? PACKS.length : board.pack, go(i) { board.leave(); keys.letGo(); kit.building = false; board.own = i < 0; board.kb = i === PACKS.length; if (!board.kb && i >= 0) board.pack = i; kit.fit(); }, keep() { const { own, kb, pack } = board; return () => { Object.assign(board, { own, kb, pack }); kit.building = false; kit.fit(); }; } },
   Pop: { names: POP_LAYOUTS, now: () => pop.layout, go(i) { pop.layout = i; pop.init(); }, keep() { const was = pop.layout; return () => this.go(was); } },
   // the Benham disc flickers as it spins, so that one is only ever picked on purpose
   Spinner: { names: SPINNERS, skip: [SPIN_ORDER.indexOf(13)], now: () => SPIN_ORDER.indexOf(spin.design), go(i) { spin.design = SPIN_ORDER[i]; if (spin.tc) spin.wipeT(); }, keep() { const was = spin.design; return () => { spin.design = was; if (spin.tc) spin.wipeT(); }; } },
   Crackle: { names: WAX_DESIGNS, now: () => wax.design, go(i) { wax.design = i; wax.init(); }, keep() { const was = wax.design; return () => this.go(was); } },
   Strum: { names: STRUM_SETS.map(q => q[0]), now: () => strum.set, go(i) { strum.set = i; strum.init(); }, keep() { const was = strum.set; return () => this.go(was); } },
   Ripples: { names: RIPPLES.map(q => q.nm), now: () => ripple.look, go(i) { ripple.show(i); }, keep() { const was = ripple.look; return () => this.go(was); } },
-  Marbles: { names: MARBLE_MODES, now: () => marble.play, go(i) { marble.play = i; marble.start(); }, keep() { const was = marble.play, maze = marble.maze, won = marble.won; return () => { this.go(was); if (was === 2 && maze) { marble.maze = maze; marble.won = won; marble.layMaze(); } }; } },
+  Marbles: { names: [...MARBLE_MODES, 'Bubbles'], now: () => marble.play === 0 && marble.type === 4 ? 4 : marble.play,
+    // each keeps its own kind and number of marbles, so bubbles don't follow you into the playground
+    sets: {}, set() { this.sets[this.now()] = { t: marble.type, n: marble.balls.length }; },
+    go(i) { const q = this.sets[i] || (i === 4 ? { t: 4, n: 6 } : { t: marble.type === 4 ? 0 : marble.type, n: marble.type === 4 && this.now() === 4 ? 1 : marble.balls.length }); marble.type = q.t; marble.play = i % 4; if (marble.balls.length !== q.n) { marble.quiet = true; marble.setCount(q.n); marble.quiet = false; } marble.start(); }, keep() { const was = marble.play, maze = marble.maze, won = marble.won; return () => { this.go(was); if (was === 2 && maze) { marble.maze = maze; marble.won = won; marble.layMaze(); } }; } },
   // a fresh page. The drawing that was open is saved first, and comes back if this one is left untouched
-  Glow: { names: ['Blank page', ...MANDALAS.map(q => q.nm)], late: true, now: () => -1, tip: i => i ? '. Tap a part to colour it.' : '', go(i) { const prev = glow.did; if (i) glow.newMan(i - 1); else if (glow.history.length) glow.newPage(); if (prev) try { localStorage.setItem('fs-drawing', prev); } catch (e) {} updateAct(); }, keep() { glow.settle(); glow.keepNow(); const prev = glow.did; return () => { if (glow.did || glow.dirty || glow.history.length && !glow.man()) return; glow.clear(); if (prev) glow.openOne(prev); }; } }
+  Mandalas: { names: MANDALAS.map(q => q.nm), late: true, now: () => -1, tip: () => '. Tap a part to colour it.', go(i) { const prev = glow.did || glow.due; glow.newMan(i); if (prev) try { localStorage.setItem('fs-drawing', prev); } catch (e) {} updateAct(); }, keep() { glow.settle(); glow.keepNow(); const prev = glow.did || glow.due; return () => { if (glow.did || glow.dirty || glow.history.length && !glow.man()) return; glow.clear(); if (prev) glow.openOne(prev); }; } }
 };
+// which bubble you are in now, and going in by one. Each bubble remembers what was last open in it
+const ROOMS = { last: {}, load() { try { const d = JSON.parse(localStorage.getItem('fs-rooms') || 'null'); if (d && typeof d === 'object') this.last = d; } catch (e) {} } }; ROOMS.load();
+function roomOf(m) { return DOORS.find(d => d[2]() === m && (!d[3] || d[3] === (glow.man() && glow.door !== 'board' ? 'man' : glow.door)) && (!d[4] || d[4].indexOf(INSIDE[d[4][0]].now(), 1) > 0)) || DOORS.find(d => d[2]() === m); }
+function keepRoom(m) { const d = roomOf(m); if (!d) return; if (m === marble) INSIDE.Marbles.set(); if (m === glow) glow.sort(); if (!d[4]) return; ROOMS.last[d[0]] = INSIDE[d[4][0]].now(); try { localStorage.setItem('fs-rooms', JSON.stringify(ROOMS.last)); } catch (e) {} }
+function goRoom(d) { if (d[3]) glow.come(d[3]); if (d[4]) { const I = INSIDE[d[4][0]], has = d[4].slice(1); if (!has.includes(I.now())) { const was = ROOMS.last[d[0]]; I.go(has.includes(was) ? was : has[0]); } } }
 const home = {
   id: 'home', name: 'Fidget Suite', col: '#2dd4bf', nm: 'Home', hint: 'Pop a window to go in, or tap the dice for a surprise.', b: [], bits: [], go: null, back: null, last: 0, pal: null, shells: null, sp: [],
-  hides() { return null; }, paint: pop.paint,
+  hides() { return null; }, sy: 0, sv: 0, max: 0, tall: 0, vw: 0, vh: 0,
+  // the mat can be longer than the screen, so it is painted at its full length
+  paint() { const was = H; H = this.tall; try { pop.paint.call(this); } finally { H = was; } },
   init() {
     const was = new Map(this.b.filter(b => !b.door).map(b => [b.id, b])); bin(this.art); this.b = []; this.art = null; this.bits = []; this.go = null;
-    const M = Math.min(W, H), n = DOORS.length, fit = k => Math.min(W / k, H / Math.ceil(n / k) * 0.86) - (Math.ceil(n / k) * k - n) * 0.01, cols = [2, 3, 4, 5, 6, 7].reduce((a, k) => fit(k) > fit(a) ? k : a, 2), rows = Math.ceil(n / cols), m = M * 0.025, pad = M * 0.03, X = -OX + m, Y = -OY + m, w = W - m * 2, h = H - m * 2, cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows, lab = this.lab = clamp(Math.min(cw * 0.115, ch * 0.12), 11, 25), r = Math.min(cw * 0.45, (ch - lab * 1.75) * 0.47);
+    const M = Math.min(W, H), n = DOORS.length, m = M * 0.025, pad = M * 0.03, lr = clamp(M * 0.055, 21, 36), up = H >= W;
+    const pick = (w, h) => { const fit = k => Math.min(w / k, h / Math.ceil(n / k) * 0.86) - (Math.ceil(n / k) * k - n) * 0.01; return [2, 3, 4, 5, 6, 7, 8, 9].reduce((a, k) => fit(k) > fit(a) ? k : a, 2); };
+    const size = (w, h, k) => { const ro = Math.ceil(n / k), cw = (w - (pad + m) * 2) / k, ch = (h - (pad + m) * 2) / ro, lab = clamp(Math.min(cw * 0.115, ch * 0.12), 11, 25); return { cw, ch, lab, r: Math.min(cw * 0.45, (ch - lab * 1.75) * 0.47) }; };
+    // the dice has the one empty window, or the end of a short last row. When every window is full it has its own place beside the mat, and stays there while the mat slides
+    let cols = pick(W, H), q0 = size(W, H, cols), vw = W, vh = H, side = Math.ceil(n / cols) * cols === n; const LEAST = 29; if (q0.r < LEAST) side = true;
+    if (side) { if (up) vh = H - lr * 2.1; else vw = W - lr * 2.9; cols = pick(vw, vh); q0 = size(vw, vh, cols); }
+    // too many to fit at a size you can press: keep them a good size and let the mat slide up and down
+    let HV = vh; if (q0.r < LEAST) { cols = clamp(Math.floor((vw - (pad + m) * 2) / 88), 3, 9); const cw = (vw - (pad + m) * 2) / cols, lab = clamp(cw * 0.115, 11, 20), r = Math.min(cw * 0.43, 60), ch = r / 0.47 + lab * 1.75; q0 = { cw, ch, lab, r }; HV = ch * Math.ceil(n / cols) + (pad + m) * 2; }
+    const rows = Math.ceil(n / cols), X = -OX + m, Y = -OY + m, w = vw - m * 2, h = HV - m * 2, { cw, ch, r } = q0, lab = this.lab = q0.lab;
+    this.vw = vw; this.vh = vh; this.tall = HV + (H - vh); this.max = Math.max(0, HV - vh); this.sy = clamp(this.sy, 0, this.max); this.sv = 0;
     DOORS.forEach((d, i) => { const j0 = Math.floor(i / cols), gapL = j0 === rows - 1 && rows * cols - n > 1 ? (rows * cols - n) / 2 : 0, x = X + pad + cw * (i % cols + 0.5 + gapL), y = Y + pad + ch * Math.floor(i / cols) + ch / 2 - lab * 0.85; this.b.push({ id: i, door: d, x, y, r, w: 0, wv: 0, t: i * 1.7, ex: 0 }); });
     // little bubbles in the gaps, where four windows meet
-    let id = 100; for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) { const x = X + pad + cw * i, y = j < rows - 1 ? Y + pad + ch * (j + 1) - lab * 0.85 : Y + pad + ch * rows - lab * 1.2; let sr = Math.min(...this.b.filter(b => b.door).map(b => Math.hypot(b.x - x, b.y - y) - b.r)) - M * 0.014; sr = Math.min(sr, M * 0.047, cw * 0.15, j < rows - 1 ? 1e3 : lab * 1.15); if (sr < 9 || j === rows - 1 && this.b.some(b => b.door && Math.floor(b.id / cols) === j && Math.abs(b.x - x) < cw * 0.25)) continue; const o = was.get(id); this.b.push({ id, x, y, r: sr, w: 0, wv: 0, hue: (id * 47) % 360, popped: o ? o.popped : false, an: o ? o.an : 0, rip: 0, at: o ? o.at : 0, z: Math.random(), k: this.pick() }); id++; }
+    let id = 100; for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) { const x = X + pad + cw * i, y = (j < rows - 1 ? Y + pad + ch * (j + 1) - lab * 0.85 : Y + pad + ch * rows - lab * 1.2) + (cw < 125 ? lab * 0.9 : 0); let sr = Math.min(...this.b.filter(b => b.door).map(b => Math.hypot(b.x - x, b.y - y) - b.r)) - M * 0.014; sr = Math.min(sr, M * 0.047, cw * 0.15, j < rows - 1 ? 1e3 : lab * 1.15); if (cw < 125) { sr = Math.min(sr, cw * 0.092); } if (sr < (cw < 125 ? 5 : 9) || j === rows - 1 && this.b.some(b => b.door && Math.floor(b.id / cols) === j && Math.abs(b.x - x) < cw * 0.25)) { id++; continue; } const o = was.get(id); this.b.push({ id, x, y, r: sr, w: 0, wv: 0, hue: (id * 47) % 360, popped: o ? o.popped : false, an: o ? o.an : 0, rip: 0, at: o ? o.at : 0, z: Math.random(), k: this.pick() }); id++; }
     this.sp = []; const endW = (rows * cols - n) / 2 * cw, yl = Y + pad + ch * (rows - 0.5) - lab * 0.5; if (endW > cw * 0.8) { const q = Math.min(endW * 0.4, r * 0.82); [[X + pad + endW / 2, 350], [X + w - pad - endW / 2, 190]].forEach(([x, h], i) => this.sp.push({ x, y: yl, r: q, h, a: i * 0.5, v: calm ? 0 : 0.02, n: 0 })); this.b = this.b.filter(b => b.door || this.sp.every(s => Math.hypot(b.x - s.x, b.y - s.y) > b.r + s.r * 1.04)); }
-    // the dice finds its own place: where the right-hand spinner was, or the one empty window, or, when every window is full, in place of a little bubble
-    const old = this.dice, free = rows * cols - n, D = this.dice = { face: old ? old.face : 1, x: 0, y: yl, r: 0, label: true, ly: Y + pad + ch * (rows - 0.5) - lab * 0.85 + r + lab * 0.95, roll: null };
-    if (this.sp.length) { const q = this.sp.pop(); D.x = q.x; D.r = q.r; } else if (free === 1) { D.x = X + pad + cw * (cols - 0.5); D.r = r * 0.74; }
-    else { const q = this.b.filter(b => !b.door).sort((a, b) => b.y - a.y || b.x - a.x).find(b => b.y < Y + h - ch * 0.5) || this.b.find(b => !b.door); if (q) { D.x = q.x; D.y = q.y; D.r = q.r * 1.12; D.label = false; this.b = this.b.filter(b => b !== q); } }
-    if (D.label) this.b = this.b.filter(b => b.door || Math.hypot(b.x - D.x, b.y - D.y) > b.r + D.r * 1.04);
+    const old = this.dice, free = rows * cols - n, D = this.dice = { face: old ? old.face : 1, x: 0, y: yl, r: 0, label: true, lx: null, ly: Y + pad + ch * (rows - 0.5) - lab * 0.85 + r + lab * 0.95, roll: null, fixed: side };
+    if (side) { D.r = lr * 0.86; if (up) { D.x = -OX + W / 2 - lab * 3; D.y = -OY + vh + lr * 0.9; D.lx = D.x + lr * 1.2 + lab * 2.3; D.ly = D.y + lab * 0.1; } else { D.x = -OX + vw + lr * 1.3; D.y = -OY + H / 2 - lab; D.lx = D.x; D.ly = D.y + lr * 1.1 + lab * 0.8; } }
+    else if (this.sp.length) { const q = this.sp.pop(); D.x = q.x; D.r = q.r; } else { D.x = X + pad + cw * (cols - 0.5); D.r = r * 0.74; }
+    if (!side) this.b = this.b.filter(b => b.door || Math.hypot(b.x - D.x, b.y - D.y) > b.r + D.r * 1.04);
     const cr = Math.min(cw, ch) * 0.2; this.mat = { rim: M * 0.026, draw: c => { c.beginPath(); c.moveTo(X + cr, Y); c.arcTo(X + w, Y, X + w, Y + h, cr); c.arcTo(X + w, Y + h, X, Y + h, cr); c.arcTo(X, Y + h, X, Y, cr); c.arcTo(X, Y, X + w, Y, cr); c.closePath(); c.fill(); }, tint: c => { const gr = c.createLinearGradient(X, Y, X + w, Y + h); gr.addColorStop(0, '#35c9ba'); gr.addColorStop(0.5, '#5c86dd'); gr.addColorStop(1, '#8a55d8'); c.fillStyle = gr; c.fillRect(-OX, -OY, W, H); } };
   },
   // the little bubbles borrow things from the Pop boards
   pick() { const T = [SKY, POOL, WOOD, BUGS, DIG][Math.floor(Math.random() * 5)], K = Object.keys(T); return T[K[Math.floor(Math.random() * K.length)]]; },
-  enter(from) { try { const im = new Image(); im.src = pip.portrait(pip.look()); this.pal = im; if (!this.shells) this.shells = [findSprite('scallop', 54, 0.2, 5, 3).c, findSprite('star', 54, -0.3, 21, 3).c]; } catch (e) { console.error(e); } this.go = null; const b = from && this.b.find(o => o.door && o.door[2]() === from && (from !== glow || o.door[3] === glow.door)); this.back = b ? { b, t: performance.now() } : null; },
+  enter(from) { try { const im = new Image(); im.src = pip.portrait(pip.look()); this.pal = im; if (!this.shells) this.shells = [findSprite('scallop', 54, 0.2, 5, 3).c, findSprite('star', 54, -0.3, 21, 3).c]; } catch (e) { console.error(e); } this.go = null; this.sv = 0; const d = from && roomOf(from), b = d && this.b.find(o => o.door === d); if (d) keepRoom(from); if (b && this.max) this.sy = clamp(this.sy, b.y + OY + b.r * 1.6 - this.vh, b.y + OY - b.r * 1.3); this.sy = clamp(this.sy, 0, this.max); this.back = b ? { b, t: performance.now() } : null; },
   leave() { this.go = this.back = null; if (this.dice) this.dice.roll = null; },
-  at(P, k) { return this.b.find(b => Math.hypot(P.x - b.x, P.y - b.y) < b.r * k); },
+  at(P, k) { if (this.max && P.y + OY > this.vh) return; return this.b.find(b => Math.hypot(P.x - b.x, P.y + this.sy - b.y) < b.r * k); },
   touch(b, P) {
     b.wv -= 0.05; const M = Math.min(W, H);
     if (b.door) { b.ex = 1; const f = POP_NOTES[b.id % 10] * (b.id > 9 ? 2 : 1) * 0.5; A.tone({ f: f * 0.8, to: f * 1.25, glide: 0.06, dur: 0.14, vol: 0.13 }); A.tone({ f: 130, to: 75, glide: 0.05, dur: 0.07, vol: 0.16 }); buzz(8); return; }
@@ -5445,14 +5531,14 @@ const home = {
   dice: null, lately: [], inner: {}, guest: null,
   // open a toy at something inside it
   visit(d, i) {
-    const I = INSIDE[d[0]], same = I.now() === i; if (!same) { this.guest = { I, i, back: I.keep() }; if (!I.late) I.go(i); } setMode(d[2]()); if (!same && I.late) I.go(i); flashMsg(d[0] + ': ' + I.names[i] + (I.tip ? I.tip(i) : ''));
+    goRoom(d); const I = INSIDE[d[4] ? d[4][0] : d[0]], same = I.now() === i; if (!same) { this.guest = { I, i, back: I.keep() }; if (!I.late) I.go(i); } setMode(d[2]()); if (!same && I.late) I.go(i); flashMsg(d[0] + ': ' + I.names[i] + (I.tip ? I.tip(i) : ''));
   },
   // home again: the page goes back to how it was, unless they picked something else there themselves
   putBack() { const q = this.guest; if (!q) return; this.guest = null; if (q.I.late || q.I.now() === q.i) q.back(); },
   rollDice() {
     const D = this.dice, all = this.b.filter(b => b.door), pool = all.filter(b => !this.lately.includes(b.door[0])), b = pool[Math.floor(Math.random() * pool.length)] || all[0]; this.lately = [b.door[0], ...this.lately].slice(0, 4);
     // first the toy, then something inside it, so a toy with lots inside does not come up more often
-    const I = INSIDE[b.door[0]]; let i = null; if (I) { const can = I.names.map((_, k) => k).filter(k => k !== this.inner[b.door[0]] && !(I.skip || []).includes(k)); i = this.inner[b.door[0]] = can[Math.floor(Math.random() * can.length)]; }
+    const I = INSIDE[b.door[4] ? b.door[4][0] : b.door[0]]; let i = null; if (I && (!b.door[4] || b.door[4].length > 2)) { const can = (b.door[4] ? b.door[4].slice(1).filter(k => k >= 0) : I.names.map((_, k) => k)).filter(k => k !== this.inner[b.door[0]] && !(I.skip || []).includes(k)); i = this.inner[b.door[0]] = can[Math.floor(Math.random() * can.length)]; }
     D.face = 1 + Math.floor(Math.random() * 6); D.roll = { b, i, t: performance.now(), hit: 0, side: Math.random() < 0.5 ? -1 : 1 }; buzz(10);
     A.noise({ ft: 'bandpass', f: 1500, q: 1.5, dur: 0.05, vol: 0.12 });
   },
@@ -5476,24 +5562,30 @@ const home = {
       g.fillStyle = g.strokeStyle = col; g.lineWidth = s * 0.24; g.beginPath(); [[-0.88, -0.88], [0.88, -0.88], [0.88, 0.88], [-0.88, 0.88]].forEach(([m, o], i) => { const q = [(a[0] * 0.9 + b[0] * m + c[0] * o) * s, (a[1] * 0.9 + b[1] * m + c[1] * o) * s]; i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = HUE[v]; SPOT[v].forEach(([m, o]) => { const q = at(m * 0.5, o * 0.5); g.save(); g.transform(b[0] * s, b[1] * s, c[0] * s, c[1] * s, q[0], q[1]); g.beginPath(); g.arc(0, 0, v === 1 ? 0.26 : 0.19, 0, TAU); g.fill(); g.restore(); });
     }); g.restore();
-    if (D.label) { g.fillStyle = 'rgba(20,10,60,.55)'; g.fillText('Surprise', D.x, D.ly + fs * 0.09); g.fillStyle = '#fff'; g.fillText('Surprise', D.x, D.ly); }
+    if (D.label) { const x = D.lx == null ? D.x : D.lx; g.fillStyle = 'rgba(20,10,60,.55)'; g.fillText('Surprise', x, D.ly + fs * 0.09); g.fillStyle = '#fff'; g.fillText('Surprise', x, D.ly); }
   },
   open(b, i) { this.go = { b, i, t: performance.now() }; const f = POP_NOTES[b.id % 10]; [1, 1.25, 1.5].forEach((k, i) => A.tone({ f: f * k, dur: 0.3, vol: 0.08, at: i * 0.06 })); buzz(14); },
   // sliding about only makes things wobble. A window opens when you press it and let go in the same place
-  spinAt(P) { return this.sp.find(s => Math.hypot(P.x - s.x, P.y - s.y) < s.r * 1.1); },
+  spinAt(P) { return this.sp.find(s => Math.hypot(P.x - s.x, P.y + this.sy - s.y) < s.r * 1.1); },
   turn(s) {
     s.a += s.v; s.v *= calm ? 0.985 : 0.992; if (Math.abs(s.v) < 0.0004) s.v = 0; const n = Math.floor(s.a / (TAU / 6)); if (n !== s.n) { s.n = n; if (Math.abs(s.v) > 0.025) A.tone({ f: 1700 + Math.min(900, Math.abs(s.v) * 2200), dur: 0.012, vol: Math.min(0.05, Math.abs(s.v) * 0.16) }); }
     g.save(); g.translate(s.x, s.y); oval(g, s.r * 0.03, s.r * 0.1, s.r * 0.98, s.r * 0.98, 'rgba(20,10,60,.16)'); g.rotate(s.a); const q = s.r * 0.6, e = s.r * 0.36; g.strokeStyle = '#f4f1ff'; g.lineWidth = s.r * 0.34; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 3; i++) { const a = i * TAU / 3; g.moveTo(0, 0); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke();
     for (let i = 0; i < 3; i++) { const a = i * TAU / 3, x = Math.cos(a) * q, y = Math.sin(a) * q; oval(g, x, y, e, e, '#f4f1ff'); g.save(); g.translate(x, y); g.rotate(-s.a - 0); popBall(g, e * 0.78, (s.h + i * 55) % 360, 85); g.restore(); } g.rotate(-s.a); oval(g, 0, 0, s.r * 0.25, s.r * 0.25, '#d9d2f5'); popBall(g, s.r * 0.18, 255, 70); g.restore();
   },
-  down(P) { const D = this.dice; if (this.go || D && D.roll) return; if (D && Math.hypot(P.x - D.x, P.y - D.y) < Math.max(D.r * 1.1, 24)) { P.di = true; P.slid = true; P.b = P.on = null; P.sx = P.x; P.sy = P.y; return; } const w = this.spinAt(P); if (w) { P.sp = w; P.b = P.on = null; P.slid = true; P.sa = Math.atan2(P.y - w.y, P.x - w.x); P.st = performance.now(); P.sd = 0; w.held = true; w.v *= 0.5; buzz(6); return; } const b = this.at(P, 1.04); P.sx = P.x; P.sy = P.y; P.b = b; P.on = b; P.slid = false; if (b) this.touch(b, P); },
-  move(P) { if (this.go || P.di || this.dice && this.dice.roll) return; if (P.sp) { const w = P.sp, a = Math.atan2(P.y - w.y, P.x - w.x); let d = a - P.sa; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; P.sa = a; P.sd += Math.abs(d); w.a += d; const n = performance.now(), dt = Math.max(6, n - P.st); P.st = n; w.v = w.v * 0.4 + clamp(d / dt * 16.7, -0.6, 0.6) * 0.6; return; } if (Math.hypot(P.x - P.sx, P.y - P.sy) > Math.max(16, (P.b ? P.b.r : 40) * 0.35)) P.slid = true; const b = this.at(P, 0.96); if (b !== P.on) { P.on = b; if (b && (b.door || !b.popped)) this.touch(b, P); } },
-  up(P) { if (P.di) { const D = this.dice; if (D && !D.roll && !this.go && Math.hypot(P.x - D.x, P.y - D.y) < D.r * 2) this.rollDice(); return; } if (this.dice && this.dice.roll) return; if (P.sp) { const w = P.sp; w.held = false; if (P.sd < 0.12) w.v = (w.v < 0 ? -1 : 1) * 0.32; else if (performance.now() - P.st > 90) w.v = 0; buzz(10); return; } if (this.go || P.slid || !P.b || !P.b.door || this.at(P, 1.1) !== P.b) return; this.open(P.b); },
+  down(P) { const D = this.dice; if (this.go || D && D.roll) return; P.ly = P.y; if (Math.abs(this.sv) > 2) { this.sv = 0; P.stop = true; P.slid = true; P.b = P.on = null; P.sx = P.x; P.sy = P.y; return; } if (D && Math.hypot(P.x - D.x, P.y + (D.fixed ? 0 : this.sy) - D.y) < Math.max(D.r * 1.1, 24)) { P.di = true; P.slid = true; P.b = P.on = null; P.sx = P.x; P.sy = P.y; return; } const w = this.spinAt(P); if (w) { P.sp = w; P.b = P.on = null; P.slid = true; P.sa = Math.atan2(P.y + this.sy - w.y, P.x - w.x); P.st = performance.now(); P.sd = 0; w.held = true; w.v *= 0.5; buzz(6); return; } const b = this.at(P, 1.04); P.sx = P.x; P.sy = P.y; P.b = b; P.on = b; P.slid = false; if (b) this.touch(b, P); },
+  move(P) {
+    if (this.go || P.di || this.dice && this.dice.roll) return;
+    // when there is more mat than screen, sliding up or down moves it, and sliding across still pops the little bubbles
+    if (this.max && !P.sp) { const dy = P.y - P.ly; P.ly = P.y; if (!P.roll && Math.abs(P.y - P.sy) > 9 && Math.abs(P.y - P.sy) > Math.abs(P.x - P.sx) * 0.9) { P.roll = true; P.slid = true; P.on = null; } if (P.roll) { const was = this.sy; this.sy = clamp(this.sy - dy, 0, this.max); this.sv = this.sv * 0.5 - dy * 0.5; if (this.sy !== was) this.b.forEach(b => { b.wv += clamp(dy, -14, 14) * 0.0005 * Math.sin(b.id * 2.3 + 1); }); P.lt = performance.now(); return; } if (P.stop) return; }
+    if (P.sp) { const w = P.sp, a = Math.atan2(P.y + this.sy - w.y, P.x - w.x); let d = a - P.sa; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; P.sa = a; P.sd += Math.abs(d); w.a += d; const n = performance.now(), dt = Math.max(6, n - P.st); P.st = n; w.v = w.v * 0.4 + clamp(d / dt * 16.7, -0.6, 0.6) * 0.6; return; } if (Math.hypot(P.x - P.sx, P.y - P.sy) > Math.max(16, (P.b ? P.b.r : 40) * 0.35)) P.slid = true; const b = this.at(P, 0.96); if (b !== P.on) { P.on = b; if (b && (b.door || !b.popped)) this.touch(b, P); } },
+  up(P) { if (P.roll) { if (performance.now() - P.lt > 80) this.sv = 0; return; } if (P.di) { const D = this.dice; if (D && !D.roll && !this.go && Math.hypot(P.x - D.x, P.y + (D.fixed ? 0 : this.sy) - D.y) < D.r * 2) this.rollDice(); return; } if (this.dice && this.dice.roll) return; if (P.sp) { const w = P.sp; w.held = false; if (P.sd < 0.12) w.v = (w.v < 0 ? -1 : 1) * 0.32; else if (performance.now() - P.st > 90) w.v = 0; buzz(10); return; } if (this.go || P.slid || !P.b || !P.b.door || this.at(P, 1.1) !== P.b) return; this.open(P.b); },
   scene(b, x, y, r, gloss) { g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.translate(x, y); g.scale(r, r); SCENES[b.door[1]](g, b.t); g.restore(); if (gloss > 0) { const e = r * 1.12; g.globalAlpha = 0.62 * gloss; g.drawImage(this.art.up, x - e, y - e, e * 2, e * 2); g.globalAlpha = 1; } },
   draw() {
-    if (!this.art) this.paint(); const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000) * (calm ? 0.45 : 1); this.last = now; g.imageSmoothingQuality = 'high'; g.drawImage(this.art.back, -OX, -OY, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!this.art) this.paint(); const now = performance.now(), dt = Math.min(0.05, (now - this.last) / 1000) * (calm ? 0.45 : 1); this.last = now; g.imageSmoothingQuality = 'high'; const held = [...ptrs.values()].some(P => P.roll); if (this.max && !held && this.sv) { this.sy = clamp(this.sy + this.sv, 0, this.max); this.sv *= 0.945; if (Math.abs(this.sv) < 0.2 || this.sy <= 0 || this.sy >= this.max) this.sv = 0; }
+    const sy = this.sy, low = H - this.vh; g.save(); if (this.max) { if (low) { const A0 = this.art.back, k = A0.width / W; g.drawImage(A0, 0, A0.height - low * k, A0.width, low * k, -OX, -OY + this.vh, W, low); } g.beginPath(); g.rect(-OX, -OY, W, this.vh); g.clip(); g.translate(0, -sy); } g.drawImage(this.art.back, -OX, -OY, W, this.tall); g.textAlign = 'center'; g.textBaseline = 'middle';
     const fs = this.lab; g.font = `800 ${fs}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`;
     this.b.forEach(b => {
+      if (this.max && (b.y + OY - sy < -b.r * 1.6 || b.y + OY - sy > this.vh + b.r * 1.6)) return;
       b.wv += -b.w * 0.2; b.wv *= 0.84; b.w += b.wv;
       if (b.door) { b.ex *= 0.975; b.t += dt * (1 + b.ex * 2.2); this.scene(b, b.x, b.y, b.r * (1 + b.w), 1); const y = b.y + b.r + fs * 0.95; g.fillStyle = 'rgba(20,10,60,.55)'; g.fillText(b.door[0], b.x, y + fs * 0.09); g.fillStyle = '#fff'; g.fillText(b.door[0], b.x, y); return; }
       if (b.popped && now - b.at > 9000) { b.popped = false; b.wv = 0.06; b.rip = 0.6; }
@@ -5504,9 +5596,12 @@ const home = {
     });
     for (let i = this.bits.length - 1; i >= 0; i--) { const p = this.bits[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.l -= 0.032; if (p.l <= 0) { this.bits.splice(i, 1); continue; } oval(g, p.x, p.y, p.s * p.l + 0.3, p.s * p.l + 0.3, `hsla(${p.h},100%,86%,${p.l})`); }
     this.sp.forEach(s => { if (s.held) { const v = s.v; s.v = 0; this.turn(s); s.v = v; } else this.turn(s); });
-    this.drawDice(now, fs);
+    if (this.max) { if (this.dice && !this.dice.fixed) this.drawDice(now, fs); g.restore(); g.save();
+      // a little arrow shows when there is more further down
+      const f = clamp((this.max - sy) / 40, 0, 1); if (f > 0) { const y = -OY + this.vh, e = g.createLinearGradient(0, y - 46, 0, y); e.addColorStop(0, 'rgba(24,14,60,0)'); e.addColorStop(1, `rgba(24,14,60,${0.5 * f})`); g.fillStyle = e; g.fillRect(-OX, y - 46, this.vw, 46); const x = -OX + this.vw / 2, v = y - 15 + (calm ? 0 : Math.sin(now / 420) * 3); g.strokeStyle = `rgba(255,255,255,${0.95 * f})`; g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 11, v - 5); g.lineTo(x, v + 5); g.lineTo(x + 11, v - 5); g.stroke(); } }
+    g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${fs}px ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif`; if (!this.max || !this.dice || this.dice.fixed) this.drawDice(now, fs);
     // the window grows until you are through it, and shrinks back when you come home
-    const z = this.go || this.back; if (z) { const len = this.go ? 460 : 360; let f = clamp((now - z.t) / len, 0, 1); if (!this.go) f = 1 - f; const e = f * f * (3 - 2 * f), b = z.b, big = Math.hypot(W, H) * 0.52; z.b.t += dt * 2; g.fillStyle = `rgba(10,6,24,${e * 0.5})`; g.fillRect(-OX, -OY, W, H); this.scene(b, b.x + (C - b.x) * e, b.y + (C - b.y) * e, b.r + (big - b.r) * e, 1 - e); if (this.go && f >= 1) { const d = b.door, i = this.go.i; this.go = null; if (d[3]) glow.useDoor(d[3]); if (i == null) setMode(d[2]()); else this.visit(d, i); } else if (!this.go && f <= 0) this.back = null; }
+    const z = this.go || this.back; if (z) { const len = this.go ? 460 : 360; let f = clamp((now - z.t) / len, 0, 1); if (!this.go) f = 1 - f; const e = f * f * (3 - 2 * f), b = z.b, big = Math.hypot(W, H) * 0.52; z.b.t += dt * 2; g.fillStyle = `rgba(10,6,24,${e * 0.5})`; g.fillRect(-OX, -OY, W, H); this.scene(b, b.x + (C - b.x) * e, (b.y - sy) + (C - b.y + sy) * e, b.r + (big - b.r) * e, 1 - e); if (this.go && f >= 1) { const d = b.door, i = this.go.i; this.go = null; if (i == null) { goRoom(d); setMode(d[2]()); } else this.visit(d, i); } else if (!this.go && f <= 0) this.back = null; }
     g.textAlign = 'start'; g.textBaseline = 'alphabetic';
   }
 };
@@ -5514,7 +5609,7 @@ const home = {
 try { const b = localStorage.getItem('fs-boardmode'); board.own = b === '1'; board.kb = b === '2'; } catch (e) {}
 const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble, darts, ripple];
 let cur = home;
-window.__fs = { ripple, fire, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { DOORS, INSIDE, ROOMS, roomOf, get cur() { return cur; }, ripple, fire, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow || m === sand || m === marble && marble.kind() === 1;
 // These pages keep their tools in a tray at the edge. Phones still use the menu on the board
@@ -5552,6 +5647,7 @@ cv.addEventListener('pointermove', e => {
 // iPad: no double-tap zoom, no pinch zoom, and keep Safari's own pinch away from the toy
 ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.target === cv) e.preventDefault(); }, { passive: false });
+cv.addEventListener('wheel', e => { if (cur === home && home.max) { home.sy = clamp(home.sy + e.deltaY, 0, home.max); e.preventDefault(); } }, { passive: false });
 cv.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 let tapAt = 0, tapX = 0, tapY = 0;
 document.addEventListener('touchend', e => {
@@ -5572,6 +5668,7 @@ addEventListener('pagehide', () => glow.keepNow()); addEventListener('blur', let
 const hintEl = $('#hint'), btnsEl = $('#btns'), tiltBtn = $('#tiltBtn'), dock = $('#dock'), root = document.documentElement;
 function accent() { root.style.setProperty('--acc', cur.accent ? cur.accent() : cur.col); }
 function updateAct() {
+  if (cur !== home) titles();
   const list = cur.buttons ? cur.buttons() : (cur.actLabel ? [{ label: cur.actLabel(), fn: () => cur.action() }] : []);
   btnsEl.innerHTML = '';
   list.forEach(bt => { const b = document.createElement('button'); b.className = 'act'; b.textContent = bt.label; b.addEventListener('click', () => { A.unlock(); bt.fn(); updateAct(); accent(); }); btnsEl.appendChild(b); });
@@ -5611,17 +5708,17 @@ const dockBtns = MODES.map(m => {
 // keep the fidget you are on in view, and say what to do now that small phones have no line of help text
 const told = new Set();
 function dockTo() { const b = dockBtns.find(q => q.classList.contains('on')); if (b && dock.scrollWidth > dock.clientWidth + 4) dock.scrollLeft = b.offsetLeft - dock.offsetLeft - (dock.clientWidth - b.offsetWidth) / 2; }
-function titles() { const h = cur === home; document.body.classList.toggle('home', h); $('#ttl').textContent = h ? 'Fidget Suite' : cur === glow && glow.door === 'board' ? 'Light board' : cur.name; }
+function titles() { const h = cur === home; document.body.classList.toggle('home', h); const d = h ? null : roomOf(cur), t = h ? 'Fidget Suite' : d ? d[0] : cur.name, e = $('#ttl'); if (e.textContent !== t) e.textContent = t; }
 function setMode(m) {
   if (cur === m) return;
   const from = cur; cur.leave && cur.leave();
   ['pid', 'grab'].forEach(k => { if (k in cur) cur[k] = null; });
   ptrs.clear(); A.sandStop(); A.slimeStop(); A.whirrStop(); A.rollStop();
-  cur = m; if (m === marble) { m.hint = m.say(); } hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
+  cur = m; if (m === marble) { m.hint = m.say(); } if (m === glow) m.sayDoor(); hintEl.textContent = m.hint; accent(); updateAct(); tiltUI();
   gbar.hidden = !hasBar(m); dockBar(); sayEl.classList.remove('show'); if (hasBar(m)) { if (H < 250) gbarMin = true; buildGbar(); }
   tiltAsk = null; if (m === marble) levelTilt();
   dockBtns.forEach(b => b.classList.toggle('on', b.dataset.id === m.id)); titles(); if (m === home) { home.putBack(); home.enter(from); }
-  if (m !== home && !(m === marble && m.play === 3) && !told.has(m.id) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(m.id); flashMsg(m.hint); }
+  if (m !== home && !(m === marble && m.play === 3) && !told.has(roomOf(m)) && (edged() || getComputedStyle(hintEl).display === 'none')) { told.add(roomOf(m)); flashMsg(m.hint); }
   buzz(10);
 }
 
@@ -5779,7 +5876,7 @@ function drawPlays() {
 drawings.addEventListener('click', e => { if (e.target === drawings) shutDrawings(); });
 marble.loadMine(); kit.loadMine(); if (cur === board) updateAct();
 try { const n = +localStorage.getItem('fs-boardlight'); if (BOARD_LIGHTS[n]) glow.light = n; } catch (e) {}
-try { const d = JSON.parse(localStorage.getItem('fs-glowdoors') || 'null'); if (d) { ['mirror', 'board'].forEach(k => { if (typeof d[k] === 'string') glow.open[k] = d[k]; }); if (d.at === 'board') { glow.door = 'board'; Object.assign(glow, glow.desk.board); glow.sayDoor(); } } } catch (e) {}
+try { const d = JSON.parse(localStorage.getItem('fs-glowdoors') || 'null'); if (d) { Object.keys(glow.open).forEach(k => { if (typeof d[k] === 'string') glow.open[k] = d[k]; }); if (d.at !== 'mirror' && glow.desk[d.at]) { glow.door = d.at; Object.assign(glow, glow.desk[d.at]); glow.sayDoor(); } } } catch (e) {}
 STORE.all().then(async l => { glow.metas = l.concat(glow.metas.filter(m => !l.some(q => q.id === m.id))); let id = null; try { id = localStorage.getItem('fs-drawing'); } catch (e) {} if (id && l.some(m => m.id === id) && !glow.did) await glow.openOne(id, true); if (cur === glow) updateAct(); });
 
 // ---- backups: one file with everything in it
