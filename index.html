@@ -87,6 +87,7 @@ nav{width:100%;max-width:900px;z-index:3}
 .card .sub{margin:0 0 12px;color:#a59cbf;font-size:12.5px}
 .card ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.45;color:#ddd6f0}
 .card li{margin-bottom:7px}
+@media (max-width:420px){#pkMore .opt,#pkSize:not([hidden]) .opt{padding-left:10px;padding-right:10px;min-width:0}#pkMore:has(+ #pkSize:not([hidden])){gap:5px}#pkSize{gap:6px}#picker .card:has(#pkSize:not([hidden])){max-height:72vh}}
 #picker,#glowSet,#tray,#friends,#drawings{align-items:flex-end;padding:0;background:rgba(5,3,9,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
 #picker .card,#glowSet .card,#tray .card,#friends .card,#drawings .card{max-width:560px;width:100%;max-height:58vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
 .lbl{font-size:12px;font-weight:800;color:#a59cbf;margin:12px 0 6px}
@@ -331,7 +332,7 @@ body.big header,body.big nav,body.big .under{display:none!important}body.big mai
 <div class="sheet" id="picker" hidden>
   <div class="card" role="dialog" aria-labelledby="pkTitle">
     <h2 id="pkTitle">Choose</h2>
-    <div class="opts" id="pkMore" style="margin-bottom:10px" hidden></div><div class="opts" id="pkOpts"></div>
+    <div class="opts" id="pkMore" style="margin-bottom:10px" hidden></div><div class="opts" id="pkSize" style="margin-bottom:10px" hidden></div><div class="opts" id="pkOpts"></div>
     <div class="drow"><button class="act" id="pkDone">Done</button></div>
   </div>
 </div>
@@ -4372,6 +4373,7 @@ const BALL_TYPES = [
   { name: 'Steel', rest: 0, g: 1.3, drag: 0.999, free: 0.994, cap: 1.1, m: 3, wall: 0.6, hit: 0.64, fling: 1 }, { name: 'Zoomy', rest: 0.5, g: 1.35, drag: 1, free: 0.9985, cap: 3, m: 1, wall: 0.97, hit: 0.96, fling: 2 }, { name: 'Bubble', rest: 0.45, g: 0.34, drag: 0.984, free: 0.975, cap: 0.8, m: 0.35, wall: 0.5, hit: 0.5, fling: 0.8 }
 ], BALL_NAMES = BALL_TYPES.map(t => t.name).concat('Mixed');
 const NOTE_NAMES = ['C (low)', 'D', 'E', 'F', 'G', 'A', 'B', 'C (high)'], PLAY_SPEEDS = [['Slow', 0.4], ['Medium', 0.7], ['Fast', 1]], BALL_COUNTS = [1, 2, 3, 4, 5, 6, 8, 10];
+const BALL_SIZES = ['Small', 'Medium', 'Big', 'Mixed sizes'], BALL_K = [0.066, 0.1, 0.15];
 const MARBLE_MODES = ['Free roll', 'Playground', 'Maze', 'Pinball'], MAZE_SIZES = [['Small', 4], ['Medium', 6], ['Big', 8], ['Huge', 11]];
 const marble = {
   id: 'marble', name: 'Marbles', col: '#34d399',
@@ -4383,7 +4385,7 @@ const marble = {
     const mode = { label: MARBLE_MODES[m] + '  ›', fn: () => openPicker('Marbles', MARBLE_MODES, () => this.play, i => { this.play = i; this.start(); }) };
     // pinball ignores tilt, so it has no tilt buttons
     if (m === 3) return [mode, { label: 'Marble: ' + PIN_KINDS[pin.type] + '  ›', fn: () => openPicker('What kind of marble?', PIN_KINDS, () => pin.type, i => { pin.type = i; try { localStorage.setItem('fs-pinball', i); } catch (e) {} updateAct(); buzz(8); }) }];
-    const kinds = { label: m === 2 ? 'Marble: ' + BALL_NAMES[this.type] + '  ›' : 'Marbles: ' + this.balls.length + ' ' + (this.type === 4 && this.balls.length > 1 ? 'bubbles' : BALL_NAMES[this.type].toLowerCase()) + '  ›', fn: () => openPicker(m === 2 ? 'What kind of marble?' : 'How many marbles, and what kind?', BALL_NAMES, () => this.type, i => { this.type = i; this.savePlay(); buzz(8); }, null, m === 2 ? null : { names: BALL_COUNTS.map(String), current: () => BALL_COUNTS.indexOf(this.balls.length), pick: i => this.setCount(BALL_COUNTS[i]) }) };
+    const kinds = { label: m === 2 ? 'Marble: ' + BALL_NAMES[this.type] + '  ›' : 'Marbles: ' + this.balls.length + ' ' + (this.type === 4 && this.balls.length > 1 ? 'bubbles' : BALL_NAMES[this.type].toLowerCase()) + '  ›', fn: () => openPicker(m === 2 ? 'What kind of marble?' : 'Choose your marbles', BALL_NAMES, () => this.type, i => { this.type = i; this.resize(); this.savePlay(); buzz(8); }, null, m === 2 ? null : { sizes: { names: BALL_SIZES, current: () => this.sz, pick: i => { this.setSize(i); buzz(8); } }, names: BALL_COUNTS.map(String), current: () => BALL_COUNTS.indexOf(this.balls.length), pick: i => this.setCount(BALL_COUNTS[i]) }) };
     const own = m === 0 ? [kinds, { label: 'New colours', fn: () => { const off = rand(0, 360); this.balls.forEach((b, i) => { b.hue = (off + i * 47) % 360; }); A.tone({ f: 700, to: 1100, dur: 0.1, vol: 0.1 }); buzz(8); } }]
       : m === 1 ? [{ label: this.paused ? '▶\uFE0E Play' : 'Ⅱ Pause', fn: () => { this.paused = !this.paused; if (this.paused) flashMsg('Paused. Build away, then press Play.'); buzz(8); } },
           ...(this.floor ? [{ label: 'Drop again', fn: () => { this.paused = false; this.allBack(); buzz(12); } }] : []), kinds,
@@ -4398,12 +4400,19 @@ const marble = {
   // the playground lives in the space the menu leaves free, so nothing hides behind it
   get X0() { return -OX + barSide; }, get Y0() { return -OY + barTop; }, get PW() { return W - barSide; }, get PH() { return H - barTop; },
   type: 0, things: [], hist: [], saved: null,
+  // how big they are. Marbles and bubbles each remember their own, and bubbles start off mixed. The maze and pinball keep their own size, as a big one wouldn't fit
+  sizes: (() => { const d = { m: 1, b: 3 }; try { const q = JSON.parse(localStorage.getItem('fs-marblesize')); ['m', 'b'].forEach(k => { if (q && q[k] >= 0 && q[k] <= 3) d[k] = q[k] | 0; }); } catch (e) {} return d; })(),
+  get sz() { return this.sizes[this.type === 4 ? 'b' : 'm']; },
+  setSize(i) { this.sizes[this.type === 4 ? 'b' : 'm'] = i; try { localStorage.setItem('fs-marblesize', JSON.stringify(this.sizes)); } catch (e) {} this.resize(); },
+  sizeOf(b) { const s = this.sz; return s === 3 ? 0.06 + b.mix * 0.1 : s === 1 && this.play !== 1 ? b.k0 : BALL_K[s]; },
+  resize() { if (this.play > 1) return; this.balls.forEach(b => { const k = this.sizeOf(b); if (b.gone) b.full = k; else { b.k = k; b.full = 0; } }); },
   // what a marble is made of
   mat(b) { return BALL_TYPES[this.type < 5 ? this.type : Math.max(0, this.balls.indexOf(b)) % 5]; },
+  mix0: Math.random(),
   addBall(x, y) {
     const n = this.balls.length;
-    this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: 0.1, k0: rand(0.08, 0.12), rot: rand(0, TAU), hue: (n * 47 + 150) % 360, trail: [] });
-    if (this.play !== 1) { const b = this.balls[n]; b.k = b.k0; }
+    this.balls.push({ x: x != null ? x : C + rand(-R * 0.4, R * 0.4), y: y != null ? y : C - R * 0.4, vx: rand(-3, 3), vy: rand(-3, 0), k: 0.1, k0: rand(0.08, 0.12), mix: (n * 0.618 + this.mix0) % 1, rot: rand(0, TAU), hue: (n * 47 + 150) % 360, trail: [] });
+    this.balls[n].k = this.sizeOf(this.balls[n]);
     if (!this.quiet) A.tone({ f: 900, to: 1500, dur: 0.12, vol: 0.12 });
   },
   init() {
@@ -4415,7 +4424,7 @@ const marble = {
   kind() { return this.play; },
   start() {
     this.hold.clear(); this.pid = this.grab = null; this.balls.forEach(b => { b.trail = []; });
-    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.gone = b.full = 0; b.lx = null; b.k = this.play === 1 ? 0.1 : b.k0 || b.k; }); if (this.play === 1) this.allBack();
+    this.balls.forEach(b => { if (b.wait) { b.wait = 0; b.x = C; b.y = C; } }); this.paused = false; this.balls.forEach(b => { b.gone = b.full = 0; b.lx = null; b.k = this.sizeOf(b); }); if (this.play === 1) this.allBack();
     if (this.play === 2) this.newMaze();
     if (this.play === 3) pin.start(); else pin.leave();
     this.hint = this.say(); hintEl.textContent = this.hint; if (cur === this) showBar();
@@ -4451,7 +4460,7 @@ const marble = {
     this.from = m.id; if (BALL_COUNTS.includes(m.n)) this.setCount(m.n); this.paused = false; this.allBack(); this.savePlay(); A.tone({ f: 500, to: 800, dur: 0.12, vol: 0.12 }); buzz(10); if (!gbar.hidden) buildGbar(); flashMsg('Press Undo if you want the last one back.');
   },
   savePlay() { const t = this.dump(); if (this.saved && t !== this.saved) { this.hist.push(this.saved); if (this.hist.length > 30) this.hist.shift(); } this.saved = t; try { localStorage.setItem('fs-playground', t); } catch (e) {} },
-  undo() { const t = this.hist.pop(); if (!t) { flashMsg('Nothing to undo.'); return; } this.hold.clear(); this.read(t); this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); updateAct(); },
+  undo() { const t = this.hist.pop(); if (!t) { flashMsg('Nothing to undo.'); return; } this.hold.clear(); this.read(t); this.resize(); this.saved = this.dump(); try { localStorage.setItem('fs-playground', this.saved); } catch (e) {} A.tone({ f: 900, to: 500, dur: 0.1, vol: 0.08 }); buzz(8); updateAct(); },
   read(t) {
     const d = JSON.parse(t || 'null'), ok = (l, max) => (Array.isArray(l) ? l : []).filter(o => o && isFinite(o.x) && isFinite(o.y)).slice(0, max); if (!d) return false;
     this.poles = ok(d.poles, PLAY_MAX.poles); this.hoops = ok(d.hoops, PLAY_MAX.hoops); this.bars = ok(d.bars, PLAY_MAX.bars).map(b => ({ x: b.x, y: b.y, a: +b.a || 0, n: clamp(b.n | 0, 0, 7) })); this.things = ok(d.things, PLAY_MAX.things).filter(o => ['tramp', 'bump', 'mill', 'saw', 'funnel', 'zoom'].includes(o.k)).map(o => ({ k: o.k, x: +o.x, y: +o.y, a: +o.a || 0, dir: o.dir === -1 ? -1 : 1 }));
@@ -4496,12 +4505,12 @@ const marble = {
   barAt(p) { const L = Math.min(this.PW * 0.058, S * 0.085) * (1.16 - p.n * 0.035), x = this.X0 + p.x * this.PW, y = this.Y0 + p.y * this.PH, c = Math.cos(p.a) * L, q = Math.sin(p.a) * L; return { x, y, L, ax: x - c, ay: y - q, bx: x + c, by: y + q }; },
   bin() { return { x: S + OX - R * 0.2, y: S + OY - R * 0.22, r: R * 0.13 }; },
   // send a marble back to wait its turn at the top
-  refill(b) { b.trail = []; b.idle = 0; b.vx = b.vy = 0; b.wait = ++this.ticket; if (this.grab === b) this.grab = this.pid = null; },
+  refill(b) { if (this.sz === 3 && b.ran) b.mix = Math.random(); b.ran = 0; b.k = this.sizeOf(b); b.mark = null; b.trail = []; b.idle = 0; b.vx = b.vy = 0; b.wait = ++this.ticket; if (this.grab === b) this.grab = this.pid = null; },
   allBack() { this.balls.forEach(b => this.refill(b)); this.outAt = -999; },
   // let waiting marbles out one at a time, with a gap, so they never pile up or shove each other sideways
   letOut() {
     if (this.tick - this.outAt < (this.drop == null ? 30 : 80)) return; let b = null; this.balls.forEach(q => { if (q.wait && (!b || q.wait < b.wait)) b = q; }); if (!b) return;
-    const r = R * b.k * 0.8; this.outAt = this.tick; b.wait = 0; b.vx = 0; b.vy = R * 0.004; b.y = b.py = this.Y0 - r; b.x = b.px = this.drop == null ? clamp(this.X0 + (0.15 + Math.random() * 0.7) * this.PW, this.X0 + r, S + OX - r) : this.X0 + this.drop * this.PW;
+    const r = R * b.k * 0.8; this.outAt = this.tick; b.wait = 0; b.ran = 1; b.vx = 0; b.vy = R * 0.004; b.y = b.py = this.Y0 - r; b.x = b.px = this.drop == null ? clamp(this.X0 + (0.15 + Math.random() * 0.7) * this.PW, this.X0 + r, S + OX - r) : this.X0 + this.drop * this.PW;
   },
   // move the playground on by real time, so it runs at the same speed on every screen
   runPlay() {
@@ -4516,7 +4525,8 @@ const marble = {
   bar(b, r, ax, ay, bx, by, half, rest, w = 0) {
     const dx = bx - ax, dy = by - ay, u = clamp(((b.x - ax) * dx + (b.y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), nx = b.x - ax - dx * u, ny = b.y - ay - dy * u, d = Math.hypot(nx, ny), m = r + half;
     if (d >= m || d === 0) return 0; b.on = 4;
-    const X = nx / d, Y = ny / d, ox = dx * (u - 0.5), oy = dy * (u - 0.5), v = b.vx * X + b.vy * Y - w * (ox * Y - oy * X); b.x += X * (m - d); b.y += Y * (m - d);
+    const X = nx / d, Y = ny / d; if (Y < -0.3 && Math.abs(X) > 0.012) b.dn = Math.sign(X); // which way is downhill
+    const ox = dx * (u - 0.5), oy = dy * (u - 0.5), v = b.vx * X + b.vy * Y - w * (ox * Y - oy * X); b.x += X * (m - d); b.y += Y * (m - d);
     if (v < 0) { const e = v < -1.2 ? rest : 0; b.vx -= v * (1 + e) * X; b.vy -= v * (1 + e) * Y; return -v; }
     return 0;
   },
@@ -4582,10 +4592,11 @@ const marble = {
   },
   // playground: marbles fall, roll down the poles, go through the hoops and come round again
   thingAt(o) { return { x: this.X0 + o.x * this.PW, y: this.Y0 + o.y * this.PH }; },
+  neck() { return R * Math.max(0.13, Math.max(0, ...this.balls.map(b => b.k)) * 0.8 + 0.05); },
   // the straight edges of each thing, as [x1, y1, x2, y2]
   edges(o) {
     const { x, y } = this.thingAt(o), L = R * { tramp: 0.17, mill: 0.2, saw: 0.3, zoom: 0.18 }[o.k], c = Math.cos(o.a), s = Math.sin(o.a);
-    if (o.k === 'funnel') return [[x - R * 0.36, y - R * 0.2, x - R * 0.13, y + R * 0.04], [x + R * 0.36, y - R * 0.2, x + R * 0.13, y + R * 0.04], [x - R * 0.13, y + R * 0.04, x - R * 0.13, y + R * 0.16], [x + R * 0.13, y + R * 0.04, x + R * 0.13, y + R * 0.16]];
+    if (o.k === 'funnel') { const q = this.neck(), w = q + R * 0.23; return [[x - w, y - R * 0.2, x - q, y + R * 0.04], [x + w, y - R * 0.2, x + q, y + R * 0.04], [x - q, y + R * 0.04, x - q, y + R * 0.16], [x + q, y + R * 0.04, x + q, y + R * 0.16]]; }
     if (o.k === 'mill') return [[x - c * L, y - s * L, x + c * L, y + s * L], [x + s * L, y - c * L, x - s * L, y + c * L]];
     return [[x - c * L, y - s * L, x + c * L, y + s * L]];
   },
@@ -4643,7 +4654,9 @@ const marble = {
       const held = this.pid !== null && this.grab === b && this.aim;
       // a marble you are holding is carried by your finger, not flung about
       if (held) { let hx = (this.aim.x - b.x) * 0.3, hy = (this.aim.y - b.y) * 0.3; const l = Math.hypot(hx, hy), m = R * 0.06; if (l > m) { hx *= m / l; hy *= m / l; } b.vx = hx; b.vy = hy - gr; b.idle = 0; }
-      const M = this.mat(b), sl = v => Math.max(v, M.rest); if (b.fast) b.fast--; b.vx += this.hasTilt ? this.tx * gr * 2 * M.g : 0; b.vy += gr * M.g; b.vx *= M.drag; b.vy *= M.drag;
+      const M = this.mat(b), bub = M.name === 'Bubble', pep = [0.8, 1.2, 2.4][this.pace], sl = v => Math.max(v, M.rest); if (b.fast) b.fast--; b.vx += this.hasTilt ? this.tx * gr * 2 * M.g : 0; b.vy += gr * M.g * (bub ? pep : 1);
+      // a bubble floats down slowly, but rolls along without dragging
+      const dg = bub && b.dn ? 0.994 : M.drag; if (bub && b.dn && !held) b.vx += b.dn * gr * 0.05 * pep; b.vx *= dg; b.vy *= dg; const dn = b.dn; b.dn = 0;
       const sp = Math.hypot(b.vx, b.vy), cap = R * 0.062 * (b.fast ? Math.max(1.7, M.cap) : M.cap); if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
       for (let s = 0; s < 4; s++) {
         const oy = b.y; b.x += b.vx / 4; b.y += b.vy / 4;
@@ -4667,7 +4680,9 @@ const marble = {
       // resting on something flat? give it a nudge, and if it is truly wedged, send it round again
       if (this.floor && b.y > S + OY - R * 0.6) { b.idle = 0; return; }
       b.idle = Math.hypot(b.vx, b.vy) < R * 0.003 && b.y > -OY ? (b.idle || 0) + 1 : Math.max(0, (b.idle || 0) - 2);
-      if (b.idle > 420) this.refill(b); else if (b.idle > 90 && b.idle % 30 === 0) b.vx += (b.x < C ? 1 : -1) * R * 0.006;
+      if (b.idle > 420) this.refill(b); else if (b.idle > 90 && b.idle % 30 === 0) b.vx += (b.dn || dn || (b.x < C ? 1 : -1)) * R * 0.006;
+      // still in the same little spot after a good while, however much it jiggles? send it round again
+      if (!b.mark || held || Math.hypot(b.x - b.mark.x, b.y - b.mark.y) > R * 0.16) b.mark = { x: b.x, y: b.y, n: 0 }; else if (++b.mark.n > 700) this.refill(b);
     });
   },
   drawPoles() {
@@ -4716,8 +4731,9 @@ const marble = {
     this.flick = { x: P.x, y: P.y, t: now2(), vx: 0, vy: 0 };
     if (kd === 2) { if (this.pid === null) this.pid = P.id; return; }
     if (kd === 1) {
-      const tol = Math.max(26, R * 0.12); let best = null, bd = tol;
+      const tol = Math.max(26, R * 0.12), mine = this.balls.some(b => !b.gone && !b.wait && Math.hypot(P.x - b.x, P.y - b.y) < Math.max(R * b.k * 1.05, 20)); let best = null, bd = tol;
       if (this.drop != null && P.y < this.Y0 + Math.max(40, R * 0.18) && Math.abs(P.x - this.X0 - this.drop * this.PW) < Math.max(34, R * 0.22)) { this.hold.set(P.id, { drop: true }); buzz(8, false); return; }
+      if (!mine) {
       // bars are short, so only their very ends turn them
       this.bars.forEach(p => { const q = this.barAt(p), t = clamp(((P.x - q.x) * Math.cos(p.a) + (P.y - q.y) * Math.sin(p.a)) / q.L, -1.6, 1.6), e = clamp(t, -1, 1), d = Math.hypot(P.x - q.x - Math.cos(p.a) * q.L * e, P.y - q.y - Math.sin(p.a) * q.L * e); if (d < bd) { bd = d; best = Math.abs(t) > 0.72 ? { o: p, turn: true, off: t > 0 ? 0 : Math.PI, bar: true } : { o: p, dx: q.x - P.x, dy: q.y - P.y, bar: true }; } });
       this.poles.forEach(p => { const q = this.poleAt(p); [[q.ax, q.ay, Math.PI], [q.bx, q.by, 0]].forEach(e => { const d = Math.hypot(P.x - e[0], P.y - e[1]); if (d < bd) { bd = d; best = { o: p, turn: true, off: e[2] }; } }); });
@@ -4728,6 +4744,7 @@ const marble = {
       });
       if (!best) this.poles.forEach(p => { const q = this.poleAt(p), t = clamp(((P.x - q.ax) * (q.bx - q.ax) + (P.y - q.ay) * (q.by - q.ay)) / (4 * q.L * q.L), 0, 1), d = Math.hypot(P.x - q.ax - (q.bx - q.ax) * t, P.y - q.ay - (q.by - q.ay) * t); if (d < bd) { bd = d; best = { o: p, dx: q.x - P.x, dy: q.y - P.y }; } });
       if (best) { best.sx = P.x; best.sy = P.y; best.t = now2(); this.hold.set(P.id, best); buzz(8, false); return; }
+      }
     }
     if (this.pid !== null || !this.balls.length) return; this.pid = P.id;
     let best = null, bd = Infinity; this.balls.forEach(b => { if (b.gone || kd === 1 && b.wait) return; const d = Math.hypot(P.x - b.x, P.y - b.y); if (d < bd) { bd = d; best = b; } });
@@ -4783,7 +4800,8 @@ const marble = {
     for (let i = 0, n = calm ? 8 : 26; i < n; i++) { const a = i / n * TAU + rand(0, 0.2), v = rand(0.6, 3.4) * R / 300; this.bits.push({ x: b.x + Math.cos(a) * r, y: b.y + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, h: (b.hue + rand(-60, 60) + 360) % 360, l: rand(0.6, 1), s: (0.8 + rand(0, 1) ** 2 * 3) * R / 300, wet: 1 }); }
     this.balls.forEach(o => { if (o === b || o.gone) return; const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - d / (r * 5)) * 3; if (kd === 0) { o.vx += dx / d * k; o.vy += dy / d * k; } });
     b.trail = []; b.vx = b.vy = 0; if (this.grab === b) this.grab = this.pid = this.aim = null; if (kd === 1) { this.refill(b); return; }
-    b.full = b.full || b.k; b.k = 0.001; b.gone = 26; // popped while still growing? it still comes back full size
+    if (kd === 0 && this.sz === 3) b.mix = Math.random();
+    b.full = kd === 0 ? this.sizeOf(b) : b.full || b.k; b.k = 0.001; b.gone = 26; // popped while still growing? it still comes back full size
     if (kd === 0) { b.x = rand(-OX + R * 0.2, S + OX - R * 0.2); b.y = S + OY - R * 0.03; b.hue = rand(0, 360); }
   },
   blow(b) {
@@ -6041,9 +6059,9 @@ const TOY_HELP = {
   Slime: ['Stretchy, squashy slime to make your own.', ['swipe', '<b>Scrape it, stir it, poke it</b>, with as many fingers as you like.'], ['choose', 'Six types: glossy, butter, foam, fluffy, jelly and shimmer.'], ['colours', 'Change the colour, or <b>pour in another and swirl it</b>.'], ['ready', '<b>Mix-ins</b>: things to squash into it.'], ['fresh', 'Fresh slime smooths it all out.']],
   Sand: ['A beach to draw on.', ['swipe', 'Draw with <b>a finger, a stick or a rake</b>.'], ['ready', 'Put in shells, starfish, pebbles and driftwood. <b>Drag one to move it.</b>'], ['wave', 'Send a <b>wave</b> to wash the lines away. The shells stay.'], ['clear', 'Clear everything and start again.']],
   Crackle: ['A smooth sheet to crack and shatter.', ['hand', '<b>Tap to crack it</b>. Tap the same place again and it shatters.'], ['choose', 'Six sheets, such as ice, lava rock and honeycomb.'], ['spin', 'Make it <b>turn while you crack it</b>.'], ['fresh', 'A fresh sheet.']],
-  Marbles: ['Marbles to roll, flick and knock together.', ['swipe', '<b>Drag to roll</b>, or flick to throw.'], ['marble', 'Up to ten. Glass, bouncy, steel, bubbles, or <b>zoomy, which really go</b>.'], ['tilt', '<b>Tilt on</b>: tip the screen and they roll. Turn on Rotation Lock first, so the screen stays still.'], ['colours', 'New colours for the marbles.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
-  Bubbles: ['Floating bubbles that never run out.', ['hand', '<b>Tap one to pop it.</b> A new one always floats in.'], ['swipe', 'Push them about gently.'], ['marble', 'Choose how many, up to ten.'], ['tilt', '<b>Tilt on</b>: tip the screen and they drift.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
-  Playground: ['Build a run, and watch the marbles go through it.', ['build', '<b>Drag parts in</b> from the menu: bouncers, bumpers, windmills, funnels, zoomers and more. Drag an end to turn one.'], ['sound', '<b>Note bars play a note</b> when a marble lands, so you can build a tune.'], ['pause', '<b>Pause</b> while you build, then press Play.'], ['ready', 'Start from a ready-made one.'], ['mine', 'Save the ones you like in <b>My playgrounds</b>.'], ['speed', 'Slow the marbles down, or speed them up.']],
+  Marbles: ['Marbles to roll, flick and knock together.', ['swipe', '<b>Drag to roll</b>, or flick to throw.'], ['marble', 'Up to ten, <b>small, medium, big or mixed</b>. Glass, bouncy, steel, bubbles, or <b>zoomy, which really go</b>.'], ['tilt', '<b>Tilt on</b>: tip the screen and they roll. Turn on Rotation Lock first, so the screen stays still.'], ['colours', 'New colours for the marbles.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
+  Bubbles: ['Floating bubbles that never run out.', ['hand', '<b>Tap one to pop it.</b> A new one always floats in.'], ['swipe', 'Push them about gently.'], ['marble', 'Choose how many, up to ten, and <b>how big</b>.'], ['tilt', '<b>Tilt on</b>: tip the screen and they drift.'], ['choose', 'Swap to Playground, Maze or Pinball.']],
+  Playground: ['Build a run, and watch the marbles go through it.', ['build', '<b>Drag parts in</b> from the menu: bouncers, bumpers, windmills, funnels, zoomers and more. Drag an end to turn one.'], ['sound', '<b>Note bars play a note</b> when a marble lands, so you can build a tune.'], ['pause', '<b>Pause</b> while you build, then press Play.'], ['ready', 'Start from a ready-made one. <b>Choose it again for a fresh copy.</b>'], ['mine', 'Save the ones you like in <b>My playgrounds</b>.'], ['marble', 'Choose how many, how big and what kind. <b>Drag one</b> to put it where you like.'], ['speed', 'Slow the marbles down, or speed them up.']],
   Maze: ['Get the marble to the star.', ['swipe', '<b>Drag to pull the marble along.</b>'], ['tilt', 'Or switch <b>tilt</b> on and tip the screen. Turn on Rotation Lock first.'], ['size', 'Small, medium, big or huge.'], ['marble', 'A bubble floats, and a zoomy one rockets.'], ['fresh', 'A new maze whenever you like.']],
   Pinball: ['No way to lose, and nothing to launch.', ['hand', '<b>Tap the left or right side</b> of the screen to flip.'], ['ball', 'Hit the bubble with the marble to <b>light a note bar</b>.'], ['ready', '<b>Light all eight</b> for a celebration, and then the bumpers move.'], ['marble', 'Try a different marble. Zoomy is the wildest.']],
   Darts: ['Flick a dart at the board.', ['swipe', '<b>Flick upwards.</b> Your direction aims it, and a faster flick lands higher.'], ['maths', 'The sum shows what you scored. <b>Switch it off</b> if you just want to throw.'], ['clear', 'Take the darts out. After three, your next throw does it for you.']],
@@ -6352,6 +6370,7 @@ pip.load();
 // generic picker sheet (spinners, popper layouts)
 const picker = $('#picker');
 function openPicker(title, names, current, onPick, thumbs, more) {
+  const zs = more && more.sizes; $('#pkSize').hidden = !zs; if (zs) optRow($('#pkSize'), zs.names, (it, i) => i === zs.current(), (it, i) => zs.pick(i), () => openPicker(title, names, current, onPick, thumbs, more));
   $('#pkTitle').textContent = title; $('#pkMore').innerHTML = ''; $('#pkMore').hidden = cur !== glow || !/^Drop in a/.test(title);
   if (!$('#pkMore').hidden) optRow($('#pkMore'), GLOW_FILLS, (it, i) => i === glow.filled, (it, i) => { glow.filled = i; glow.keepSet(); }, () => openPicker(title, names, current, onPick, thumbs));
   if (more) { const ro = $('#pkMore'); ro.hidden = false; optRow(ro, more.names, (it, i) => i === more.current(), (it, i) => more.pick(i), () => openPicker(title, names, current, onPick, thumbs, more)); }
