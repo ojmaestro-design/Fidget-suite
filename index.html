@@ -246,7 +246,7 @@ body.big header,body.big nav,body.big .under{display:none}body.big main{margin:0
     <details><summary>How each fidget works</summary><ul>
       <li><b>Switches</b> has six sound packs. Tap the sound button under the screen to swap. Choose <b>Board: Keyboard</b> for big clacky keys and a page to type on. What you type stays there until you press Clear. Choose the <b>Musical</b> sounds to play it like an instrument: bass on the bottom row of letters, the tune in the middle, high notes on top, and drums on the numbers. Choose <b>Board: My own</b> to build a board from switches, buttons, cogs, spinners and more. Cogs that touch turn each other, and a motor drives them. A light stays on with any switch or key of its own colour. Tap a spinner in Build, then <b>Choose</b>, to use a design from Spinner or one of your own drawings.</li>
       <li><b>Surprise</b>: can't choose? Tap the dice on the home screen and it picks a toy for you, and sometimes something you have to dig for, like Pinball or the Keyboard. Nothing you have made is changed.</li>
-      <li><b>Ripples</b>: sweep over the dots and a shape opens out from your finger. Every place has its own note, low at the bottom and high at the top. Hold your finger still and the ripples keep coming. <b>Shape</b> changes the pattern and its music: petals, snow, dandelions or ferns.</li>
+      <li><b>Ripples</b>: sweep over the dots and a shape opens out from your finger. Every place has its own note, low at the bottom and high at the top. Hold your finger still and the ripples keep coming. <b>Shape</b> changes the pattern and its music: petals, snow, dandelions or ferns. Or choose <b>Fireworks</b>: tap for a burst, draw a line of sparks and let go, or hold still for a sparkler. <b>Bang</b> swaps the soft boom for a musical one.</li>
       <li><b>Darts</b>: flick a dart upwards at the board. A faster flick lands higher. The maths at the top shows what you scored, and you can switch it off.</li>
       <li><b>Zipper</b> hides a different surprise every time you zip it back up.</li>
       <li><b>Pop</b> has a galaxy you can spin from its middle, a rock pool, a woodland tree, a flower and a dinosaur dig with things hidden under every bubble, plus rainbow, heart, star, spiral, times tables, 100 square and a calculator that shows your sums as bubbles to pop and count. <b>Spinner</b> has fifteen designs, plus your own Glow drawings, and a choice of spin sounds. Choose a <b>Colour shift</b> to make a spinning drawing change colour with its speed. <b>Glow</b> draws with light: nine palettes (or make your own), eight line styles, eraser, undo, mirror, replay, outline, solid or see-through shapes, patterns to grow (sunflower, shell, curls, snowflake, dandelion and feather), a slow spin, mandalas to colour in (press <b>New</b>), a gallery that saves your drawings by itself, and a tidy-up button for smoother lines. Hold a colour to change it. <b>Crackle</b> has six designs. <b>Sand</b> is a beach: draw or rake it, add shells, stones, starfish and driftwood, drag them about, then send a wave to smooth it. <b>Slime</b> lets you make your own: glossy, butter, foam, fluffy, jelly or shimmer, with chunky cubes, pearls and berries to squash. <b>Strum</b> has seven sets of notes. <b>Marbles</b> has free roll, a playground to build with bouncers, bumpers, windmills, funnels and note bars you can tune, and mazes. Keep the ones you build in <b>My playgrounds</b>. Marbles can be glass, bouncy, steel, zoomy or bubbles.</li>
@@ -5162,17 +5162,19 @@ const RIPPLES = [
   { nm: 'Petals', cols: ['#ffb3d1', '#ffcba4', '#fff3a6', '#b9f6c5', '#a9ecf5', '#b3cdff', '#d9b8ff'], p: [[1, 1, 0.7], [2.01, 0.09, 0.25], [2.76, 0.07, 0.05], [5.4, 0.03, 0.018]], n: [0.04, 1300, 0.005], t: [0.45, 190, 0.028], a: 0.003, r: 146.83, s: [0, 2, 4, 7, 9], v: 1 },
   { nm: 'Snow', p: [[1, 1, 0.85], [2.99, 0.16, 0.4], [5.42, 0.07, 0.14], [8.1, 0.03, 0.05]], n: [0.03, 5200, 0.004], t: [0, 900, 0.01], a: 0.002, r: 261.63, s: [0, 2, 3, 7, 10], v: 0.62 },
   { nm: 'Dandelions', grow: 420, stay: 260, out: 330, let: 1300, fly: 2800, p: [[1, 1, 1], [2, 0.07, 0.4], [3, 0.02, 0.15]], n: [0, 900, 0.005], t: [0.05, 220, 0.02], a: 0.03, r: 146.83, s: [0, 2, 5, 7, 9], v: 1 },
-  { nm: 'Ferns', cols: ['#1fae4b', '#4fc92e', '#12a07a', '#8ee03a', '#e0c25a', '#4fc92e', '#c6ff4d', '#b5793c'], grow: 1150, stay: 450, out: 60, let: 0, fly: 900, p: [[1, 1, 0.25], [2.02, 0.07, 0.07], [2.76, 0.1, 0.045], [5.4, 0.05, 0.018]], n: [0.05, 1300, 0.005], t: [0.7, 190, 0.028], a: 0.002, r: 146.83, s: [0, 1, 4, 5, 7, 8], v: 1 }
+  { nm: 'Ferns', cols: ['#1fae4b', '#4fc92e', '#12a07a', '#8ee03a', '#e0c25a', '#4fc92e', '#c6ff4d', '#b5793c'], grow: 1150, stay: 450, out: 60, let: 0, fly: 900, p: [[1, 1, 0.25], [2.02, 0.07, 0.07], [2.76, 0.1, 0.045], [5.4, 0.05, 0.018]], n: [0.05, 1300, 0.005], t: [0.7, 190, 0.028], a: 0.002, r: 146.83, s: [0, 1, 4, 5, 7, 8], v: 1 },
+  { nm: 'Fireworks', fire: true }
 ];
 const ripple = {
-  id: 'ripple', name: 'Ripples', col: '#a9ecf5', hint: 'Sweep across the dots, or hold your finger still.',
+  id: 'ripple', name: 'Ripples', col: '#a9ecf5', get hint() { return this.lit() ? 'Tap for a firework, draw a line, or hold your finger still.' : 'Sweep across the dots, or hold your finger still.'; },
+  lit() { return !!RIPPLES[this.look].fire; },
   look: 0, dots: [], rip: [], grown: [], busy: new Set(), seeds: new Map(), held: new Map(), snd: {}, ring: [], beats: [], s: 40, read: false, spot: null, run: [],
-  buttons() { return [{ label: 'Shape: ' + RIPPLES[this.look].nm, fn: () => { this.show((this.look + 1) % RIPPLES.length); try { localStorage.setItem('fs-ripple', this.look); } catch (e) {} this.demo(); } }]; },
-  show(i) { this.look = i; this.clear(); },
-  clear() { this.rip = []; this.grown = []; this.busy.clear(); this.run.forEach(clearTimeout); this.run = []; },
+  buttons() { return [{ label: 'Shape: ' + RIPPLES[this.look].nm, fn: () => { this.show((this.look + 1) % RIPPLES.length); try { localStorage.setItem('fs-ripple', this.look); } catch (e) {} this.demo(); } }, ...(this.lit() ? [{ label: 'Bang: ' + fire.BANGS[fire.bang], fn: () => { fire.bang = 1 - fire.bang; try { localStorage.setItem('fs-bang', fire.bang); } catch (e) {} fire.demo(); } }] : [])]; },
+  show(i) { this.look = i; this.clear(); if (cur === this) hintEl.textContent = this.hint; },
+  clear() { this.rip = []; this.grown = []; this.busy.clear(); this.run.forEach(clearTimeout); this.run = []; fire.clear(); },
   leave() { this.clear(); this.held.clear(); this.ring.forEach(q => this.hush(q)); this.ring = []; },
   init() {
-    if (!this.read) { this.read = true; try { const k = +localStorage.getItem('fs-ripple'); if (RIPPLES[k]) this.look = k; } catch (e) {} }
+    if (!this.read) { this.read = true; try { const k = +localStorage.getItem('fs-ripple'); if (RIPPLES[k]) this.look = k; fire.bang = localStorage.getItem('fs-bang') === '1' ? 1 : 0; } catch (e) {} }
     // petals: the pastels melt into each other from the bottom of the screen to the top
     const C7 = RIPPLES[0].cols.map(q => [1, 3, 5].map(k => parseInt(q.slice(k, k + 2), 16))), melt = f => { const k = clamp(f, 0, 0.9999) * (C7.length - 1), j = Math.floor(k); return 'rgb(' + C7[j].map((v, n) => Math.round(v + (C7[j + 1][n] - v) * (k - j))) + ')'; };
     const s = this.s = clamp(Math.min(W, H) / 9.5, 36, 58), h = s * 0.866, rows = this.rows = Math.max(4, Math.round((H - s * 0.7) / h)), cols = this.cols = Math.ceil(W / s) + 1, y0 = -OY + (H - (rows - 1) * h) / 2, x0 = -OX + (W - (cols - 1) * s) / 2;
@@ -5192,9 +5194,13 @@ const ripple = {
     return this.snd[key] = b;
   },
   hush(q) { try { const t = A.ctx.currentTime; q.g.gain.setTargetAtTime(0, t, 0.03); q.n.stop(t + 0.2); } catch (e) {} },
+  hall() {
+    const c = A.ctx;
+    if (!this.room) { const n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let j = 0; j < n; j++) { l += 0.3 * (Math.random() * 2 - 1 - l); d[j] = l * Math.exp(-j / (c.sampleRate * 0.28)); } } const v = this.room = c.createConvolver(), w = c.createGain(); v.buffer = b; w.gain.value = 0.35; v.connect(w); w.connect(A.out); this.bus = c.createGain(); this.bus.gain.value = 0.5; this.bus.connect(A.out); this.bus.connect(v); }
+  },
   play(i, vol) {
     if (!A.ok()) return; const c = A.ctx;
-    if (!this.room) { const n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let j = 0; j < n; j++) { l += 0.3 * (Math.random() * 2 - 1 - l); d[j] = l * Math.exp(-j / (c.sampleRate * 0.28)); } } const v = this.room = c.createConvolver(), w = c.createGain(); v.buffer = b; w.gain.value = 0.35; v.connect(w); w.connect(A.out); this.bus = c.createGain(); this.bus.gain.value = 0.5; this.bus.connect(A.out); this.bus.connect(v); }
+    this.hall();
     const n = c.createBufferSource(), g1 = c.createGain(), q = { n, g: g1 }; n.buffer = this.note(i);
     // in a fast sweep each note is a little quieter and lets go sooner, so they blend instead of piling up
     const now = c.currentTime, busy = (this.beats = this.beats.filter(t => now - t < 0.6)).push(now) - 1; g1.gain.setValueAtTime(vol * RIPPLES[this.look].v / (1 + Math.max(0, busy - 2) * 0.085), now); if (busy > 2) g1.gain.setTargetAtTime(0, now + clamp(0.95 - busy * 0.075, 0.2, 0.75), 0.22);
@@ -5204,15 +5210,15 @@ const ripple = {
   // ---- touch
   near(x, y) { const r = clamp(Math.round((y - this.y0) / this.h), 0, this.rows - 1), c = clamp(Math.round((x - this.x0 - (r % 2 ? this.s / 4 : -this.s / 4)) / this.s), 0, this.cols - 1); return this.dots[r * this.cols + c]; },
   drop(d, vol, i = d.i, far = 1) { this.play(i, vol); this.rip.push({ x: d.x, y: d.y, i, t: performance.now(), z: Math.random() * 97, far }); if (this.rip.length > 30) this.rip.shift(); },
-  down(P) { const d = this.near(P.x, P.y); this.held.set(P.id, { d, at: performance.now(), n: 0 }); this.drop(d, 0.9); buzz(8); },
+  down(P) { if (this.lit()) return fire.down(P); const d = this.near(P.x, P.y); this.held.set(P.id, { d, at: performance.now(), n: 0 }); this.drop(d, 0.9); buzz(8); },
   move(P) {
-    const H0 = this.held.get(P.id); if (!H0) return; const n = Math.max(1, Math.ceil(Math.hypot(P.x - P.px, P.y - P.py) / (this.s * 0.7)));
+    if (this.lit()) return fire.move(P); const H0 = this.held.get(P.id); if (!H0) return; const n = Math.max(1, Math.ceil(Math.hypot(P.x - P.px, P.y - P.py) / (this.s * 0.7)));
     for (let j = 1; j <= n; j++) { const d = this.near(P.px + (P.x - P.px) * j / n, P.py + (P.y - P.py) * j / n); if (d !== H0.d) { H0.d = d; H0.at = performance.now(); H0.n = 0; this.drop(d, 0.7); buzz(4); } }
   },
-  up(P) { this.held.delete(P.id); },
+  up(P) { if (this.lit()) return fire.up(P); this.held.delete(P.id); },
   // a finger kept still: the ripples keep coming, softly, and reach a little further each time
   still(now) { const gap = calm ? 1500 : 1000; this.held.forEach(q => { if (now - q.at < (q.n ? gap : 750)) return; q.at = now; q.n++; this.drop(q.d, 0.42, Math.min(16, q.d.i + [2, 4, 1, 3, 0][(q.n - 1) % 5]), 1 + Math.min(4, q.n) * 0.17); }); },
-  demo() { const c = Math.floor(this.cols / 2) - 1, n = this.rows; for (let j = 0; j < 7; j++) this.run.push(setTimeout(() => { if (cur === this) this.drop(this.dots[Math.round((n - 1) * (1 - j / 6)) * this.cols + clamp(c + (j >> 1), 0, this.cols - 1)], 0.6); }, j * 150)); },
+  demo() { if (this.lit()) return fire.demo(); const c = Math.floor(this.cols / 2) - 1, n = this.rows; for (let j = 0; j < 7; j++) this.run.push(setTimeout(() => { if (cur === this) this.drop(this.dots[Math.round((n - 1) * (1 - j / 6)) * this.cols + clamp(c + (j >> 1), 0, this.cols - 1)], 0.6); }, j * 150)); },
   // ---- drawing
   ray(x, y, a, f, t) { g.moveTo(x + Math.cos(a) * f, y + Math.sin(a) * f); g.lineTo(x + Math.cos(a) * t, y + Math.sin(a) * t); },
   petals(x, y, e) { const L = this.s * 0.54 * Math.min(1, e * 1.35), w = this.s * 0.17 * e + 0.6; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6, dx = Math.cos(a), dy = Math.sin(a), mx = x + dx * L * 0.55, my = y + dy * L * 0.55; g.moveTo(x, y); g.quadraticCurveTo(mx - dy * w, my + dx * w, x + dx * L, y + dy * L); g.quadraticCurveTo(mx + dy * w, my - dx * w, x, y); } g.fill(); },
@@ -5247,7 +5253,7 @@ const ripple = {
     g.lineWidth = Math.max(0.9, s * 0.036); g.beginPath(); for (let j = 2; j < N; j++) { const [X, Y, T, q] = pts[j], open = clamp(p * 2.1 - q * 1.05, 0, 1), l = s * 0.38 * o.m * open * Math.sin(Math.min(1, q * 1.9 + 0.18) * Math.PI * 0.5) * (1.06 - q); if (l < 0.5) continue; [-1, 1].forEach(d => { const b = T + d * (1.15 - 0.3 * q); g.moveTo(X, Y); g.quadraticCurveTo(X + Math.cos(b) * l * 0.6, Y + Math.sin(b) * l * 0.6, X + Math.cos(b - d * 0.3) * l, Y + Math.sin(b - d * 0.3) * l); }); } g.stroke(); g.globalAlpha = 1;
   },
   draw() {
-    const now = performance.now(), look = this.look, s = this.s, V = RIPPLES[look], slow = calm ? 1.4 : 1; g.fillStyle = '#07080d'; g.fillRect(-OX, -OY, W, H); g.lineCap = g.lineJoin = 'round';
+    if (this.lit()) return fire.draw(); const now = performance.now(), look = this.look, s = this.s, V = RIPPLES[look], slow = calm ? 1.4 : 1; g.fillStyle = '#07080d'; g.fillRect(-OX, -OY, W, H); g.lineCap = g.lineJoin = 'round';
     if (A.ctx && A.on) for (let i = 0; i < 17; i++) if (!this.snd[look + '/' + i]) { this.note(i); break; }   // get one note ready each moment, so the first sweep doesn't stutter
     this.still(now); this.rip = this.rip.filter(q => now - q.t < 1900 * slow);
     if (V.grow) { this.sprout(now); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); this.dots.forEach(d => { if (this.busy.has(d.k)) return; g.moveTo(d.x + 1.4, d.y); g.arc(d.x, d.y, 1.4, 0, TAU); }); g.fill(); g.lineCap = look === 2 ? 'butt' : 'round'; this.grown.forEach(o => look === 2 ? this.dandelion(o, now) : this.fern(o, now)); if (look === 2) this.blow(); g.globalCompositeOperation = 'source-over'; return; }
@@ -5263,6 +5269,51 @@ const ripple = {
       g.fillStyle = `rgba(255,255,255,${0.5 + gl * 0.5})`; g.beginPath(); g.arc(d.x, d.y, 1.4 + gl * (look ? 1 : 1.9), 0, TAU); g.fill();
     }
     g.globalCompositeOperation = 'source-over';
+  }
+};
+
+// Fireworks share the Ripples page. Tap and one bursts right there, draw a line of sparks and it bursts when you let go, or hold still for a sparkler. The screen itself never flashes
+const fire = {
+  bang: 0, turn: 0, set: [], sparks: [], held: new Map(), last: 0, lately: [], run: [],
+  BANGS: ['Soft', 'Musical'], KINDS: ['round', 'willow', 'ring', 'flower', 'round', 'twinkle'], COLS: [[46, 38], [345, 20], [195, 215], [285, 320], [140, 165], [28, 48], [330, 290]],
+  size() { return Math.min(W * 1.15, H, 900); },
+  clear() { this.set = []; this.sparks = []; this.held.clear(); this.run.forEach(clearTimeout); this.run = []; },
+  // through the same soft echo as the ripples. Bangs close together are each a bit quieter
+  boom(y) {
+    if (!A.ok()) return; ripple.hall(); const now = A.ctx.currentTime; this.lately = this.lately.filter(t => now - t < 0.7); const v = 2 / (1 + this.lately.length * 0.3), k = rand(0.85, 1.15), out = A.out; this.lately.push(now); A.out = ripple.bus;
+    if (!this.bang) { A.tone({ f: 155 * k, to: 60, glide: 0.33, dur: 0.55, vol: 0.42 * v }); A.tone({ f: 310 * k, to: 115, glide: 0.12, dur: 0.22, vol: 0.16 * v }); A.noise({ ft: 'lowpass', f: 900, to: 140, q: 0.7, dur: 0.5, vol: 0.42 * v }); A.noise({ f: 2600, to: 900, q: 0.7, dur: 0.9, vol: 0.03 * v, at: 0.12 }); }
+    else { const S5 = [0, 2, 4, 7, 9], n = Math.round(clamp(1 - (y + OY) / H, 0, 1) * 9); A.tone({ f: 130 * k, to: 62, glide: 0.24, dur: 0.4, vol: 0.2 * v }); A.noise({ ft: 'lowpass', f: 700, to: 150, q: 0.7, dur: 0.3, vol: 0.16 * v }); [0, 2, 4, 7].forEach((j, i) => { const f = 220 * Math.pow(2, Math.floor((n + j) / 5) + S5[(n + j) % 5] / 12); A.tone({ f, dur: 1.9 - i * 0.2, vol: 0.11 * v, at: i * 0.07, att: 0.006 }); A.tone({ f: f * 3, dur: 0.35, vol: 0.015 * v, at: i * 0.07 }); }); }
+    A.out = out;
+  },
+  crack(v) { A.noise({ f: rand(3000, 6500), q: 3, dur: rand(0.02, 0.05), vol: rand(0.06, 0.13) * v }); },
+  burst(x, y, big = 1) {
+    this.boom(y); buzz(14); const M = this.size(), kind = this.KINDS[this.turn % this.KINDS.length], [a, b] = this.COLS[this.turn % this.COLS.length], n = { ring: 72, flower: 130, willow: 130 }[kind] || 170, v = M * 0.00074 * big * rand(0.9, 1.15) * (calm ? 0.8 : 1), P = []; this.turn++;
+    for (let i = 0; i < n; i++) { let an = rand(0, TAU), sp = Math.sqrt(Math.random()) * (kind === 'willow' ? 0.8 : 1) * rand(0.92, 1.04); if (kind === 'ring') { an = i / n * TAU; sp = rand(1, 1.04); } if (kind === 'flower') { an = i / n * TAU; sp = 0.35 + 0.7 * Math.abs(Math.cos(an * 2.5)) * rand(0.9, 1.05); } P.push({ x, y, vx: Math.cos(an) * sp * v, vy: Math.sin(an) * sp * v, h: sp > 0.62 ? a : b, l: rand(0.75, 1.1), z: rand(0, TAU) }); }
+    this.set.push({ P, t: 0, kind, life: { willow: 3000, twinkle: 2600 }[kind] || 1900, x, y, a }); if (this.set.length > 9) this.set.shift();
+  },
+  spray(x, y, n, sp, up = 0) { const M = this.size(); for (let i = 0; i < n; i++) { const a = rand(0, TAU), v = M * 0.00022 * sp * rand(0.3, 1.3); this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up * M * 0.0001, t: 0, l: rand(420, 1040) }); } if (this.sparks.length > 700) this.sparks.splice(0, this.sparks.length - 700); },
+  down(P) { const now = performance.now(); this.held.set(P.id, { x: P.x, y: P.y, far: 0, at: now, hold: false, next: 0 }); },
+  move(P) {
+    const q = this.held.get(P.id); if (!q) return; const l = Math.hypot(P.x - q.x, P.y - q.y), now = performance.now(); if (l < 1) return; q.far += l; if (l > 2) { q.at = now; q.hold = false; }
+    const n = Math.min(8, Math.ceil(l / (this.size() * 0.014))); for (let i = 1; i <= n; i++) this.spray(q.x + (P.x - q.x) * i / n, q.y + (P.y - q.y) * i / n, 2, 0.5); q.x = P.x; q.y = P.y; if (now > q.next) { q.next = now + rand(90, 320); this.crack(0.7); }   // a light crackle now and then, never a steady hiss
+  },
+  up(P) { const q = this.held.get(P.id); if (!q) return; this.held.delete(P.id); this.burst(q.x, q.y, clamp(0.85 + q.far / this.size() * 0.3, 0.85, 1.2)); },
+  demo() { this.burst(-OX + W * rand(0.35, 0.65), -OY + H * rand(0.3, 0.45)); },
+  draw() {
+    const now = performance.now(), d = Math.min(40, now - this.last), M = this.size(), gr = M * 4.6e-7; this.last = now;
+    this.set.forEach(b => { b.t += d; const w = b.kind === 'willow', dr = Math.pow(w ? 0.99765 : 0.9972, d); b.P.forEach(p => { p.vx *= dr; p.vy = p.vy * dr + gr * (w ? 0.62 : 0.4) * d; p.x += p.vx * d; p.y += p.vy * d; }); }); this.set = this.set.filter(b => b.t < b.life);
+    const sl = Math.pow(0.998, d); this.sparks.forEach(p => { p.t += d; p.vx *= sl; p.vy = p.vy * sl + gr * 0.5 * d; p.x += p.vx * d; p.y += p.vy * d; }); this.sparks = this.sparks.filter(p => p.t < p.l);
+    this.held.forEach(q => { if (now - q.at < 260) return; q.hold = true; this.spray(q.x, q.y, calm ? 3 : 6, calm ? 2.4 : 3.2, 1); if (now > q.next) { q.next = now + rand(40, 130); this.crack(0.6); } });
+    g.fillStyle = '#060713'; g.fillRect(-OX, -OY, W, H); g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 60; i++) { const r = 1 + i % 3 * 0.4; g.fillRect(-OX + (i * 1.0507 % 1) * W, -OY + (i * 0.7548776 % 1) * H, r, r); }
+    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    this.set.forEach(b => {
+      const u = b.t / b.life, gl = Math.max(0, 1 - b.t / 650) * Math.min(1, b.t / 90); if (gl > 0) { const r = M * 0.3, q = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, r); q.addColorStop(0, `hsla(${b.a},90%,65%,${gl * (calm ? 0.14 : 0.26)})`); q.addColorStop(1, `hsla(${b.a},90%,50%,0)`); g.fillStyle = q; g.fillRect(b.x - r, b.y - r, r * 2, r * 2); }
+      // stars of the same colour and brightness are painted together
+      const tail = b.kind === 'willow' ? 230 : 165, bins = new Map(), lt = Math.max(62, 82 - u * 45), r = Math.max(1.3, M * 0.0036) * (1 - u * 0.4); b.P.forEach(p => { const k = 1 - u / p.l; if (k <= 0) return; let al = Math.min(1, k * 1.5); if (b.kind === 'twinkle' && u > 0.3) al *= 0.35 + 0.65 * Math.max(0, Math.sin(p.z + b.t * (calm ? 0.006 : 0.012))); const key = p.h + '/' + Math.ceil(al * 6); let q = bins.get(key); if (!q) bins.set(key, q = []); q.push(p); });
+      bins.forEach((L, key) => { const [h, a] = key.split('/'); g.strokeStyle = `hsla(${h},95%,${lt}%,${a / 12})`; g.lineWidth = Math.max(1.2, M * 0.0034); g.beginPath(); L.forEach(p => { g.moveTo(p.x - p.vx * tail, p.y - p.vy * tail); g.lineTo(p.x, p.y); }); g.stroke(); g.fillStyle = `hsla(${h},100%,${Math.max(72, lt)}%,${a / 6})`; g.beginPath(); L.forEach(p => { g.moveTo(p.x + r, p.y); g.arc(p.x, p.y, r, 0, TAU); }); g.fill(); });
+    });
+    g.lineWidth = Math.max(1.6, M * 0.0026); for (let j = 1; j <= 5; j++) { g.strokeStyle = `hsla(44,100%,${70 + j * 5}%,${j / 5})`; g.beginPath(); this.sparks.forEach(p => { if (Math.ceil((1 - p.t / p.l) * 5) !== j) return; g.moveTo(p.x - p.vx * 55, p.y - p.vy * 55); g.lineTo(p.x + 0.1, p.y); }); g.stroke(); }
+    this.held.forEach(q => { const r = M * (q.hold ? 0.05 : 0.032), c = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); c.addColorStop(0, 'rgba(255,250,225,.95)'); c.addColorStop(0.25, 'rgba(255,225,150,.5)'); c.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = c; g.beginPath(); g.arc(q.x, q.y, r, 0, TAU); g.fill(); }); g.globalCompositeOperation = 'source-over';
   }
 };
 
@@ -5443,7 +5494,7 @@ const home = {
 try { const b = localStorage.getItem('fs-boardmode'); board.own = b === '1'; board.kb = b === '2'; } catch (e) {}
 const MODES = [board, zip, pip, pop, strum, spin, glow, wax, slime, sand, marble, darts, ripple];
 let cur = home;
-window.__fs = { ripple, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
+window.__fs = { ripple, fire, home, keys, darts, go: m => setMode(m), pip, wax, zip, pop, kit, spin, sand, spinSnd, A, STORE, board, glow, slime, marble, strum, pip, get OX() { return OX; }, get OY() { return OY; } };
 
 const hasBar = m => m === board && board.own && kit.building || m === pip && pip.making || m === slime || m === glow || m === sand || m === marble && marble.kind() === 1;
 // These pages keep their tools in a tray at the edge. Phones still use the menu on the board
