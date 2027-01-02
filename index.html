@@ -149,6 +149,8 @@ body.edge .under{display:none}body.edge main{margin-bottom:0}
 /* slime: the main tools in one line, and the choices for the one you tapped in the next */
 #gbar.edge.duo:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:44px 44px}#gbar.edge.duo .grp{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;width:auto;min-width:0;min-height:0;padding:0;border:0}
 body.big #gbar.edge{display:none}
+/* the one button that swaps between growing and drawing: always first, always bright */
+#gbar.edge .tb.swap{background:linear-gradient(#ffd95a,#ffa62e);border-color:#fff3c4;color:#2a1250}#gbar.edge .tb.swap small{font-weight:900;color:#2a1250;opacity:1}
 @media (min-aspect-ratio:6/5){
   body.edge main{flex-direction:row;align-items:stretch}body.edge .shell{width:auto;min-width:0;height:auto}
   #gbar.edge:not([hidden]){order:-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;width:125px;margin:0 9px 0 0}#gbar.edge.many{width:113px!important}#gbar.edge.duo:not([hidden]){width:117px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}#gbar.edge.duo .grp{grid-auto-flow:row;grid-template-rows:repeat(10,minmax(0,1fr))}#gbar.edge.duo .grp.two{grid-template-columns:repeat(2,minmax(0,1fr))}#gbar.edge.duo .two .sw small{display:none}#gbar.edge.few:not([hidden]){grid-auto-rows:72px;align-content:start}#gbar.edge .low,#gbar.edge .wipe{order:0}
@@ -2769,7 +2771,7 @@ const glow = {
     if (this.grow) this.lastGrow = this.grow; const m = this.man(); if (m) this.lastMan = m.man.k; const to = m && this.door !== 'man' && this.door !== 'board' ? 'man' : !m && this.door === 'man' && this.history.length ? 'mirror' : null; if (!to) return;
     this.settle(); this.keepNow(); const was = this.desk[this.door]; ['symI', 'style', 'shape', 'size'].forEach(k => { was[k] = this[k]; }); was.grow = this.grow || 0; this.open[this.door] = null; this.door = to; this.open[to] = this.did; Object.assign(this, this.desk[to]); this.sayDoor(); try { localStorage.setItem('fs-glowdoors', JSON.stringify(Object.assign({ at: to }, this.open))); } catch (e) {}
   },
-  sayDoor() { this.hint = { board: 'Write or draw with a light pen, or drop in a sticker.', grow: 'Press and drag to grow a pattern.', man: 'Tap a part to colour it. Pinch with two fingers to zoom in.' }[this.door] || 'Draw with light.'; },
+  sayDoor() { this.hint = { board: 'Write or draw with a light pen, or drop in a sticker.', grow: 'Press and drag to grow a pattern. Tap Draw for lines and shapes.', man: 'Tap a part to colour it. Pinch with two fingers to zoom in.' }[this.door] || 'Draw with light.'; },
   strokes: [], history: [], // 1 is off. -1 is one real mirror, left and right like a butterfly. The rest are copies turned round the middle
   syms: [1, -1, 2, 4, 6, 8, 12], symI: 4, style: 0, pal: 0, one: '#22d3ee', hue: 0, size: 1, sizes: [0.22, 0.5, 1, 1.7, 2.6], erasing: false, eraseAt: null, rc: null, lastNote: 0, fade: false, notes: false, art: null, replay: null, smooth: 1, shape: 0, filled: 0, tone: 0, look: 0, own: LOOKS[8].cols,
   buttons() {
@@ -6167,6 +6169,7 @@ const FILES = {
   sound: ICO('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.500 8.500a5 5 0 0 1 0 7"/>'), shift: ICO('<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>'), back: ICO('<path d="M14 6l-6 6 6 6"/>'),
   fill: [ICO('<circle cx="12" cy="12" r="8"/>'), ICO('<circle cx="12" cy="12" r="8" fill="currentColor"/>'), ICO('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".35"/>')]
 };
+const by2 = (G, l) => [...G.children].find(b => (b.getAttribute('aria-label') || '').startsWith(l));
 function glowTray(tool, group, dotIc, put) {
   trayWas = glowSig(); const lite = glow.door === 'board', acts = glow.buttons(), N = n => gbar.style.setProperty('--n', n);
   // the page buttons do just what they did underneath
@@ -6179,9 +6182,10 @@ function glowTray(tool, group, dotIc, put) {
   const [first, ...more] = [...gbar.children], cols = more.pop(), own = more[0], by = l => [...first.children].find(b => (b.getAttribute('aria-label') || '').startsWith(l)), name = (b, t) => { if (b) b.querySelector('small').textContent = t; };
   name(by('Tidy my'), 'Tidy'); name(by('Mirror'), 'Mirror'); const pal = by('Choose a palette'), keep = own && [by('Mirror'), by('Undo')], tools = [...first.children].filter(b => b !== pal);
   gbar.innerHTML = ''; group(); const G = gbar.firstChild; N(lite ? 11 : 13);
-  if (own) { [...own.children].forEach(b => { b.classList.remove('big'); if (b.innerText.trim() === 'Snowflake') b.querySelector('small').style.letterSpacing = '-.6px'; G.appendChild(b); }); keep.forEach(b => G.appendChild(b)); tool(FILES.back, 'Back', () => { glow.grow = 0; flashMsg('Back to drawing lines.'); }, false, 'Back to the drawing tools'); }
+  if (own) { [...own.children].forEach(b => { b.classList.remove('big'); if (b.innerText.trim() === 'Snowflake') b.querySelector('small').style.letterSpacing = '-.6px'; G.appendChild(b); }); keep.forEach(b => G.appendChild(b)); const d = tool(ICO('<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/><path d="M13.500 7l3.500 3.500"/>', 2.4), 'Draw', () => { glow.lastGrow = glow.grow; glow.grow = 0; flashMsg('Draw lines and shapes on the same picture. Tap Grow to go back to patterns.'); }, false, 'Draw lines and shapes on the same picture'); d.classList.add('swap'); G.prepend(d); }
   else {
     tools.forEach(b => { G.appendChild(b); if (!lite && roomy() && b.getAttribute('aria-label') === 'Shapes') tool(FILES.fill[glow.filled], 'Fill', () => { glow.filled = (glow.filled + 1) % 3; glow.keepSet(); flashMsg('Shapes are ' + ['just an outline', 'solid', 'see-through'][glow.filled] + '.'); }, false, 'Fill: ' + GLOW_FILLS[glow.filled]); });
+    const gr = by2(G, 'Grow'); if (gr) { gr.classList.add('swap'); G.prepend(gr); }
     last(); if (lite) act(FILES.save, 'Save', 'Save');
   }
   G.appendChild(pal); [...cols.children].forEach(b => G.appendChild(b)); G.lastChild.insertAdjacentHTML('beforeend', '<small>Own</small>');
