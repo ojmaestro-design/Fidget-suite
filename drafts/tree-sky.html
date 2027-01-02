@@ -144,7 +144,7 @@ var snd={on:true,c:null,b:{},next:{},zone:'',gust:0,
   snow:function(n,x){var p=x/W*1.2-.6;this.play('shake',{v:Math.min(.13,.03+n*.007),rate:rb(.85,1.15),lp:5200,pan:p});if(n>7)this.play('flump'+(1+Math.floor(Math.random()*2)),{v:Math.min(.3,.06+n*.012),rate:rb(.95,1.25),lp:1500,pan:p,at:rb(.75,1.1)})},
   // who is about depends on the time of day
   tick:function(){var c=this.c;if(!c||!this.on||c.state!=='running')return;var n=c.currentTime,z=t>.925||t<.07?'dawn':t<.4?'day':t<.56?'dusk':t>.63&&t<.9?'night':'between',me=this,due=function(k,first,a,b){if(me.next[k]==null)me.next[k]=n+first*rb(.7,1.3);if(n<me.next[k])return false;me.next[k]=n+rb(a,b);return true};if(z!==this.zone){this.zone=z;this.next={}}
-    if(this.wg){this.gust*=.985;var w=(.1+.045*Math.sin(n*.23)+.035*Math.sin(n*.091+2))*(1+1.1*wt(SNOW))*(t>.56&&t<.93?.8:1)+this.gust*.09;this.wg.gain.setTargetAtTime(w,n,.5);this.wf.frequency.setTargetAtTime(620+1500*w+this.gust*700,n,.6)}
+    if(this.wg){this.gust*=.985;var w=(.1+.045*Math.sin(n*.23)+.035*Math.sin(n*.091+2))*(1+1.1*wt(SNOW))*(t>.56&&t<.93?.8:1)+this.gust*.06;this.wg.gain.setTargetAtTime(w,n,.5);this.wf.frequency.setTargetAtTime(620+1500*w+this.gust*260,n,.6)}
     if(wt(SNOW)>.5&&z!=='night')return;
     if(z==='dawn'){if(due('robin',1.2,3.2,7))this.play('robin'+(1+(Math.random()*2|0)),{v:rb(.07,.15),rate:rb(.97,1.03),pan:rb(-.7,.7),far:.5});if(due('tit',3,5,11))this.play('tit'+(1+(Math.random()*2|0)),{v:rb(.025,.06),rate:rb(.97,1.04),pan:rb(-.9,.9),far:.8,lp:6500})}
     if(z==='day'&&due('robin',7,13,26))this.play(Math.random()<.65?'robin'+(1+(Math.random()*2|0)):'tit1',{v:rb(.035,.08),rate:rb(.97,1.03),pan:rb(-.8,.8),far:.7});
