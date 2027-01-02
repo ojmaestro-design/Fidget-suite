@@ -5166,17 +5166,19 @@ const RIPPLES = [
 ];
 const ripple = {
   id: 'ripple', name: 'Ripples', col: '#a9ecf5', hint: 'Sweep across the dots, or hold your finger still.',
-  look: 0, dots: [], rip: [], grown: [], busy: new Set(), seeds: new Map(), held: new Map(), snd: {}, ring: [], s: 40, read: false, spot: null, run: [],
+  look: 0, dots: [], rip: [], grown: [], busy: new Set(), seeds: new Map(), held: new Map(), snd: {}, ring: [], beats: [], s: 40, read: false, spot: null, run: [],
   buttons() { return [{ label: 'Shape: ' + RIPPLES[this.look].nm, fn: () => { this.show((this.look + 1) % RIPPLES.length); try { localStorage.setItem('fs-ripple', this.look); } catch (e) {} this.demo(); } }]; },
   show(i) { this.look = i; this.clear(); },
   clear() { this.rip = []; this.grown = []; this.busy.clear(); this.run.forEach(clearTimeout); this.run = []; },
   leave() { this.clear(); this.held.clear(); this.ring.forEach(q => this.hush(q)); this.ring = []; },
   init() {
     if (!this.read) { this.read = true; try { const k = +localStorage.getItem('fs-ripple'); if (RIPPLES[k]) this.look = k; } catch (e) {} }
+    // petals: the pastels melt into each other from the bottom of the screen to the top
+    const C7 = RIPPLES[0].cols.map(q => [1, 3, 5].map(k => parseInt(q.slice(k, k + 2), 16))), melt = f => { const k = clamp(f, 0, 0.9999) * (C7.length - 1), j = Math.floor(k); return 'rgb(' + C7[j].map((v, n) => Math.round(v + (C7[j + 1][n] - v) * (k - j))) + ')'; };
     const s = this.s = clamp(Math.min(W, H) / 9.5, 36, 58), h = s * 0.866, rows = this.rows = Math.max(4, Math.round((H - s * 0.7) / h)), cols = this.cols = Math.ceil(W / s) + 1, y0 = -OY + (H - (rows - 1) * h) / 2, x0 = -OX + (W - (cols - 1) * s) / 2;
     this.h = h; this.x0 = x0; this.y0 = y0; this.dots = []; this.clear();
     // going up is a step higher each time. Along a row two notes take turns, so sweeping sideways isn't all one note
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.dots.push({ c, r, k: r * cols + c, x: x0 + c * s + (r % 2 ? s / 4 : -s / 4), y: y0 + r * h, i: Math.round((1 - r / (rows - 1)) * 12) + (c % 2 ? 2 : 0) });
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.dots.push({ c, r, col: melt(1 - r / (rows - 1)), k: r * cols + c, x: x0 + c * s + (r % 2 ? s / 4 : -s / 4), y: y0 + r * h, i: Math.round((1 - r / (rows - 1)) * 12) + (c % 2 ? 2 : 0) });
     bin(this.spot); const q = this.spot = document.createElement('canvas'); q.width = q.height = 64; const x = q.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(235,245,255,.6)'); gr.addColorStop(1, 'rgba(200,220,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   },
   rnd(a, b) { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return v - Math.floor(v); },
@@ -5193,7 +5195,10 @@ const ripple = {
   play(i, vol) {
     if (!A.ok()) return; const c = A.ctx;
     if (!this.room) { const n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let j = 0; j < n; j++) { l += 0.3 * (Math.random() * 2 - 1 - l); d[j] = l * Math.exp(-j / (c.sampleRate * 0.28)); } } const v = this.room = c.createConvolver(), w = c.createGain(); v.buffer = b; w.gain.value = 0.35; v.connect(w); w.connect(A.out); this.bus = c.createGain(); this.bus.gain.value = 0.5; this.bus.connect(A.out); this.bus.connect(v); }
-    const n = c.createBufferSource(), g1 = c.createGain(), q = { n, g: g1 }; n.buffer = this.note(i); g1.gain.value = vol * RIPPLES[this.look].v; n.connect(g1); g1.connect(this.bus); n.start(); A.live++; n.onended = () => { A.live--; const k = this.ring.indexOf(q); if (k >= 0) this.ring.splice(k, 1); };
+    const n = c.createBufferSource(), g1 = c.createGain(), q = { n, g: g1 }; n.buffer = this.note(i);
+    // in a fast sweep each note is a little quieter and lets go sooner, so they blend instead of piling up
+    const now = c.currentTime, busy = (this.beats = this.beats.filter(t => now - t < 0.6)).push(now) - 1; g1.gain.setValueAtTime(vol * RIPPLES[this.look].v / (1 + Math.max(0, busy - 2) * 0.085), now); if (busy > 2) g1.gain.setTargetAtTime(0, now + clamp(0.95 - busy * 0.075, 0.2, 0.75), 0.22);
+    n.connect(g1); g1.connect(this.bus); n.start(); A.live++; n.onended = () => { A.live--; const k = this.ring.indexOf(q); if (k >= 0) this.ring.splice(k, 1); };
     this.ring.push(q); if (this.ring.length > 22) this.hush(this.ring.shift());   // a fast sweep lets go of the oldest notes, so new ones are always heard
   },
   // ---- touch
@@ -5252,7 +5257,7 @@ const ripple = {
       for (const q of this.rip) { const dx = d.x - q.x, dy = d.y - q.y, max = 3.4 * q.far * s; if (Math.abs(dx) > max || Math.abs(dy) > max) continue; const l = Math.hypot(dx, dy) / s; if (l > 3.4 * q.far) continue; const z = this.rnd(d.k, q.z), u = (now - q.t - l * (105 + z * 75) * slow) / ((560 + z * 170) * slow); if (u < 0 || u > 1) continue; const e = (u < 0.3 ? u / 0.3 : 1 - (u - 0.3) / 0.7) * Math.max(0, 1 - l / q.far * (0.1 + z * 0.15)); if (e > best) { best = e; B = q; bl = l; bz = z; } if (u > 0.3) gl = Math.max(gl, Math.sin((u - 0.3) / 0.7 * Math.PI) * Math.max(0, 1 - l / q.far * 0.2)); }
       if (B) {
         if (look) { g.strokeStyle = `hsla(${222 - B.i * 2.6 + (bz - 0.5) * 26},${Math.max(50, 88 - B.i * 2)}%,${clamp(96 - bl * 13, 66 + B.i * 1.3, 97)}%,${0.45 + best * 0.55})`; this.flake(d.x, d.y, best, bz); }
-        else { g.globalAlpha = Math.min(1, 0.62 + best * 0.4); g.fillStyle = V.cols[B.i % V.cols.length]; this.petals(d.x, d.y, best); }
+        else { g.globalAlpha = Math.min(1, 0.62 + best * 0.4); g.fillStyle = d.col; this.petals(d.x, d.y, best); }
         g.globalAlpha = 1; if (gl > 0.05) { const r = s * 0.44 * gl; g.globalAlpha = gl * 0.8; g.drawImage(this.spot, d.x - r, d.y - r, r * 2, r * 2); g.globalAlpha = 1; }
       }
       g.fillStyle = `rgba(255,255,255,${0.5 + gl * 0.5})`; g.beginPath(); g.arc(d.x, d.y, 1.4 + gl * (look ? 1 : 1.9), 0, TAU); g.fill();
